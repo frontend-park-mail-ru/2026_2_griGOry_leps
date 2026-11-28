@@ -1,4 +1,4 @@
-import { ApiError, request } from '@/lib/api';
+import { ApiError, query, request } from '@/lib/api';
 
 export const scopes = ['frontend', 'auth', 'ads', 'search'] as const;
 export type Scope = typeof scopes[number];
@@ -87,49 +87,33 @@ function isEntry(row: unknown, kind: Kind): row is Entry {
 }
 
 
-
 export async function searchEntries(
     { kind, scope, name }: EntriesFilter
 ): Promise<Entry[]> {
-    const items: Entry[] = [
-        {
-            id: 42,
-            name: 'price_sort',
-            scope: 'search',
-            kind: 'flag',
-            value: {
-                rollout_percent: 25,
-                included_user_ids: [],
-                excluded_user_ids: [],
-            },
-        },
-        {
-            id: 43,
-            name: 'new_design',
-            scope: 'frontend',
-            kind: 'flag',
-            value: {
-                rollout_percent: 50,
-                included_user_ids: [],
-                excluded_user_ids: [],
-            },
-        },
-        {
-            id: 44,
-            name: 'max_photo_count',
-            scope: 'ads',
-            kind: 'config',
-            value: 10,
-        },
-    ];
-
-    return items.filter(entry =>
-        entry.kind === kind &&
-        (!scope || entry.scope === scope) &&
-        (!name || entry.name.includes(name))
+    const response = await checked(
+        await request(
+            entriesPath + query({
+                kind,
+                scope,
+                name: name?.trim(),
+            }),
+            { cache: 'no-store' }
+        )
     );
-}
 
+    const rows: unknown = await response.json();
+
+    if (rows === null) return [];
+
+    if (!Array.isArray(rows) ||
+        !rows.every(row => isEntry(row, kind))) {
+        throw new Error(
+            'Сервис вернул неожиданный формат списка.'
+        );
+    }
+
+    return rows;
+}
 
 
 export async function saveEntry(kind: Kind, values: Values, id?: number): Promise<void> {
@@ -236,94 +220,26 @@ function normalizeHistory(
 }  
 
 
-
 export async function getEntryHistory(
     id: number
 ): Promise<HistoryEntry[]> {
-    const records: HistoryRecord[] = [
-        {
-            id: 103,
-            entry_id: 42,
-            actor_id: 8,
-            actor_name: 'Максим',
-            operation: 'update',
-            changed_at: '2026-11-28T12:15:00Z',
-            before: {
-                id: 42,
-                scope: 'search',
-                name: 'price_sort',
-                kind: 'flag',
-                value: {
-                    rollout_percent: 10,
-                    included_user_ids: [],
-                    excluded_user_ids: [],
-                },
-            },
-            after: {
-                id: 42,
-                scope: 'search',
-                name: 'price_sort',
-                kind: 'flag',
-                value: {
-                    rollout_percent: 25,
-                    included_user_ids: [],
-                    excluded_user_ids: [],
-                },
-            },
-        },
-        {
-            id: 102,
-            entry_id: 42,
-            actor_id: 3,
-            actor_name: 'Алиса',
-            operation: 'update',
-            changed_at: '2026-11-28T11:00:00Z',
-            before: {
-                id: 42,
-                scope: 'search',
-                name: 'price_sort',
-                kind: 'flag',
-                value: {
-                    rollout_percent: 0,
-                    included_user_ids: [],
-                    excluded_user_ids: [],
-                },
-            },
-            after: {
-                id: 42,
-                scope: 'search',
-                name: 'price_sort',
-                kind: 'flag',
-                value: {
-                    rollout_percent: 10,
-                    included_user_ids: [],
-                    excluded_user_ids: [],
-                },
-            },
-        },
-        {
-            id: 101,
-            entry_id: 42,
-            actor_id: 5,
-            actor_name: 'Тимур',
-            operation: 'create',
-            changed_at: '2026-11-28T10:00:00Z',
-            before: null,
-            after: {
-                id: 42,
-                scope: 'search',
-                name: 'price_sort',
-                kind: 'flag',
-                value: {
-                    rollout_percent: 0,
-                    included_user_ids: [],
-                    excluded_user_ids: [],
-                },
-            },
-        },
-    ];
+    const response = await checked(
+        await request(
+            `${entriesPath}/${id}/history`,
+            { cache: 'no-store' }
+        )
+    );
 
-    return records
-        .filter(record => record.entry_id === id)
+    const records: unknown = await response.json();
+
+    if (records === null) return [];
+
+    if (!Array.isArray(records)) {
+        throw new Error(
+            'Сервис вернул неожиданный формат истории.'
+        );
+    }
+
+    return (records as HistoryRecord[])
         .map(normalizeHistory);
 }
