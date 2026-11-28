@@ -29,7 +29,9 @@ export const Footer = () => (
                 {COLUMNS.map(({ title, links }) => (
                     <div key={title} class="footer__col">
                         <h4 class="footer__heading">{title}</h4>
-                        {links.map((link) => <DisabledLink key={link}>{link}</DisabledLink>)}
+                        {links.map((link) => link === 'Избранное'
+                            ? <a key={link} href="/favorites" data-link class="footer__link">{link}</a>
+                            : <DisabledLink key={link}>{link}</DisabledLink>)}
                     </div>
                 ))}
             </nav>

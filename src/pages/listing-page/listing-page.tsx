@@ -1,5 +1,6 @@
 import { Component } from 'goget-vdom';
 import './listing-page.scss';
+import { FavoriteButton } from '@/components/favorite-button/favorite-button';
 
 import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
 import { CloseListingModal } from '@/components/close-listing-modal/close-listing-modal';
@@ -226,6 +227,24 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             onClose={() => this.openDialog('close')}
                             onDelete={() => this.openDialog('delete')}
                         />
+                        {['active', 'sold', 'closed'].includes(listing.status) && (
+                            <FavoriteButton
+                                active={listing.status === 'active'}
+                                card={{
+                                    id: listing.id,
+                                    title,
+                                    price: listing.price ?? '0',
+                                    is_free: listing.is_free,
+                                    image_url: listing.photos.find(photo => photo.is_main)?.thumb_url
+                                        ?? listing.photos[0]?.thumb_url
+                                        ?? null,
+                                    city: listing.city,
+                                    has_delivery: listing.has_delivery,
+                                    created_at: listing.created_at,
+                                }}
+                            />
+                        )}
+                        
                         {!listing.is_owner && <ListingSellerCard seller={listing.seller} />}
                         {!listing.is_owner && (
                             <ListingCard title="Безопасная сделка" accent>
