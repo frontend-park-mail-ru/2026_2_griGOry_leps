@@ -71,8 +71,8 @@ export const CartItem = ({ item, sellerName, sellerRating, selected, disabled, o
                     onClick={() => onRemove(item.listing_id)}
                     aria-label={`Удалить «${title}»`}
                 ><span class="cart-item__remove-label">Удалить</span><svg class="cart-item__remove-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                    <path d="M4 6h16M9 6V4h6v2M6 6l1 15h10l1-15M10 9v9m4-9v9" />
-                </svg></button>
+                        <path d="M4 6h16M9 6V4h6v2M6 6l1 15h10l1-15M10 9v9m4-9v9" />
+                    </svg></button>
             </div>
             <span class="cart-item__price">{item.price ? `${formatPrice(item.price)} ₽` : '—'}</span>
         </li>

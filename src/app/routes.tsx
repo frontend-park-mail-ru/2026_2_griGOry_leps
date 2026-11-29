@@ -44,7 +44,7 @@ export function registerRoutes(route: RouteRegistrar): void {
     function myListingsRoute(path: string, tab: MyListingsTab) {
         route(path, {
             name: 'my-listings',
-              layout: 'mobile-content',
+            layout: 'mobile-content',
             load: loadProfile,
             view: (profile) => <MyListingsPage tab={tab} profile={profile} onLogout={handleLogout} />,
         }, { requireAuth: true });

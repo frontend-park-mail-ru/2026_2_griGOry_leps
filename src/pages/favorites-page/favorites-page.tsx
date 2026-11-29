@@ -74,13 +74,13 @@ export class FavoritesPage extends Component {
                     </div>
                 ) : (
                     <>
-                    <EmptyState
-                        emoji="♡"
-                        title="В избранном пока пусто"
-                        text="Нажмите на сердечко у объявления, чтобы сохранить его здесь."
-                        action={{ label: 'Смотреть объявления', href: '/' }}
-                    />
-                    <SuggestedFavorite />
+                        <EmptyState
+                            emoji="♡"
+                            title="В избранном пока пусто"
+                            text="Нажмите на сердечко у объявления, чтобы сохранить его здесь."
+                            action={{ label: 'Смотреть объявления', href: '/' }}
+                        />
+                        <SuggestedFavorite />
                     </>
                 )}
             </section>

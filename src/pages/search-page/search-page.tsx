@@ -266,23 +266,23 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                             </div>
                         ) : (
                             <>
-                            <div class="search-page__empty">
-                                <span class="search-page__empty-icon" aria-hidden="true">
-                                    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="19" cy="19" r="14" /><path d="m30 30 10 10" />
-                                    </svg>
-                                </span>
-                                <strong class="search-page__empty-title">Мы не нашли то, что вы искали</strong>
-                                <p class="search-page__desktop">{getEmptyMessage(query, page, this.props.filters)}</p>
-                                <p class="search-page__empty-hint">Попробуйте изменить запрос или сбросить фильтры</p>
-                                {(query || page > 1 || Object.keys(this.props.filters).length > 0) && (
-                                    <a class="search-page__action" data-link href="/search">Сбросить фильтры</a>
-                                )}
-                            </div>
-                            {state.suggestion && <section class="search-page__suggestions">
-                                <h2 class="search-page__suggestions-title">Возможно, вы искали</h2>
-                                <ProductCard {...state.suggestion} href={`/listing/${state.suggestion.id}`} />
-                            </section>}
+                                <div class="search-page__empty">
+                                    <span class="search-page__empty-icon" aria-hidden="true">
+                                        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="19" cy="19" r="14" /><path d="m30 30 10 10" />
+                                        </svg>
+                                    </span>
+                                    <strong class="search-page__empty-title">Мы не нашли то, что вы искали</strong>
+                                    <p class="search-page__desktop">{getEmptyMessage(query, page, this.props.filters)}</p>
+                                    <p class="search-page__empty-hint">Попробуйте изменить запрос или сбросить фильтры</p>
+                                    {(query || page > 1 || Object.keys(this.props.filters).length > 0) && (
+                                        <a class="search-page__action" data-link href="/search">Сбросить фильтры</a>
+                                    )}
+                                </div>
+                                {state.suggestion && <section class="search-page__suggestions">
+                                    <h2 class="search-page__suggestions-title">Возможно, вы искали</h2>
+                                    <ProductCard {...state.suggestion} href={`/listing/${state.suggestion.id}`} />
+                                </section>}
                             </>
                         )}
 
