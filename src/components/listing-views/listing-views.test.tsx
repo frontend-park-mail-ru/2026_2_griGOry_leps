@@ -1,4 +1,4 @@
-﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import { ListingViewsCard } from './listing-views';
 
@@ -9,12 +9,13 @@ describe('listing views', () => {
     });
     afterEach(() => vi.useRealTimers());
 
-    const values = (root: HTMLElement) => [...root.querySelectorAll('li')].map((li) => Number(li.firstChild?.textContent));
+    const values = (root: HTMLElement) => [...root.querySelectorAll('li')].map((li) => Number(li.firstChild?.textContent?.replace(/\s/g, '')));
 
     it('shows no bars before the first view', () => {
         const root = document.createElement('div');
         render(root, <ListingViewsCard startedAt="2026-11-30" total={0} days={[]} />);
         expect(values(root)).toEqual([]);
+        expect([...root.querySelectorAll('dd')].map((el) => el.textContent)).toEqual(['0', '0', '0']);
     });
 
     it('shows one bar per day for a new listing, including empty days', () => {
@@ -49,6 +50,7 @@ describe('listing views', () => {
         root.querySelectorAll('button')[1].click();
         await Promise.resolve();
         expect(values(root)).toEqual([1, 0, 0, 0, 0, 2, 1]);
-        expect(root.querySelector('strong')?.textContent).toBe('5');
+        expect(root.querySelector('strong')?.textContent).toBe('4');
+        expect(root.querySelector('.listing-views__lifetime')?.textContent).toContain('5 просмотров');
     });
 });

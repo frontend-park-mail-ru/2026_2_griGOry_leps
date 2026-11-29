@@ -1,5 +1,6 @@
 import { Component } from 'goget-vdom';
 import { ListingCard } from '@/components/listing-card/listing-card';
+import { formatViews } from '@/lib/listings';
 import type { Listing } from '@/lib/api';
 import './listing-views.scss';
 
@@ -8,6 +9,7 @@ const label = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short',
 const moscowDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' });
 
 interface ListingViewsProps {
+    activity?: Listing['activity'];
     startedAt: string;
     total: number;
     days: Listing['views_by_day'];
@@ -40,22 +42,25 @@ export class ListingViewsCard extends Component<ListingViewsProps, { period: num
 
     render() {
         const today = moscowDay.format(new Date());
-        const { total, days, startedAt } = this.props;
+        const { total = 0, days = [], startedAt, activity } = this.props;
         const todayCount = days.find((day) => day.date === today)?.count ?? 0;
         const bars = total ? groupDays(days, startedAt, today, this.state.period) : [];
         const peak = Math.max(1, ...bars.map((bar) => bar.count));
 
         return (
-            <ListingCard title="Просмотры">
-                <div class="listing-views__summary">
-                    <strong class="listing-views__total">{total.toLocaleString('ru-RU')}</strong>
-                    {todayCount > 0 && <span class="listing-views__today-count">+{todayCount.toLocaleString('ru-RU')} сегодня</span>}
+            <ListingCard label="Просмотры">
+                <div class="listing-views__header">
+                    <h2 class="listing-card__title">Просмотры</h2>
+                    <div class="listing-views__period" role="group" aria-label="Период статистики">
+                        {[7, 30].map((period) => (
+                            <button class="listing-views__option" type="button" key={period} aria-pressed={String(this.state.period === period)}
+                                onClick={() => this.setState({ period })}>{period === 7 ? 'Неделя' : 'Месяц'}</button>
+                        ))}
+                    </div>
                 </div>
-                <div class="listing-views__period" role="group" aria-label="Период статистики">
-                    {[7, 30].map((period) => (
-                        <button class="listing-views__option" type="button" key={period} aria-pressed={String(this.state.period === period)}
-                            onClick={() => this.setState({ period })}>{period === 7 ? 'Неделя' : 'Месяц'}</button>
-                    ))}
+                <div class="listing-views__summary">
+                    <strong class="listing-views__total">{bars.reduce((sum, bar) => sum + bar.count, 0).toLocaleString('ru-RU')}</strong>
+                    {todayCount > 0 && <span class="listing-views__today-count">+{todayCount.toLocaleString('ru-RU')} сегодня</span>}
                 </div>
                 {bars.length > 0 && (
                     <ol class="listing-views__chart" aria-label="Просмотры за выбранный период">
@@ -68,6 +73,12 @@ export class ListingViewsCard extends Component<ListingViewsProps, { period: num
                         ))}
                     </ol>
                 )}
+                <dl class="listing-views__activity">
+                    <dt>В избранном у пользователей</dt><dd class="listing-views__value">{(activity?.favorites ?? 0).toLocaleString('ru-RU')}</dd>
+                    <dt>Написали продавцу</dt><dd class="listing-views__value">{(activity?.contacts ?? 0).toLocaleString('ru-RU')}</dd>
+                    <dt>Добавили в корзину</dt><dd class="listing-views__value">{(activity?.carts ?? 0).toLocaleString('ru-RU')}</dd>
+                </dl>
+                <p class="listing-views__lifetime">Всего за всё время — {formatViews(total)}</p>
             </ListingCard>
         );
     }

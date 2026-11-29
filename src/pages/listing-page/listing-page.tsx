@@ -12,12 +12,12 @@ import { ListingPriceCard } from '@/components/listing-price-card/listing-price-
 import { ListingSellerCard } from '@/components/listing-seller-card/listing-seller-card';
 import { ProductCard } from '@/components/product-card/product-card';
 import {
-    ApiError, addToCart, closeListing, deleteListing,
+    ApiError, addToCart, closeListing, deleteListing, getListing,
     type AdCard, type CloseReason, type Listing, type User,
 } from '@/lib/api';
 import { formatDay, logWarn, showToast } from '@/lib/core';
 import {
-    CONDITION_LABELS, UNPAID_ORDER_TEXT, formatViews, hasUnpaidOrder, pickupLocation,
+    CONDITION_LABELS, UNPAID_ORDER_TEXT, hasUnpaidOrder, pickupLocation,
     statusNotice,
 } from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
@@ -66,6 +66,9 @@ function cartErrorText(err: unknown): string {
 }
 
 export class ListingPage extends Component<ListingPageProps, ListingPageState> {
+    statsTimer?: number;
+    refreshingStats = false;
+
     constructor(props: ListingPageProps) {
         super(props);
         this.state = {
@@ -76,6 +79,35 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
             cartError: '',
         };
     }
+
+    componentDidMount() {
+        if (!this.props.listing.is_owner) return;
+        this.statsTimer = window.setInterval(this.refreshStats, 30_000);
+        document.addEventListener('visibilitychange', this.refreshStats);
+        window.addEventListener('focus', this.refreshStats);
+    }
+
+    componentWillUnmount() {
+        window.clearInterval(this.statsTimer);
+        this.statsTimer = undefined;
+        document.removeEventListener('visibilitychange', this.refreshStats);
+        window.removeEventListener('focus', this.refreshStats);
+    }
+
+    refreshStats = async () => {
+        if (document.hidden || this.refreshingStats) return;
+        this.refreshingStats = true;
+        try {
+            const { activity, views_count, views_by_day, is_owner } = await getListing(this.props.listing.id);
+            if (this.statsTimer !== undefined && is_owner) {
+                this.setState(({ listing }) => ({ listing: { ...listing, activity, views_count, views_by_day } }));
+            }
+        } catch (err) {
+            logWarn('Не удалось обновить статистику объявления:', err);
+        } finally {
+            this.refreshingStats = false;
+        }
+    };
 
     openDialog = (dialog: Dialog) => {
         this.setState({ dialog, dialogError: '' });
@@ -191,7 +223,6 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 )}
 
                 <h1 class="listing-page__title">{title}</h1>
-                <p class="listing-page__meta">{formatViews(listing.views_count)}</p>
 
                 <div class="listing-page__layout">
                     <div class="listing-page__main">
@@ -231,7 +262,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             onClose={() => this.openDialog('close')}
                             onDelete={() => this.openDialog('delete')}
                         />
-                        {listing.is_owner && <ListingViewsCard startedAt={listing.published_at ?? listing.created_at} total={listing.views_count} days={listing.views_by_day} />}
+                        {listing.is_owner && <ListingViewsCard activity={listing.activity} startedAt={listing.published_at ?? listing.created_at} total={listing.views_count} days={listing.views_by_day} />}
                         {!listing.is_owner && <ListingSellerCard seller={listing.seller} />}
                         {!listing.is_owner && (
                             <ListingCard title="Безопасная сделка" accent>

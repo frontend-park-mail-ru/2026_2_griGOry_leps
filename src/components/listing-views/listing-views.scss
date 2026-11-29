@@ -2,6 +2,14 @@
 @use '@/shared/styles/mixins' as *;
 
 .listing-views {
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
     &__summary {
         display: flex;
         align-items: baseline;
@@ -37,6 +45,27 @@
             color: $white;
             background: $goget-primary;
         }
+    }
+
+    &__activity {
+        @include typo-p;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        margin: 0;
+        padding-top: 12px;
+        border-top: 1px solid $color-border;
+    }
+
+    &__value {
+        margin: 0;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    &__lifetime {
+        @include typo-small;
+        margin: 0;
     }
 
     &__chart {
