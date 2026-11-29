@@ -17,6 +17,10 @@ interface ListingViewsProps {
 
 const DAY = 86_400_000;
 
+function formatCount(count: number) {
+    return count.toLocaleString('ru-RU');
+}
+
 function groupDays(days: Listing['views_by_day'], startedAt: string, today: string, period: number) {
     const end = Date.parse(today);
     const first = Math.max(end - (period - 1) * DAY, Date.parse(moscowDay.format(new Date(startedAt))));
@@ -59,14 +63,14 @@ export class ListingViewsCard extends Component<ListingViewsProps, { period: num
                     </div>
                 </div>
                 <div class="listing-views__summary">
-                    <strong class="listing-views__total">{bars.reduce((sum, bar) => sum + bar.count, 0).toLocaleString('ru-RU')}</strong>
-                    {todayCount > 0 && <span class="listing-views__today-count">+{todayCount.toLocaleString('ru-RU')} сегодня</span>}
+                    <strong class="listing-views__total">{formatCount(bars.reduce((sum, bar) => sum + bar.count, 0))}</strong>
+                    {todayCount > 0 && <span class="listing-views__today-count">+{formatCount(todayCount)} сегодня</span>}
                 </div>
                 {bars.length > 0 && (
                     <ol class="listing-views__chart" aria-label="Просмотры за выбранный период">
                         {bars.map(({ start, current, caption, count }) => (
                             <li key={start} class={current ? 'listing-views__day listing-views__day--today' : 'listing-views__day'}>
-                                <span>{count.toLocaleString('ru-RU')}</span>
+                                <span>{formatCount(count)}</span>
                                 <span class="listing-views__bar" style={{ height: `${count ? Math.max(3, 72 * count / peak) : 0}px` }} aria-hidden="true" />
                                 <span>{caption}</span>
                             </li>
@@ -74,9 +78,9 @@ export class ListingViewsCard extends Component<ListingViewsProps, { period: num
                     </ol>
                 )}
                 <dl class="listing-views__activity">
-                    <dt>В избранном у пользователей</dt><dd class="listing-views__value">{(activity?.favorites ?? 0).toLocaleString('ru-RU')}</dd>
-                    <dt>Написали продавцу</dt><dd class="listing-views__value">{(activity?.contacts ?? 0).toLocaleString('ru-RU')}</dd>
-                    <dt>Добавили в корзину</dt><dd class="listing-views__value">{(activity?.carts ?? 0).toLocaleString('ru-RU')}</dd>
+                    <dt>В избранном у пользователей</dt><dd class="listing-views__value">{formatCount(activity?.favorites ?? 0)}</dd>
+                    <dt>Написали продавцу</dt><dd class="listing-views__value">{formatCount(activity?.contacts ?? 0)}</dd>
+                    <dt>Добавили в корзину</dt><dd class="listing-views__value">{formatCount(activity?.carts ?? 0)}</dd>
                 </dl>
                 <p class="listing-views__lifetime">Всего за всё время — {formatViews(total)}</p>
             </ListingCard>
