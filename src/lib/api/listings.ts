@@ -17,8 +17,8 @@ export interface ListingPhoto extends UploadedPhoto {
 /** Объявление целиком (страница объявления) */
 export interface Listing {
     activity?: { favorites: number; contacts: number; carts: number };
-    views_count: number;
-    views_by_day: { date: string; count: number }[];
+    views_count?: number;
+    views_by_day?: { date: string; count: number }[];
     id: number;
     title: string;
     category: { id: number; name: string; path: string } | null;

@@ -17,7 +17,7 @@ import {
 } from '@/lib/api';
 import { formatDay, logWarn, showToast } from '@/lib/core';
 import {
-    CONDITION_LABELS, UNPAID_ORDER_TEXT, hasUnpaidOrder, pickupLocation,
+    CONDITION_LABELS, UNPAID_ORDER_TEXT, formatViews, hasUnpaidOrder, pickupLocation,
     statusNotice,
 } from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
@@ -213,6 +213,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         const title = listing.title || 'Без названия';
         const notice = statusNotice(listing);
         const specs = listingSpecs(listing);
+        const viewsCount = listing.views_count;
 
         return (
             <div class="listing-page">
@@ -250,6 +251,9 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         {listing.published_at && (
                             <p class="listing-page__meta">Размещено {formatDay(listing.published_at)}</p>
                         )}
+                        {!listing.is_owner && typeof viewsCount === 'number' && (
+                            <p class="listing-page__meta">{formatViews(viewsCount)}</p>
+                        )}
                     </div>
 
                     <aside class="listing-page__aside">
@@ -262,7 +266,14 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             onClose={() => this.openDialog('close')}
                             onDelete={() => this.openDialog('delete')}
                         />
-                        {listing.is_owner && <ListingViewsCard activity={listing.activity} startedAt={listing.published_at ?? listing.created_at} total={listing.views_count} days={listing.views_by_day} />}
+                        {listing.is_owner && typeof viewsCount === 'number' && (
+                            <ListingViewsCard
+                                activity={listing.activity}
+                                startedAt={listing.published_at ?? listing.created_at}
+                                total={viewsCount}
+                                days={listing.views_by_day}
+                            />
+                        )}
                         {!listing.is_owner && <ListingSellerCard seller={listing.seller} />}
                         {!listing.is_owner && (
                             <ListingCard title="Безопасная сделка" accent>

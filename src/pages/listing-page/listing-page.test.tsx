@@ -1,4 +1,5 @@
-﻿import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { render } from 'goget-vdom';
 import { getListing, type Listing } from '@/lib/api';
 import { ListingPage } from './listing-page';
 
@@ -10,6 +11,44 @@ vi.mock('@/lib/api', async (original) => ({
 afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+});
+
+it.each([
+    [0, '0 просмотров'],
+    [12, '12 просмотров'],
+    [undefined, null],
+])('показывает на карточке покупателя только доступное число просмотров (%s)', (viewsCount, text) => {
+    const listing: Listing = {
+        id: 7,
+        title: 'Велосипед',
+        category: null,
+        description: '',
+        photos: [],
+        price: '1500.00',
+        is_free: false,
+        is_negotiable: false,
+        condition: null,
+        city: 'Москва',
+        address: null,
+        has_delivery: false,
+        attributes: [],
+        status: 'active',
+        close_reason: null,
+        seller: { id: 3, first_name: 'Анна', avatar_url: null, rating: 0, reviews_count: 0, created_at: '2026-10-01T10:00:00Z' },
+        is_owner: false,
+        in_cart: false,
+        published_at: null,
+        created_at: '2026-10-01T10:00:00Z',
+        updated_at: '2026-10-01T10:00:00Z',
+        ...(viewsCount === undefined ? {} : { views_count: viewsCount }),
+    };
+    const root = document.createElement('div');
+    render(root, <ListingPage listing={listing} similar={[]} user={null} />);
+
+    expect(root.querySelector('h1')?.textContent).toBe('Велосипед');
+    expect(root.querySelector('.listing-page__meta')?.textContent ?? null).toBe(text);
+
+    render(root, null);
 });
 
 it('refreshes the owner cart count without recording a view and stops after unmount', async () => {

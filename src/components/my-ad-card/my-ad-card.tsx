@@ -56,7 +56,9 @@ export const MyAdCard = ({ ad, onCloseListing, onDelete }: MyAdCardProps) => {
                 </span>
                 <h3 class="my-ad-card__title">{ad.title}</h3>
                 <span class="my-ad-card__price">{getPrice(ad)}</span>
-                <span class="my-ad-card__meta">{formatViews(ad.views_count)}</span>
+                {typeof ad.views_count === 'number' && (
+                    <span class="my-ad-card__meta">{formatViews(ad.views_count)}</span>
+                )}
                 {ad.status === 'rejected' && ad.rejection_reason
                     ? <span class="my-ad-card__meta">Причина: {ad.rejection_reason}</span>
                     : <span class="my-ad-card__meta">{getMeta(ad)}</span>}

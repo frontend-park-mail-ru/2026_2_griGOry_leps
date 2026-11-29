@@ -12,7 +12,7 @@ interface ListingViewsProps {
     activity?: Listing['activity'];
     startedAt: string;
     total: number;
-    days: Listing['views_by_day'];
+    days?: Listing['views_by_day'];
 }
 
 const DAY = 86_400_000;
@@ -21,7 +21,7 @@ function formatCount(count: number) {
     return count.toLocaleString('ru-RU');
 }
 
-function groupDays(days: Listing['views_by_day'], startedAt: string, today: string, period: number) {
+function groupDays(days: NonNullable<Listing['views_by_day']>, startedAt: string, today: string, period: number) {
     const end = Date.parse(today);
     const first = Math.max(end - (period - 1) * DAY, Date.parse(moscowDay.format(new Date(startedAt))));
     const length = Math.round((end - first) / DAY) + 1;
