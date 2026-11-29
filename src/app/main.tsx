@@ -99,7 +99,7 @@ async function start() {
     await loadCurrentUser();
     subscribe(user => setFavoritesUser(user?.id ?? null));
     setFavoritesUser(getUser()?.id ?? null);
-    subscribeFavorites(() => queueMicrotask(renderApp));
+    subscribeFavorites(renderApp);
     subscribe(renderApp);
     subscribe((user) => void refreshCartCount(Boolean(user)));
     subscribeToast(renderApp);
