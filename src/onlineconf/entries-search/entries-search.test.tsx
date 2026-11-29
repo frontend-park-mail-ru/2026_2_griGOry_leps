@@ -270,8 +270,13 @@ it('оставляет историю доступной рядом с удал�
     clickButton('История');
     await flush();
     expect(getEntryHistory).toHaveBeenCalledWith(priceSort.id);
-    expect(root.querySelector('.oc-history')?.textContent).toContain('Изменений пока нет');
-    clickButton('Закрыть');
+    const historyDialog = root.querySelector<HTMLDialogElement>('.oc-history')!;
+    expect(historyDialog.textContent).toContain('Изменений пока нет');
+    vi.spyOn(historyDialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 10, 100, 100));
+    historyDialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 20, clientY: 20 }));
+    await flush();
+    expect(root.querySelector('.oc-history')).toBe(historyDialog);
+    historyDialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 5, clientY: 5 }));
     await flush();
     expect(root.querySelector('.oc-history')).toBeNull();
 
