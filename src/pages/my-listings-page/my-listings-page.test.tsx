@@ -33,6 +33,7 @@ const profile: Profile = {
 function ad(id: number, status: MyAdCard['status']): MyAdCard {
     return {
         id,
+        views_count: 0,
         title: `Объявление ${id}`,
         price: '1500.00',
         image_url: null,
@@ -96,6 +97,19 @@ describe('MyListingsPage', () => {
         expect(rejected?.querySelector('.my-ad-card__status--warning')?.textContent).toBe('Не прошло проверку');
         expect(rejected?.textContent).toContain('Причина: Добавьте общий план');
         expect(rejected?.querySelector('a[href="/listing/3/edit"]')?.textContent).toBe('Исправить и отправить');
+    });
+
+    it('показывает счётчик, когда бэкенд присылает число просмотров', async () => {
+        const withoutViews = ad(2, 'active');
+        delete withoutViews.views_count;
+        api.getMyListings.mockResolvedValue(listingsPage([ad(1, 'active'), withoutViews]));
+        renderPage();
+        await tick();
+
+        expect(root.querySelector('[data-ad-id="1"]')?.textContent).toContain('0 просмотров');
+        const legacyCard = root.querySelector('[data-ad-id="2"]');
+        expect(legacyCard?.textContent).toContain('Объявление 2');
+        expect(legacyCard?.textContent).not.toContain('просмотров');
     });
 
     it('новому пользователю показывает пустое состояние', async () => {
