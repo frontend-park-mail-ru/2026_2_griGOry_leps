@@ -23,16 +23,22 @@ export class ProfileMenu extends Component<ProfileMenuProps, ProfileMenuState> {
     componentDidMount() {
         document.addEventListener('click', this.handleDocumentClick, true);
         document.addEventListener('keydown', this.handleDocumentKeyDown);
+        document.addEventListener('focusin', this.handleDocumentFocusIn);
     }
 
     componentWillUnmount() {
         document.removeEventListener('click', this.handleDocumentClick, true);
         document.removeEventListener('keydown', this.handleDocumentKeyDown);
+        document.removeEventListener('focusin', this.handleDocumentFocusIn);
     }
 
     close = () => this.setState({ open: false });
 
     private handleDocumentClick = (event: MouseEvent) => {
+        if (this.state.open && !this.root?.contains(event.target as Node)) this.close();
+    };
+
+    private handleDocumentFocusIn = (event: FocusEvent) => {
         if (this.state.open && !this.root?.contains(event.target as Node)) this.close();
     };
 

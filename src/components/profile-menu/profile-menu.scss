@@ -81,4 +81,15 @@
             background-color: $surface-1;
         }
     }
+
+    @media (max-width: 640px) {
+        &__toggle {
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        &__item {
+            min-height: 44px;
+        }
+    }
 }

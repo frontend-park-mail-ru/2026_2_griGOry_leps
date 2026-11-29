@@ -29,6 +29,7 @@ export class Header extends Component<HeaderProps, HeaderState> {
     state: HeaderState = {
         searchText: this.lastUrlQuery ?? '',
     };
+
     componentDidUpdate() {
         const urlQuery = readSearchQuery();
         if (urlQuery === this.lastUrlQuery) return;

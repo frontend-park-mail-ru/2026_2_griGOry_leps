@@ -83,10 +83,10 @@ export class Editor extends Component<Props, { draft: Draft; error: string; savi
                         </div>
 
                         {kind === 'flag' && (
-                            <small>Сортировкой по цене управляет флаг price_sort в скоупе search.</small>
+                            <small>Сортировкой по цене в поиске управляет флаг price_sort со скоупом search.</small>
                         )}
                         {kind === 'config' && draft.scope === 'search' && (
-                            <small>Для цвета кнопки используйте search_button_color со значением "blue" или "orange".</small>
+                            <small>Цвет кнопки поиска задаётся параметром search_button_color: "blue" или "orange".</small>
                         )}
                         {kind === 'config' ? (
                             <label class="oc-field">Значение JSON

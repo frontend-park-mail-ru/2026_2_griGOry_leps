@@ -173,6 +173,11 @@
         font-weight: 600;
     }
 
+    .select__list {
+        position: static;
+        margin-top: 6px;
+    }
+
     .oc-json {
         resize: vertical;
         font: 15px/1.5 monospace;

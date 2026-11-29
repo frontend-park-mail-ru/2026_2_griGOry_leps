@@ -242,8 +242,8 @@ export class EntriesSearch extends Component<HashFilter, EntriesSearchState> {
                                     </div>
                                     <small>
                                         {entry.scope === 'search' && entry.name === 'price_sort'
-                                            ? 'Управляет сортировкой по цене в магазине.'
-                                            : 'Правило доступно для проверки по ID. Для действия в магазине нужна интеграция.'}
+                                            ? 'Включает сортировку по цене в поиске магазина.'
+                                            : 'Этот флаг можно проверить по ID, но магазин его пока не использует.'}
                                     </small>
                                 </div>
                             ) : <span>Неизвестный формат флага</span>}
