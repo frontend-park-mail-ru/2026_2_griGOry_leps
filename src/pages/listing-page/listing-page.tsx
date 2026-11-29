@@ -356,8 +356,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 <div class="listing-page__bar">
                     {listing.is_owner ? <>
                         {listing.status !== 'sold' && <a href={`/listing/${listing.id}/edit`} data-link class="listing-page__action">Редактировать</a>}
-                        {typeof viewsCount === 'number' && <a class="listing-page__action listing-page__stats-link" href="#listing-statistics">Просмотры</a>}
-                        {listing.status === 'sold' && typeof viewsCount !== 'number' && <a href="/profile/listings" data-link class="listing-page__action">Мои объявления</a>}
+                        {listing.status === 'sold' && <a href="/profile/listings" data-link class="listing-page__action">Мои объявления</a>}
                     </> : <>
                         <a href={`/seller/${listing.seller.id}`} data-link class="listing-page__action">Продавец</a>
                         {listing.in_cart && listing.status === 'active'
