@@ -1,4 +1,5 @@
 import { Component } from 'goget-vdom';
+import { navigate } from 'goget-router';
 import { ProductCard } from '@/components/product-card/product-card';
 import { ApiError, getListings, searchListings, type AdCard, type SearchFilters, type SearchSettings } from '@/lib/api';
 import { searchSettings, refreshSearchSettings, isPriceSort, queryLength, resetPriceSort, wasPriceSortReset } from '@/lib/search';
@@ -187,6 +188,16 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
         return search ? `/search?${search}` : '/search';
     }
 
+    handleSubmit = (event: Event) => {
+        event.preventDefault();
+        const params = new URLSearchParams();
+        new FormData(event.currentTarget as HTMLFormElement).forEach((value, name) => {
+            const text = String(value).trim();
+            if (text) params.set(name, text);
+        });
+        navigate(params.size ? `/search?${params}` : '/search');
+    };
+
     render() {
         const { query, page, settings } = this.props;
         const state = this.state;
@@ -205,7 +216,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                     {query ? `«${query}»` : 'Все объявления'}
                 </h1>
                 <h1 class="search-page__mobile-title">Поиск</h1>
-                <form class="search-page__form" action="/search" role="search">
+                <form class="search-page__form" action="/search" role="search" onSubmit={this.handleSubmit}>
                     {Object.entries(this.props.filters).map(([name, value]) => (
                         <input key={name} type="hidden" name={name} value={String(value)} />
                     ))}

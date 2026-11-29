@@ -74,7 +74,7 @@ export const CartItem = ({ item, sellerName, sellerRating, selected, disabled, o
                         <path d="M4 6h16M9 6V4h6v2M6 6l1 15h10l1-15M10 9v9m4-9v9" />
                     </svg></button>
             </div>
-            <span class="cart-item__price">{item.price ? `${formatPrice(item.price)} ₽` : '—'}</span>
+            <span class="cart-item__price">{available && item.price ? `${formatPrice(item.price)} ₽` : '—'}</span>
         </li>
     );
 };

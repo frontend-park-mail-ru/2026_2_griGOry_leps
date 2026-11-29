@@ -28,8 +28,6 @@
         color: $color-text-strong;
 
         @media (max-width: 640px) {
-            font-size: 1.75rem;
-            line-height: 2rem;
             display: none;
         }
     }

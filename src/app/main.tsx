@@ -48,7 +48,7 @@ function renderApp() {
     const settings = searchSettings();
     const path = location.pathname;
     const sellerPage = currentPage?.name.startsWith('seller:');
-    const activeTab = sellerPage ? '/search' : path.startsWith('/profile/') ? '/profile' : path;
+    const activeTab = sellerPage ? '/search' : path;
     const showMobileNav = (sellerPage || ['/', '/search', '/favorites', '/profile'].includes(path)) && currentPage?.layout !== 'auth';
     app.dataset.mobileNav = String(showMobileNav);
     render(app, [

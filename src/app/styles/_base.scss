@@ -9,6 +9,10 @@ body {
     font-family: $font-body;
     color: $color-text-main;
     background-color: $surface-0;
+
+    @media (max-width: 640px) {
+        overflow-x: clip;
+    }
 }
 
 #app {

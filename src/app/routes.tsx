@@ -57,7 +57,8 @@ export function registerRoutes(route: RouteRegistrar): void {
     });
     
     route('/search', {
-        name: 'search', layout: 'mobile-content',
+        name: 'search',
+        layout: 'mobile-content',
         view: () => <SearchPage />,
     });
     
@@ -73,13 +74,15 @@ export function registerRoutes(route: RouteRegistrar): void {
         view: (_, { slug }) => <CategoryPage slug={slug} />,
     });
     route('/listing/new', {
-        name: 'listing-new', layout: 'mobile-content',
+        name: 'listing-new',
+        layout: 'mobile-content',
         tone: 'gray',
         load: loadListingNew,
         view: ({ categories }) => <ListingFormPage categories={categories} />,
     }, { requireAuth: true });
     route('/listing/:id/edit', {
-        name: 'listing-edit', layout: 'mobile-content',
+        name: 'listing-edit',
+        layout: 'mobile-content',
         tone: 'gray',
         load: loadListingEdit,
         view: ({ listing, categories }) => (listing
@@ -87,7 +90,8 @@ export function registerRoutes(route: RouteRegistrar): void {
             : <NotFoundPage />),
     }, { requireAuth: true });
     route('/listing/:id', {
-        name: 'listing', layout: 'mobile-content',
+        name: 'listing',
+        layout: 'mobile-content',
         tone: 'gray',
         load: loadListingPage,
         loading: ListingLoading,
@@ -104,7 +108,8 @@ export function registerRoutes(route: RouteRegistrar): void {
     route('/cart', { name: 'cart', layout: 'mobile-content', tone: 'gray', view: () => <CartPage /> }, { requireAuth: true });
     route('/checkout', { name: 'checkout', layout: 'mobile-content', tone: 'gray', load: loadCheckout, view: checkoutView }, { requireAuth: true });
     route('/orders/:id', {
-        name: 'order', layout: 'mobile-content',
+        name: 'order',
+        layout: 'mobile-content',
         tone: 'gray',
         load: ({ id }) => loadOrder(id),
         view: (order) => (order ? <OrderPage order={order} /> : <NotFoundPage />),
