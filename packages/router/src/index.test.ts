@@ -283,3 +283,20 @@ describe('настройка', () => {
         expect(router.loginUrl()).toBe('/signin?next=%2Fcart');
     });
 });
+
+describe('canGoBack', () => {
+    it('false при прямом заходе и true после навигации внутри приложения', async () => {
+        await setup('/seller/1');
+        expect(router.canGoBack()).toBe(false);
+
+        router.navigate('/listing/5');
+        expect(router.canGoBack()).toBe(true);
+    });
+
+    it('сохраняет признак при редиректе', async () => {
+        await setup('/');
+        router.navigate('/cart');
+        router.redirect('/login');
+        expect(router.canGoBack()).toBe(true);
+    });
+});

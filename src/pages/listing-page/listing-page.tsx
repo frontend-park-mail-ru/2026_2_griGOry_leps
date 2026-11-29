@@ -139,7 +139,6 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
             const updated = await closeListing(this.state.listing.id, reason);
             this.setState({ listing: updated, dialog: null });
             showToast('Объявление снято с продажи');
-            navigate('/profile/listings');
         } catch (err) {
             logWarn('Не удалось снять объявление:', err);
             this.setState({ dialogError: actionError(err, 'Не удалось снять объявление. Попробуйте ещё раз') });

@@ -305,7 +305,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
         const original = this.props.listing;
         const changed = JSON.stringify(this.state.values) !== JSON.stringify(initialValues(original))
             || JSON.stringify(this.state.photos.map(photo => photo.id)) !== JSON.stringify(original?.photos.map(photo => photo.id) ?? []);
-        if ((!original || this.isDraft) && changed) this.setState({ confirmLeave: true });
+        if (changed) this.setState({ confirmLeave: true });
         else this.leave();
     };
 
@@ -545,13 +545,19 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
                         <SellingTips />
                     </aside>
                 </div>
-                {this.state.confirmLeave && <Modal title="Сохранить черновик?"
+                {this.state.confirmLeave && (!this.props.listing || this.isDraft ? <Modal title="Сохранить черновик?"
                     description="Объявление появится в разделе «Черновики», дополните его позже."
                     onClose={() => this.setState({ confirmLeave: false })}
                     actions={<>
                         <Button text="Сохранить" disabled={photos.some(p => p.uploading)} onClick={() => this.submit(true)} />
                         <Button text="Не сохранять" variant="secondary" onClick={this.leave} />
-                    </>} />}
+                    </>} /> : <Modal title="Выйти без сохранения?"
+                    description="Внесённые изменения будут потеряны."
+                    onClose={() => this.setState({ confirmLeave: false })}
+                    actions={<>
+                        <Button text="Остаться" onClick={() => this.setState({ confirmLeave: false })} />
+                        <Button text="Выйти" variant="secondary" onClick={this.leave} />
+                    </>} />)}
             </div>
         );
     }

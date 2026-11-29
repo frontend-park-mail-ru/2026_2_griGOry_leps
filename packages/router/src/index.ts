@@ -99,14 +99,19 @@ async function restoreScroll(): Promise<void> {
 
 export function navigate(path: string): void {
     saveScroll();
-    history.pushState({}, '', path);
+    history.pushState({ spa: true }, '', path);
     window.scrollTo(0, 0);
     resolveRoute();
 }
 
+/** Предыдущая запись истории открыта внутри приложения: history.back() не уведёт с сайта */
+export function canGoBack(): boolean {
+    return Boolean((history.state as { spa?: boolean } | null)?.spa);
+}
+
 /** Как navigate, но без записи в историю — для редиректов */
 export function redirect(path: string): void {
-    history.replaceState({}, '', path);
+    history.replaceState({ spa: canGoBack() }, '', path);
     window.scrollTo(0, 0);
     resolveRoute();
 }

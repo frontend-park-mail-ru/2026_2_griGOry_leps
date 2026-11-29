@@ -67,6 +67,8 @@ function renderApp() {
     ]);
 }
 
+const LOADING_DELAY_MS = 200;
+
 function route<T = undefined>(
     path: string | null,
     { name, layout = 'main', tone = 'white', load, loading, view }: Page<T>,
@@ -77,13 +79,15 @@ function route<T = undefined>(
         const key = [name, ...Object.values(params), location.search].join(':');
 
         let data = undefined as T;
-        if (loading) {
+        const loadingTimer = loading ? setTimeout(() => {
+            if (id !== navigationId) return;
             currentPage = { name: `${key}-loading`, layout, tone, view: loading };
             renderApp();
-        }
+        }, LOADING_DELAY_MS) : undefined;
         try {
             if (load) data = await load(params);
         } catch (err) {
+            clearTimeout(loadingTimer);
             logError(`Не удалось загрузить страницу ${path ?? '404'}:`, err);
             if (id !== navigationId) return;
 
@@ -93,6 +97,7 @@ function route<T = undefined>(
             renderApp();
             return;
         }
+        clearTimeout(loadingTimer);
         if (id !== navigationId) return;
 
         currentPage = { name: key, layout, tone, view: () => view(data, params) };

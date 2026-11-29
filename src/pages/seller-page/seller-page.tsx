@@ -1,4 +1,5 @@
 import { Component } from 'goget-vdom';
+import { canGoBack } from 'goget-router';
 import {
     ApiError,
     getSeller,
@@ -645,7 +646,7 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
             <div class="seller-page">
                 <header class="seller-page__bar">
                     <a class="seller-page__back" href="/" aria-label="Назад" onClick={(event: MouseEvent) => {
-                        if (history.length > 1) { event.preventDefault(); history.back(); }
+                        if (canGoBack()) { event.preventDefault(); history.back(); }
                     }}>←</a>
                     Продавец
                 </header>
