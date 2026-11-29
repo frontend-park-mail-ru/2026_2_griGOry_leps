@@ -11,7 +11,7 @@
     border-radius: $radius-xl;
 
     @media (max-width: 640px) {
-        padding: 20px;
+        @include mobile-order-summary;
     }
 
     &__title {
@@ -19,6 +19,10 @@
         font-size: 20px;
         line-height: 26px;
         color: $color-text-strong;
+
+        @media (max-width: 640px) {
+            display: none;
+        }
     }
 
     &__items {
@@ -28,6 +32,10 @@
         margin: 0;
         padding: 0;
         list-style: none;
+
+        @media (max-width: 640px) {
+            display: none;
+        }
     }
 
     &__item {
@@ -75,6 +83,10 @@
         margin: 0;
         background: $color-border;
         border: none;
+
+        @media (max-width: 640px) {
+            display: none;
+        }
     }
 
     &__row {
@@ -100,12 +112,33 @@
             > :last-child {
                 font-weight: 700;
             }
+
+            @media (max-width: 640px) {
+                grid-area: 2 / 1;
+            }
+
+            > :first-child {
+                @media (max-width: 640px) {
+                    display: none;
+                }
+            }
+        }
+
+        &:not(.checkout-summary__row--total) {
+            @media (max-width: 640px) {
+                display: none;
+            }
         }
     }
 
     &__submit {
         @include button-blue;
         width: 100%;
+
+        @media (max-width: 640px) {
+            grid-area: 1 / 2 / 3 / 3;
+            min-height: 44px;
+        }
     }
 
     &__note {
@@ -113,5 +146,19 @@
         font-size: 13px;
         line-height: 17px;
         color: $color-text-placeholder;
+
+        @media (max-width: 640px) {
+            display: none;
+        }
+    }
+
+    &__count {
+        display: none;
+
+        @media (max-width: 640px) {
+            display: block;
+            grid-area: 1 / 1;
+            font-size: 0.75rem;
+        }
     }
 }

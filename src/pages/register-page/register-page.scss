@@ -2,4 +2,9 @@
 
 .register-page {
     @include auth-page;
+
+    @media (max-width: 640px) {
+        .form-note { text-align: left; }
+        .button { order: 1; }
+    }
 }

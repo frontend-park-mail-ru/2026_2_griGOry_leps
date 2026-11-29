@@ -81,17 +81,17 @@ describe('MyListingsPage', () => {
         expect(root.querySelectorAll('.my-listings__skeleton')).toHaveLength(3);
     });
 
-    it('во вкладке «Активные» показывает активные, на проверке и отклонённые', async () => {
+    it('во вкладке «На проверке» показывает проверяемые и отклонённые объявления', async () => {
         api.getMyListings.mockResolvedValue(listingsPage([
             ad(1, 'active'), ad(2, 'moderation'), { ...ad(3, 'rejected'), rejection_reason: 'Добавьте общий план' },
             ad(4, 'draft'), ad(5, 'sold'),
         ]));
-        renderPage('active');
+        renderPage('review');
         await tick();
 
         const ids = [...root.querySelectorAll<HTMLElement>('.my-ad-card')].map((el) => el.dataset.adId);
-        expect(ids).toEqual(['1', '2', '3']);
-        expect(root.querySelector('.my-listings__tab--active')?.textContent).toBe('Активные · 3');
+        expect(ids).toEqual(['2', '3']);
+        expect(root.querySelector('.my-listings__tab--active')?.textContent).toBe('На проверке · 2');
         expect(root.querySelector('.profile-sidebar__menu-count')?.textContent).toBe('5');
         const rejected = root.querySelector('[data-ad-id="3"]');
         expect(rejected?.querySelector('.my-ad-card__status--warning')?.textContent).toBe('Не прошло проверку');
@@ -206,8 +206,8 @@ describe('MyListingsPage', () => {
         click('.delete-listing-modal__confirm');
         await tick();
 
-        expect(root.querySelector('.delete-listing-modal__error')?.textContent)
-            .toBe('Покупатель сейчас оплачивает этот товар. Попробуйте, когда оплата пройдёт или заказ отменится');
+        expect(root.querySelector('.modal__title')?.textContent).toBe('Сейчас удалить нельзя');
+        expect(root.querySelector('.delete-blocked-modal__ok')).not.toBeNull();
     });
 
     it('считает вкладки по реальным объявлениям, а не по counts бэка', async () => {
@@ -222,7 +222,7 @@ describe('MyListingsPage', () => {
         await tick();
 
         const tabs = [...root.querySelectorAll('.my-listings__tab')].map((el) => el.textContent);
-        expect(tabs).toEqual(['Активные · 0', 'Снятые · 0', 'Черновики · 0']);
+        expect(tabs).toEqual(['Активные · 0', 'На проверке · 0', 'Черновики · 0', 'Снятые · 0']);
         expect(root.querySelector('.profile-sidebar__menu-count')?.textContent).toBe('0');
         expect(root.querySelector('.empty-state__title')?.textContent).toBe('У вас пока нет объявлений');
     });

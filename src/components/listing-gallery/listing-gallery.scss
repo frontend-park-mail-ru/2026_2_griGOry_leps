@@ -42,6 +42,12 @@
         box-shadow: 0 2px 8px rgba(15, 15, 15, 0.15);
         cursor: pointer;
 
+        @media (max-width: 640px) {
+            width: 44px;
+            height: 44px;
+            margin-top: -22px;
+        }
+
         &::before {
             content: '';
             position: absolute;
@@ -97,6 +103,12 @@
         background: $surface-0;
         border-radius: $radius-sm;
         text-decoration: none;
+
+        @media (max-width: 640px) {
+            display: grid;
+            align-items: center;
+            min-height: 44px;
+        }
 
         &:hover {
             text-decoration: underline;

@@ -7,6 +7,7 @@ import { UserAvatar } from '@/components/user-avatar/user-avatar';
 import './header.scss';
 
 export interface HeaderProps {
+    home?: boolean;
     user: User | null;
     cartCount: number;
     onLogout: () => Promise<void>;
@@ -156,10 +157,10 @@ export class Header extends Component<HeaderProps, HeaderState> {
         const searchButtonClass = searchButtonColor === 'orange' ? 'search__btn search__btn--orange' : 'search__btn';
 
         return (
-            <header class="header">
+            <header class={this.props.home ? 'header header--home' : 'header'}>
                 <div class="header__inner">
                     <a href="/" data-link class="header__logo" aria-label="GoGet — на главную">
-                        <img src="/img/goget.svg" alt="GoGet" />
+                        <img class="header__brand" src="/img/goget.svg" alt="GoGet" />
                     </a>
 
                     <a href="/categories" data-link class="header__category">
@@ -210,11 +211,21 @@ export class Header extends Component<HeaderProps, HeaderState> {
                         ? this.renderUser(user)
                         : (
                             <>
+                                {this.props.home && <span class="header__guest-cart"><CartLink count={0} /></span>}
                                 <a href="/register" data-link class="header__signup">Зарегистрироваться</a>
                                 <a href="/login" data-link class="header__login">Войти</a>
                             </>
                         )}
                 </div>
+                {this.props.home && <nav class="header__filters" aria-label="Быстрые фильтры">
+                    <a class="header__filter" href="/search?filters=open" data-link>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M2 7h20M2 17h20" /><circle cx="8" cy="7" r="3" fill="currentColor" /><circle cx="16" cy="17" r="3" fill="currentColor" />
+                        </svg>
+                        Фильтры
+                    </a>
+                    <a class="header__filter" href="/search?has_delivery=true" data-link>С доставкой</a>
+                </nav>}
             </header>
         );
     }

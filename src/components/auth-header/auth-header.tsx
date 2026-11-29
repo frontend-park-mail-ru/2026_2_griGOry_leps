@@ -5,6 +5,6 @@ export const AuthHeader = () => (
         <a class="auth-header__logo" href="/" data-link aria-label="GoGet — на главную">
             <img src="/img/goget.svg" alt="GoGet" class="auth-header__logo-img" />
         </a>
-        <a class="auth-header__back" href="/" data-link>← Вернуться на главную</a>
+        <a class="auth-header__back" href="/" data-link>← На главную</a>
     </header>
 );

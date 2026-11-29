@@ -96,7 +96,14 @@ export class CategorySelect extends Component<CategorySelectProps, CategorySelec
         const showColumns = this.state.open || !selected.length;
 
         return (
-            <div id="listing-category" class={error ? 'category-select category-select--error' : 'category-select'}>
+            <div id="listing-category" class={`category-select${error ? ' category-select--error' : ''}${this.state.open ? ' category-select--open' : ''}`}>
+                <button type="button" class="category-select__toggle" aria-expanded={String(this.state.open)}
+                    aria-invalid={String(Boolean(error))}
+                    onClick={() => this.state.open ? this.setState({ open: false }) : this.open()}>
+                    {selected.map(node => node.name).join(' → ') || 'Выберите категорию'} <span aria-hidden="true">⌄</span>
+                </button>
+                {this.state.open && this.state.path.length > 0 && <button type="button" class="category-select__up"
+                    onClick={() => this.setState({ path: this.state.path.slice(0, -1) })}>← Назад к категориям</button>}
                 {showColumns ? this.renderColumns() : (
                     <div class="category-select__current">
                         <span class="category-select__path">{selected.map((node) => node.name).join(' → ')}</span>

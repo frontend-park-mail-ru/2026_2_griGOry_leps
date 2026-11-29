@@ -82,4 +82,18 @@
             background: $goget-blue-hover;
         }
     }
+
+    &__mine {
+        display: none;
+
+        @media (max-width: 640px) {
+            @include button-blue;
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 640px) {
+        &__card, &__primary, .button { display: none; }
+        &__actions { width: 100%; }
+    }
 }

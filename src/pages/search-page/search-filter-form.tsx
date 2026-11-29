@@ -17,6 +17,7 @@ interface ToolbarState {
     categories: CategoryNode[];
     status: 'loading' | 'ready' | 'error';
     open: boolean;
+    expanded: boolean;
 }
 
 interface ActiveFilter {
@@ -62,7 +63,7 @@ const sortOptions = [
 ];
 
 export class SearchFilterForm extends Component<FilterFormProps, ToolbarState> {
-    state: ToolbarState = { categories: [], status: 'loading', open: false };
+    state: ToolbarState = { categories: [], status: 'loading', open: new URLSearchParams(location.search).get('filters') === 'open', expanded: false };
 
     componentDidMount() {
         void this.loadCategories();
@@ -86,7 +87,7 @@ export class SearchFilterForm extends Component<FilterFormProps, ToolbarState> {
         }
 
         const url = params.size ? `/search?${params}` : '/search';
-        this.setState({ open: false });
+        this.setState({ open: false, expanded: false });
         if (url !== location.pathname + location.search) navigate(url);
     };
 
@@ -99,7 +100,9 @@ export class SearchFilterForm extends Component<FilterFormProps, ToolbarState> {
         if (selected && !quick.includes(selected)) quick.push(selected);
 
         return (
-            <div class="search-filters">
+            <div class={this.state.expanded ? 'search-filters search-filters--expanded' : 'search-filters'}>
+                <button type="button" class="search-filters__toggle" aria-label="Фильтры и сортировка"
+                    aria-expanded={String(this.state.expanded)} onClick={() => this.setState({ expanded: !this.state.expanded })}>⋯</button>
                 <div class="search-filters__row">
                     <ChipGroup
                         name="category"

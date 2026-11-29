@@ -1,0 +1,54 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.profile-page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px;
+    overflow-wrap: anywhere;
+
+    &__stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    &__stat {
+        display: grid;
+        gap: 4px;
+        padding: 16px;
+        background: $surface-1;
+        border-radius: $radius-lg;
+    }
+
+    &__menu {
+        display: grid;
+        margin-top: 16px;
+    }
+
+    &__link,
+    &__logout {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 54px;
+        padding: 8px;
+        border: 0;
+        background: transparent;
+        text-align: left;
+    }
+
+    &__logout { color: $color-status-error; }
+
+    &__guest {
+        display: grid;
+        align-items: center;
+        min-height: 65dvh;
+
+        .empty-state__action {
+            @include button-blue;
+            width: 100%;
+            justify-content: center;
+        }
+    }
+}

@@ -144,9 +144,9 @@ export class LoginPage extends Component<object, LoginState> {
                                 id="login-input"
                                 maxLength={LIMITS.emailMax}
                                 name="login"
-                                label="Телефон или email"
+                                label="Email или телефон"
                                 large
-                                placeholder="+7 900 000-00-00 или name@mail.ru"
+                                placeholder="Введите email или телефон"
                                 autocomplete="username"
                                 value={values.login}
                                 error={errors.login}

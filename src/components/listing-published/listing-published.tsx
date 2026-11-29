@@ -35,6 +35,7 @@ export const ListingPublished = ({ listing, onCreateAnother }: ListingPublishedP
                 />
             </div>
             <div class="listing-published__actions">
+                <a href={onModeration ? '/profile/listings/review' : '/profile/listings'} data-link class="listing-published__mine">К моим объявлениям</a>
                 <a href={`/listing/${listing.id}`} data-link class="listing-published__primary">Перейти к объявлению</a>
                 <Button text="Разместить ещё" variant="secondary" onClick={onCreateAnother} />
             </div>

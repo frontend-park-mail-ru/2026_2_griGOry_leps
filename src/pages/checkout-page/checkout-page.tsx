@@ -396,6 +396,7 @@ export class CheckoutPage extends Component<CheckoutPageProps, CheckoutPageState
                     strong
                     items={[{ label: 'Главная', href: '/' }, { label: 'Корзина', href: '/cart' }, { label: 'Оформление заказа' }]}
                 />
+                <div class="checkout-page__mobile-head"><a class="checkout-page__back" href="/cart" data-link aria-label="В корзину">←</a><h1 class="checkout-page__heading">Оформление</h1></div>
                 <h1 class="checkout-page__title">Оформление заказа</h1>
                 {summary && (
                     <p class="checkout-page__alert" role="alert">

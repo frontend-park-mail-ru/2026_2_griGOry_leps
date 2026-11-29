@@ -118,6 +118,9 @@ export class SellerHeader extends Component<SellerHeaderProps, SellerHeaderState
                         </button>
                     </li>
                 )}
+                <li class="seller-header__cancel" role="none">
+                    <button type="button" class="seller-header__cancel-button" role="menuitem" onClick={this.toggleMenu}>Отмена</button>
+                </li>
             </ul>
         );
     }

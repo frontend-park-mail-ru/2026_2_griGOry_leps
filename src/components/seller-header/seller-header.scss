@@ -16,6 +16,27 @@
         padding: 24px;
     }
 
+    @media (max-width: 640px) {
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding: 0;
+        border: 0;
+
+        .seller-header__info { gap: 1px; }
+        .seller-header__details, .seller-header__stars, .seller-header__reviews {
+            font-size: 0.8125rem;
+            line-height: 1.125rem;
+        }
+        .seller-header__actions {
+            position: absolute;
+            top: 8px;
+            right: 16px;
+            width: auto;
+        }
+        .seller-header__badges, .seller-header__message, .seller-header__follow { display: none; }
+        .seller-header__more-button { background: transparent; }
+    }
+
     &__avatar {
         width: 120px;
         height: 120px;
@@ -23,10 +44,10 @@
         line-height: 52px;
 
         @media (max-width: 640px) {
-            width: 80px;
-            height: 80px;
-            font-size: 32px;
-            line-height: 40px;
+            width: 48px;
+            height: 48px;
+            font-size: 2rem;
+            line-height: 2.5rem;
         }
     }
 
@@ -47,8 +68,8 @@
         overflow-wrap: anywhere;
 
         @media (max-width: 640px) {
-            font-size: 28px;
-            line-height: 32px;
+            font-size: 1rem;
+            line-height: 1.375rem;
         }
     }
 
@@ -180,6 +201,29 @@
         border: 1px solid $color-border;
         border-radius: $radius-lg;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+        @media (max-width: 640px) {
+            position: fixed;
+            inset: auto 0 0;
+            width: 100%;
+            padding: 16px 12px calc(12px + env(safe-area-inset-bottom));
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 0 0 100vmax rgb(0 0 0 / 35%);
+        }
+    }
+
+    &__cancel {
+        display: none;
+
+        @media (max-width: 640px) {
+            display: block;
+        }
+    }
+
+    &__cancel-button {
+        @include button-gray;
+        width: 100%;
+        min-height: 44px;
     }
 
     &__menu-item {

@@ -70,7 +70,28 @@
         background: #e8f7ee;
     }
 
-    @media (max-width: 480px) {
-        padding: 24px 16px;
+    @media (max-width: 640px) {
+        gap: 16px;
+        padding: 0;
+        min-width: 0;
+        border: 0;
+        text-align: left;
+        overflow-wrap: anywhere;
+
+        &:has(.tabs) &__heading, &__icon {
+            display: none;
+        }
+
+        &--status &__heading {
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        &__title {
+            font-size: $mobile-title-size;
+            line-height: $mobile-title-leading;
+        }
+
+        &__subtitle { min-height: 0; }
     }
 }

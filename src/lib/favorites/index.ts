@@ -73,6 +73,7 @@ export async function toggleFavorite(card: AdCard) {
             current.cards = new Map([[card.id, { ...card, status: 'active' }], ...current.cards]);
         } else {
             current.cards.delete(card.id);
+            showToast('Объявление удалено из избранного');
         }
     } catch (error) {
         if (current !== session) return;
