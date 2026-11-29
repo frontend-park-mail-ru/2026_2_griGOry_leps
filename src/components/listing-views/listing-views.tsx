@@ -1,38 +1,74 @@
+import { Component } from 'goget-vdom';
 import { ListingCard } from '@/components/listing-card/listing-card';
 import type { Listing } from '@/lib/api';
 import './listing-views.scss';
 
-const label = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
+const label = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 const moscowDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' });
 
 interface ListingViewsProps {
+    startedAt: string;
     total: number;
     days: Listing['views_by_day'];
 }
 
-export const ListingViewsCard = ({ total, days }: ListingViewsProps) => {
-    const today = moscowDay.format(new Date());
-    const todayCount = days.find((day) => day.date === today)?.count ?? 0;
-    const peak = Math.max(1, ...days.map((day) => day.count));
+const DAY = 86_400_000;
 
-    return (
-        <ListingCard title="Просмотры">
-            <div class="listing-views__summary">
-                <strong class="listing-views__total">{total.toLocaleString('ru-RU')}</strong>
-                {todayCount > 0 && <span class="listing-views__today-count">+{todayCount.toLocaleString('ru-RU')} сегодня</span>}
-            </div>
-            {days.length > 0 && (
-                <ol class="listing-views__chart" aria-label="Просмотры по дням">
-                    {days.map(({ date, count }) => (
-                        <li key={date} class={date === today ? 'listing-views__day listing-views__day--today' : 'listing-views__day'}>
-                            <span>{count.toLocaleString('ru-RU')}</span>
-                            <span class="listing-views__bar" style={{ height: `${Math.max(3, 72 * count / peak)}px` }} aria-hidden="true" />
-                            <time dateTime={date}>{date === today ? 'Сегодня' : label.format(new Date(date + 'T12:00:00'))}</time>
-                        </li>
+function groupDays(days: Listing['views_by_day'], startedAt: string, today: string, period: number) {
+    const end = Date.parse(today);
+    const first = Math.max(end - (period - 1) * DAY, Date.parse(moscowDay.format(new Date(startedAt))));
+    const length = Math.round((end - first) / DAY) + 1;
+    const groups = Math.max(0, Math.min(7, length));
+    const counts = new Map(days.map(({ date, count }) => [date, count]));
+    return Array.from({ length: groups }, (_, i) => {
+        const start = first + Math.floor(i * length / groups) * DAY;
+        const stop = first + (Math.floor((i + 1) * length / groups) - 1) * DAY;
+        let count = 0;
+        for (let day = start; day <= stop; day += DAY) {
+            count += counts.get(new Date(day).toISOString().slice(0, 10)) ?? 0;
+        }
+        const caption = start === stop
+            ? (stop === end ? 'Сегодня' : label.format(start))
+            : `${label.format(start)} – ${label.format(stop)}`;
+        return { start, current: stop === end, caption, count };
+    });
+}
+
+export class ListingViewsCard extends Component<ListingViewsProps, { period: number }> {
+    state = { period: 7 };
+
+    render() {
+        const today = moscowDay.format(new Date());
+        const { total, days, startedAt } = this.props;
+        const todayCount = days.find((day) => day.date === today)?.count ?? 0;
+        const bars = total ? groupDays(days, startedAt, today, this.state.period) : [];
+        const peak = Math.max(1, ...bars.map((bar) => bar.count));
+
+        return (
+            <ListingCard title="Просмотры">
+                <div class="listing-views__summary">
+                    <strong class="listing-views__total">{total.toLocaleString('ru-RU')}</strong>
+                    {todayCount > 0 && <span class="listing-views__today-count">+{todayCount.toLocaleString('ru-RU')} сегодня</span>}
+                </div>
+                <div class="listing-views__period" role="group" aria-label="Период статистики">
+                    {[7, 30].map((period) => (
+                        <button class="listing-views__option" type="button" key={period} aria-pressed={String(this.state.period === period)}
+                            onClick={() => this.setState({ period })}>{period === 7 ? 'Неделя' : 'Месяц'}</button>
                     ))}
-                </ol>
-            )}
-        </ListingCard>
-    );
-};
+                </div>
+                {bars.length > 0 && (
+                    <ol class="listing-views__chart" aria-label="Просмотры за выбранный период">
+                        {bars.map(({ start, current, caption, count }) => (
+                            <li key={start} class={current ? 'listing-views__day listing-views__day--today' : 'listing-views__day'}>
+                                <span>{count.toLocaleString('ru-RU')}</span>
+                                <span class="listing-views__bar" style={{ height: `${count ? Math.max(3, 72 * count / peak) : 0}px` }} aria-hidden="true" />
+                                <span>{caption}</span>
+                            </li>
+                        ))}
+                    </ol>
+                )}
+            </ListingCard>
+        );
+    }
+}

@@ -231,7 +231,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             onClose={() => this.openDialog('close')}
                             onDelete={() => this.openDialog('delete')}
                         />
-                        {listing.is_owner && <ListingViewsCard total={listing.views_count} days={listing.views_by_day} />}
+                        {listing.is_owner && <ListingViewsCard startedAt={listing.published_at ?? listing.created_at} total={listing.views_count} days={listing.views_by_day} />}
                         {!listing.is_owner && <ListingSellerCard seller={listing.seller} />}
                         {!listing.is_owner && (
                             <ListingCard title="Безопасная сделка" accent>

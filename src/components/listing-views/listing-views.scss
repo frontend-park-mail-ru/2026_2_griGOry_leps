@@ -19,9 +19,29 @@
         color: $color-status-success;
     }
 
+    &__period {
+        display: flex;
+        gap: 4px;
+    }
+
+    &__option {
+        @include typo-small;
+        padding: 4px 10px;
+        color: $color-text-secondary;
+        background: $surface-1;
+        border: 0;
+        border-radius: $radius-pill;
+        cursor: pointer;
+
+        &[aria-pressed='true'] {
+            color: $white;
+            background: $goget-primary;
+        }
+    }
+
     &__chart {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(7, minmax(0, 1fr));
         align-items: end;
         gap: 6px;
         padding: 0;
