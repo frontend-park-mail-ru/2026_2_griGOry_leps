@@ -24,6 +24,7 @@ import { searchSettings, refreshSearchSettings, subscribeSearchSettings, watchSe
 import type { PageView, Page } from '@/app/page';
 import { handleLogout } from '@/app/auth';
 import { registerRoutes } from '@/app/routes';
+import { setFavoritesUser, subscribeFavorites } from '@/lib/favorites';
 
 const app = document.getElementById('app')!;
 
@@ -96,6 +97,9 @@ async function start() {
     setAuthCheck(() => getUser() !== null);
     setErrorHandler(logError);
     await loadCurrentUser();
+    subscribe(user => setFavoritesUser(user?.id ?? null));
+    setFavoritesUser(getUser()?.id ?? null);
+    subscribeFavorites(renderApp);
     subscribe(renderApp);
     subscribe((user) => void refreshCartCount(Boolean(user)));
     subscribeToast(renderApp);

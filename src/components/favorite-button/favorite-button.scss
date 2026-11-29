@@ -1,0 +1,27 @@
+@use '@/shared/styles/variables' as *;
+
+.favorite-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: $surface-0;
+    color: $color-text-secondary;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    cursor: pointer;
+
+    &.product-card__favorite {
+        padding: 0;
+    }
+
+    &[aria-pressed='true'] {
+        color: #bc2645;
+    }
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.65;
+    }
+}

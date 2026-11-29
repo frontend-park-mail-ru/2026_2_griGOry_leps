@@ -5,6 +5,7 @@ import { loadProfile, loadResetPassword } from '@/app/loaders/user';
 import { loadCategories, loadHome, loadListingEdit, loadListingNew, loadListingPage } from '@/app/loaders/listings';
 import type { Page } from '@/app/page';
 import { handleLogout } from '@/app/auth';
+import { FavoritesPage } from '@/pages/favorites-page/favorites-page';
 
 import { HomePage } from '@/pages/home-page/home-page';
 import { SearchPage } from '@/pages/search-page/search-page';
@@ -90,6 +91,11 @@ export function registerRoutes(route: RouteRegistrar): void {
             ? <ListingPage listing={listing} similar={similar} user={getUser()} />
             : <NotFoundPage />),
     });
+    route('/favorites', {
+        name: 'favorites',
+        tone: 'gray',
+        view: () => <FavoritesPage />,
+    }, { requireAuth: true });
     route('/cart', { name: 'cart', tone: 'gray', view: () => <CartPage /> }, { requireAuth: true });
     route('/checkout', { name: 'checkout', tone: 'gray', load: loadCheckout, view: checkoutView }, { requireAuth: true });
     route('/orders/:id', {

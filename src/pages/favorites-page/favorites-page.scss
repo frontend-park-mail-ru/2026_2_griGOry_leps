@@ -1,0 +1,20 @@
+@use '@/shared/styles/variables' as *;
+
+.favorites-page {
+    max-width: $container-max-width;
+    width: 100%;
+    margin: 32px auto;
+    padding-inline: clamp(16px, 3vw, 40px);
+
+    &__title {
+        margin: 0 0 24px;
+        font-size: clamp(28px, 4vw, 40px);
+        color: $color-text-strong;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+        gap: 24px;
+    }
+}

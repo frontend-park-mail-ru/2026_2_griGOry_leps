@@ -118,6 +118,14 @@ export class Header extends Component<HeaderProps, HeaderState> {
                     <div class="header__menu">
                         <span class="header__menu-name">{userName}</span>
                         <a
+                            href="/favorites"
+                            data-link
+                            class="header__menu-item"
+                            onClick={() => this.setState({ menuOpen: false })}
+                        >
+                            Избранное
+                        </a>
+                        <a
                             href="/profile/listings"
                             data-link
                             class="header__menu-item"
