@@ -8,15 +8,19 @@ import { DeleteBlockedModal } from '@/components/delete-blocked-modal/delete-blo
 import { DeleteListingModal } from '@/components/delete-listing-modal/delete-listing-modal';
 import { ListingCard } from '@/components/listing-card/listing-card';
 import { ListingGallery } from '@/components/listing-gallery/listing-gallery';
+import { ListingViewsCard } from '@/components/listing-views/listing-views';
 import { ListingPriceCard } from '@/components/listing-price-card/listing-price-card';
 import { ListingSellerCard } from '@/components/listing-seller-card/listing-seller-card';
 import { ProductCard } from '@/components/product-card/product-card';
 import {
-    ApiError, addToCart, closeListing, deleteListing,
+    ApiError, addToCart, closeListing, deleteListing, getListing,
     type AdCard, type CloseReason, type Listing, type User,
 } from '@/lib/api';
 import { formatDay, logWarn, showToast } from '@/lib/core';
-import { CONDITION_LABELS, UNPAID_ORDER_TEXT, hasUnpaidOrder, pickupLocation, statusNotice } from '@/lib/listings';
+import {
+    CONDITION_LABELS, UNPAID_ORDER_TEXT, formatViews, hasUnpaidOrder, pickupLocation,
+    statusNotice,
+} from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
 import { goToLogin, navigate } from 'goget-router';
 
@@ -63,6 +67,9 @@ function cartErrorText(err: unknown): string {
 }
 
 export class ListingPage extends Component<ListingPageProps, ListingPageState> {
+    statsTimer?: number;
+    refreshingStats = false;
+
     constructor(props: ListingPageProps) {
         super(props);
         this.state = {
@@ -73,6 +80,35 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
             cartError: '',
         };
     }
+
+    componentDidMount() {
+        if (!this.props.listing.is_owner) return;
+        this.statsTimer = window.setInterval(this.refreshStats, 30_000);
+        document.addEventListener('visibilitychange', this.refreshStats);
+        window.addEventListener('focus', this.refreshStats);
+    }
+
+    componentWillUnmount() {
+        window.clearInterval(this.statsTimer);
+        this.statsTimer = undefined;
+        document.removeEventListener('visibilitychange', this.refreshStats);
+        window.removeEventListener('focus', this.refreshStats);
+    }
+
+    refreshStats = async () => {
+        if (document.hidden || this.refreshingStats) return;
+        this.refreshingStats = true;
+        try {
+            const { activity, views_count, views_by_day, is_owner } = await getListing(this.props.listing.id);
+            if (this.statsTimer !== undefined && is_owner) {
+                this.setState(({ listing }) => ({ listing: { ...listing, activity, views_count, views_by_day } }));
+            }
+        } catch (err) {
+            logWarn('Не удалось обновить статистику объявления:', err);
+        } finally {
+            this.refreshingStats = false;
+        }
+    };
 
     openDialog = (dialog: Dialog) => {
         this.setState({ dialog, dialogError: '' });
@@ -178,6 +214,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         const title = listing.title || 'Без названия';
         const notice = statusNotice(listing);
         const specs = listingSpecs(listing);
+        const viewsCount = listing.views_count;
 
         return (
             <div class="listing-page">
@@ -215,6 +252,9 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         {listing.published_at && (
                             <p class="listing-page__meta">Размещено {formatDay(listing.published_at)}</p>
                         )}
+                        {!listing.is_owner && typeof viewsCount === 'number' && (
+                            <p class="listing-page__meta">{formatViews(viewsCount)}</p>
+                        )}
                     </div>
 
                     <aside class="listing-page__aside">
@@ -245,6 +285,14 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             />
                         )}
                         
+                        {listing.is_owner && typeof viewsCount === 'number' && (
+                            <ListingViewsCard
+                                activity={listing.activity}
+                                startedAt={listing.published_at ?? listing.created_at}
+                                total={viewsCount}
+                                days={listing.views_by_day}
+                            />
+                        )}
                         {!listing.is_owner && <ListingSellerCard seller={listing.seller} />}
                         {!listing.is_owner && (
                             <ListingCard title="Безопасная сделка" accent>

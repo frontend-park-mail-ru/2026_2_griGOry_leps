@@ -1,0 +1,102 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.listing-views {
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    &__summary {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__total {
+        @include typo-h2;
+        line-height: 1.2;
+    }
+
+    &__today-count {
+        @include typo-small;
+        color: $color-status-success;
+    }
+
+    &__period {
+        display: flex;
+        gap: 4px;
+    }
+
+    &__option {
+        @include typo-small;
+        padding: 4px 10px;
+        color: $color-text-secondary;
+        background: $surface-1;
+        border: 0;
+        border-radius: $radius-pill;
+        cursor: pointer;
+
+        &[aria-pressed='true'] {
+            color: $white;
+            background: $goget-primary;
+        }
+    }
+
+    &__activity {
+        @include typo-p;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        margin: 0;
+        padding-top: 12px;
+        border-top: 1px solid $color-border;
+    }
+
+    &__value {
+        margin: 0;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    &__lifetime {
+        @include typo-small;
+        margin: 0;
+    }
+
+    &__chart {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        align-items: end;
+        gap: 6px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    &__day {
+        @include typo-small;
+        display: grid;
+        gap: 4px;
+        color: $color-text-secondary;
+        text-align: center;
+        overflow-wrap: anywhere;
+
+        &--today {
+            color: $goget-primary;
+        }
+    }
+
+    &__bar {
+        border-radius: 5px;
+        background: $gray-150;
+    }
+
+    &__day--today &__bar {
+        background: $goget-primary;
+    }
+}
