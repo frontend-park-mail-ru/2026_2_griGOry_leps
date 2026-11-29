@@ -74,5 +74,18 @@ export function parseDraft(kind: Kind, draft: ReturnType<typeof makeDraft>): Val
         } satisfies Rule;
     }
 
+    if (draft.scope === 'search') {
+        if (name === 'price_sort' && kind !== 'flag') {
+            throw new Error('Создайте price_sort в разделе «Фича-флаги».');
+        }
+        if (name === 'search_button_color' && (kind !== 'config' || (value !== 'blue' && value !== 'orange'))) {
+            throw new Error('Создайте search_button_color в разделе «Параметры». Значение — "blue" или "orange".');
+        }
+        if (name === 'max_query_length'
+            && (kind !== 'config' || typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1)) {
+            throw new Error('Сохраните max_query_length как параметр с положительным целым числом.');
+        }
+    }
+
     return { name, scope: draft.scope, value };
 }
