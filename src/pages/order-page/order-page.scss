@@ -11,7 +11,7 @@
         padding: 40px 16px 64px;
     }
 
-    @media (max-width: 640px) {
+    @include mobile {
         overflow-wrap: anywhere;
     }
 
@@ -41,7 +41,7 @@
 
     &__primary,
     &__secondary {
-        @media (max-width: 640px) {
+        @include mobile {
             min-height: 44px;
         }
     }

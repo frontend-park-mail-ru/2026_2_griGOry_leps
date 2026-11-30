@@ -1,5 +1,11 @@
 @use './variables' as *;
 
+@mixin mobile {
+    @media (max-width: 640px), (max-width: 960px) and (pointer: coarse) {
+        @content;
+    }
+}
+
 @mixin typo-h1 {
     color: $color-text-main;
     font-weight: 700;
@@ -228,7 +234,7 @@
         align-items: flex-start;
         padding: 96px 16px;
 
-        @media (max-width: 640px) {
+        @include mobile {
             padding: 8px 16px calc(32px + env(safe-area-inset-bottom));
             background: $surface-0;
         }

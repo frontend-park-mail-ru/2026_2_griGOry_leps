@@ -4,7 +4,7 @@
 .login-page {
     @include auth-page;
 
-    @media (max-width: 640px) {
+    @include mobile {
         .form-note { display: none; }
     }
 
@@ -16,7 +16,7 @@
         line-height: 22px;
         color: $goget-blue;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: flex;
             align-items: center;
             align-self: flex-end;

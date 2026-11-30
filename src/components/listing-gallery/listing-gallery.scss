@@ -42,7 +42,7 @@
         box-shadow: 0 2px 8px rgba(15, 15, 15, 0.15);
         cursor: pointer;
 
-        @media (max-width: 640px) {
+        @include mobile {
             width: 44px;
             height: 44px;
             margin-top: -22px;
@@ -104,7 +104,7 @@
         border-radius: $radius-sm;
         text-decoration: none;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: grid;
             align-items: center;
             min-height: 44px;

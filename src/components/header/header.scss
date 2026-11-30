@@ -14,7 +14,7 @@
     }
 
     &--home {
-        @media (max-width: 640px) {
+        @include mobile {
             border-bottom: 0;
 
             .header__category {

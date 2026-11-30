@@ -18,7 +18,7 @@
         line-height: 44px;
         color: $color-text-strong;
 
-        @media (max-width: 640px) {
+        @include mobile {
             font-size: $mobile-title-size;
             line-height: $mobile-title-leading;
         }
@@ -43,7 +43,7 @@
         cursor: pointer;
         transition: border-color $timing-animation-short;
 
-        @media (max-width: 640px) {
+        @include mobile {
             width: 100%;
         }
 
@@ -125,7 +125,7 @@
         cursor: pointer;
         transition: border-color $timing-animation-short, background-color $timing-animation-short;
 
-        @media (max-width: 640px) {
+        @include mobile {
             width: 100%;
         }
 
@@ -147,7 +147,7 @@
         border: 1px solid $color-border;
         border-radius: $radius-xl;
 
-        @media (max-width: 640px) {
+        @include mobile {
             padding: 20px;
         }
     }
@@ -170,7 +170,7 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 16px;
 
-        @media (max-width: 640px) {
+        @include mobile {
             grid-template-columns: minmax(0, 1fr);
         }
     }

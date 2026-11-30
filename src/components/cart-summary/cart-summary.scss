@@ -6,7 +6,7 @@
     flex-direction: column;
     gap: 16px;
 
-    @media (max-width: 640px) {
+    @include mobile {
         display: contents;
     }
 
@@ -19,7 +19,7 @@
         border: 1px solid $color-border;
         border-radius: $radius-xl;
 
-        @media (max-width: 640px) {
+        @include mobile {
             @include mobile-order-summary;
         }
     }
@@ -30,7 +30,7 @@
         line-height: 26px;
         color: $color-text-strong;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: none;
         }
     }
@@ -59,19 +59,19 @@
                 font-weight: 700;
             }
 
-            @media (max-width: 640px) {
+            @include mobile {
                 grid-area: 2 / 1;
             }
 
             > :first-child {
-                @media (max-width: 640px) {
+                @include mobile {
                     display: none;
                 }
             }
         }
 
         &:not(.cart-summary__row--total) {
-            @media (max-width: 640px) {
+            @include mobile {
                 display: none;
             }
         }
@@ -84,7 +84,7 @@
         background: $color-border;
         border: none;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: none;
         }
     }
@@ -93,7 +93,7 @@
         @include button-blue;
         width: 100%;
 
-        @media (max-width: 640px) {
+        @include mobile {
             grid-area: 1 / 2 / 3 / 3;
             min-height: 44px;
         }
@@ -105,7 +105,7 @@
         line-height: 17px;
         color: $color-text-placeholder;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: none;
         }
     }
@@ -122,7 +122,7 @@
         background: #fff5d9;
         border-radius: $radius-lg;
 
-        @media (max-width: 640px) {
+        @include mobile {
             order: -1;
             font-size: 0.875rem;
         }
@@ -136,7 +136,7 @@
     &__count {
         display: none;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: block;
             grid-area: 1 / 1;
             font-size: 0.75rem;

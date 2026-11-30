@@ -1,4 +1,5 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .order-status {
     display: flex;
@@ -13,7 +14,7 @@
     border: 1px solid $color-border;
     border-radius: $radius-xl;
 
-    @media (max-width: 640px) {
+    @include mobile {
         padding: 32px 16px;
     }
 

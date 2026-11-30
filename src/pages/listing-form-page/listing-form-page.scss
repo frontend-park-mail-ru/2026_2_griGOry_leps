@@ -7,7 +7,7 @@
     margin: 0 auto;
     padding: 0 32px 64px;
 
-    @media (max-width: 640px) {
+    @include mobile {
         min-height: 100dvh;
         padding: 12px 16px calc(96px + env(safe-area-inset-bottom));
         background: $surface-0;
@@ -22,7 +22,7 @@
         align-items: start;
         margin-top: 24px;
 
-        @media (max-width: 640px) { margin-top: 0; }
+        @include mobile { margin-top: 0; }
 
         @media (max-width: 1024px) {
             grid-template-columns: minmax(0, 1fr);
@@ -34,7 +34,7 @@
         margin: 0;
         font-size: 2rem;
 
-        @media (max-width: 640px) {
+        @include mobile {
             font-size: 1.25rem;
         }
     }
@@ -47,7 +47,7 @@
     &__back {
         display: none;
 
-        @media (max-width: 640px) {
+        @include mobile {
             @include mobile-header-control;
         }
     }
@@ -70,7 +70,7 @@
         justify-content: center;
         padding-top: 40px;
 
-        @media (max-width: 640px) { align-items: center; }
+        @include mobile { align-items: center; }
     }
 }
 
@@ -107,7 +107,7 @@
         border: 1px solid $color-border;
         border-radius: $radius-xl;
 
-        @media (max-width: 640px) {
+        @include mobile {
             padding: 0;
             border: 0;
             min-width: 0;
@@ -127,7 +127,7 @@
 
     &__desktop-label,
     &__section-hint {
-        @media (max-width: 640px) { display: none; }
+        @include mobile { display: none; }
     }
 
     &__price-row {
@@ -140,7 +140,7 @@
     &__price {
         flex: 0 1 300px;
 
-        @media (max-width: 640px) {
+        @include mobile {
             min-width: 0;
             flex-basis: 100%;
         }
@@ -169,7 +169,7 @@
         gap: 12px;
         padding-top: 8px;
 
-        @media (max-width: 640px) {
+        @include mobile {
             position: fixed;
             z-index: 10;
             inset: auto 12px calc(8px + env(safe-area-inset-bottom) + var(--editor-keyboard, 0px));
@@ -230,7 +230,7 @@
 
     .form-field__input,
     .textarea-field__input {
-        @media (max-width: 640px) {
+        @include mobile {
             max-width: 100%;
             font-size: 1rem;
         }
@@ -244,7 +244,7 @@
     .category-select__item,
     .photo-uploader__remove,
     .checkbox-field {
-        @media (max-width: 640px) {
+        @include mobile {
             min-height: 44px;
         }
     }
@@ -255,13 +255,13 @@
     }
 
     .photo-uploader__remove {
-        @media (max-width: 640px) {
+        @include mobile {
             width: 44px;
         }
     }
 
     .checkbox-field {
-        @media (max-width: 640px) {
+        @include mobile {
             align-items: center;
         }
     }

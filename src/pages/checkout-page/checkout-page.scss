@@ -13,7 +13,7 @@
         padding: 24px 16px 64px;
     }
 
-    @media (max-width: 640px) {
+    @include mobile {
         overflow-wrap: anywhere;
         min-height: 80dvh;
         padding: 8px 16px calc(100px + env(safe-area-inset-bottom));
@@ -27,7 +27,7 @@
         line-height: 44px;
         color: $color-text-strong;
 
-        @media (max-width: 640px) {
+        @include mobile {
             font-size: 1.75rem;
             line-height: 2rem;
             display: none;
@@ -106,7 +106,7 @@
         border: 1px solid $color-border;
         border-radius: $radius-xl;
 
-        @media (max-width: 640px) {
+        @include mobile {
             padding: 0;
             border: 0;
         }
@@ -140,7 +140,7 @@
         background: $goget-blue;
         border-radius: 50%;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: none;
         }
     }
@@ -172,7 +172,7 @@
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
         gap: 12px;
 
-        @media (max-width: 640px) {
+        @include mobile {
             grid-template-columns: minmax(0, 1fr);
         }
     }
@@ -259,14 +259,14 @@
         grid-template-columns: 1fr 1fr;
         gap: 24px;
 
-        @media (max-width: 640px) {
+        @include mobile {
             grid-template-columns: 1fr;
             gap: 16px;
         }
     }
 
     .form-field__input {
-        @media (max-width: 640px) {
+        @include mobile {
             min-width: 0;
             max-width: 100%;
             font-size: 1rem;
@@ -276,7 +276,7 @@
     &__alert-link,
     &__link,
     .chip-group__chip {
-        @media (max-width: 640px) {
+        @include mobile {
             min-height: 44px;
         }
     }
@@ -284,7 +284,7 @@
     &__mobile-head {
         display: none;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: flex;
             align-items: center;
             gap: 4px;
@@ -302,7 +302,7 @@
     }
 
     > .breadcrumbs {
-        @media (max-width: 640px) {
+        @include mobile {
             display: none;
         }
     }

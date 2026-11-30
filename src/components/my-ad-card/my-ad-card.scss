@@ -16,7 +16,7 @@ $status-warning: #bf8000;
         flex-wrap: wrap;
     }
 
-    @media (max-width: 640px) {
+    @include mobile {
         flex-wrap: nowrap;
         align-items: flex-start;
         gap: 10px;
@@ -29,7 +29,7 @@ $status-warning: #bf8000;
     &__toggle {
         display: none;
 
-        @media (max-width: 640px) {
+        @include mobile {
             display: block;
             width: 44px;
             height: 44px;
@@ -46,7 +46,7 @@ $status-warning: #bf8000;
         background-color: $gray-200;
         border-radius: $radius-lg;
 
-        @media (max-width: 640px) {
+        @include mobile {
             width: clamp(72px, 22vw, 96px);
             height: auto;
             aspect-ratio: 1;
@@ -115,7 +115,7 @@ $status-warning: #bf8000;
         text-overflow: ellipsis;
         white-space: nowrap;
 
-        @media (max-width: 640px) {
+        @include mobile {
             white-space: normal;
             overflow-wrap: anywhere;
         }
@@ -136,7 +136,7 @@ $status-warning: #bf8000;
     }
 
     &__actions {
-        @media (max-width: 640px) {
+        @include mobile {
             &:not(&--open) { display: none; }
             position: absolute;
             z-index: 2;

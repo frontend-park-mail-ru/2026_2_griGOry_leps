@@ -52,7 +52,7 @@
         height: 96px;
         border-radius: $radius-lg;
 
-        @media (max-width: 640px) {
+        @include mobile {
             width: 72px;
             height: 58px;
         }

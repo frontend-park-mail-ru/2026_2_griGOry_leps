@@ -13,7 +13,7 @@
     background: $surface-0;
     border-radius: $radius-2xl;
 
-    @media (max-width: 640px) {
+    @include mobile {
         padding: 24px 16px;
     }
 
@@ -86,13 +86,13 @@
     &__mine {
         display: none;
 
-        @media (max-width: 640px) {
+        @include mobile {
             @include button-blue;
             width: 100%;
         }
     }
 
-    @media (max-width: 640px) {
+    @include mobile {
         &__card, &__primary, .button { display: none; }
         &__actions { width: 100%; }
     }
