@@ -17,7 +17,15 @@
         @media (max-width: 640px) {
             border-bottom: 0;
 
-            .header__category,
+            .header__category {
+                min-height: 44px;
+                padding: 6px 10px;
+                font-size: 0.875rem;
+            }
+
+            .header__inner { column-gap: 6px; }
+            .header__logo, .header__city { order: -1; }
+
             .header__post,
             .header__user,
             .header__login,

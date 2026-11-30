@@ -253,7 +253,6 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                                 <button class="listing-page__option" type="button" onClick={() => this.openDialog('delete')}>Удалить объявление</button>
                             </> : <>
                                 <a class="listing-page__option" href={`/seller/${listing.seller.id}`} data-link>Профиль продавца</a>
-                                {listing.status === 'active' && <button class="listing-page__option" type="button" disabled={busy} onClick={this.handleBuyNow}>Купить сейчас</button>}
                             </>}
                         </div>
                     </details>
@@ -361,10 +360,10 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         {listing.status !== 'sold' && <a href={`/listing/${listing.id}/edit`} data-link class="listing-page__action">Редактировать</a>}
                         {listing.status === 'sold' && <a href="/profile/listings" data-link class="listing-page__action">Мои объявления</a>}
                     </> : <>
-                        <a href={`/seller/${listing.seller.id}`} data-link class="listing-page__action">Продавец</a>
                         {listing.in_cart && listing.status === 'active'
-                            ? <a href="/cart" data-link class="listing-page__action listing-page__cart-action">Перейти в корзину</a>
-                            : <button type="button" class="listing-page__action listing-page__cart-action" disabled={busy || listing.status !== 'active'} onClick={this.handleAddToCart}>В корзину</button>}
+                            ? <a href="/cart" data-link class="listing-page__action">Перейти в корзину</a>
+                            : <button type="button" class="listing-page__action" disabled={busy || listing.status !== 'active'} onClick={this.handleAddToCart}>В корзину</button>}
+                        <button type="button" class="listing-page__action listing-page__buy-action" disabled={busy || listing.status !== 'active'} onClick={this.handleBuyNow}>Купить сейчас</button>
                         {cartError && <p class="listing-page__bar-error" role="alert">{cartError}</p>}
                     </>}
                 </div>

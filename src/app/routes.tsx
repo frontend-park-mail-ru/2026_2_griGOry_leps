@@ -64,6 +64,7 @@ export function registerRoutes(route: RouteRegistrar): void {
     
     route('/categories', {
         name: 'categories',
+        layout: 'mobile-content',
         tone: 'gray',
         load: loadCategories,
         view: ({ categories }) => <CategoriesPage categories={categories} />,

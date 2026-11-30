@@ -48,12 +48,14 @@ function renderApp() {
     const settings = searchSettings();
     const path = location.pathname;
     const sellerPage = currentPage?.name.startsWith('seller:');
-    const activeTab = sellerPage ? '/search' : path;
-    const showMobileNav = (sellerPage || ['/', '/search', '/favorites', '/profile'].includes(path)) && currentPage?.layout !== 'auth';
+    const categoryFeed = path.startsWith('/category/');
+    const catalog = path === '/categories' || categoryFeed;
+    const activeTab = catalog ? '/' : sellerPage ? '/search' : path;
+    const showMobileNav = (catalog || sellerPage || ['/', '/search', '/favorites', '/profile'].includes(path)) && currentPage?.layout !== 'auth';
     app.dataset.mobileNav = String(showMobileNav);
     render(app, [
         <Header
-            home={path === '/'}
+            home={path === '/' || categoryFeed}
             user={getUser()}
             cartCount={getCartCount()}
             onLogout={handleLogout}
