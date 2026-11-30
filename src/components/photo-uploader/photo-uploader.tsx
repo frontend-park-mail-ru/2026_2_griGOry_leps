@@ -18,7 +18,7 @@ export interface PhotoUploaderProps {
     onMove: (key: string, target: string) => void;
 }
 
-const MIN_SLOTS = 4;
+const MIN_SLOTS = 3;
 
 export class PhotoUploader extends Component<PhotoUploaderProps, { dragKey: string | null; overKey: string | null }> {
     state = { dragKey: null as string | null, overKey: null as string | null };

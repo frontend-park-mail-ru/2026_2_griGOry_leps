@@ -21,6 +21,7 @@ export const CartSummary = ({ selectedCount, availableCount, total, unavailableC
     return (
         <div class="cart-summary">
             <section class="cart-summary__card" aria-label="Ваш заказ">
+                <small class="cart-summary__count">{selectedCount} {plural(selectedCount, ['товар', 'товара', 'товаров'])}</small>
                 <h2 class="cart-summary__title">Ваш заказ</h2>
                 <div class="cart-summary__row">
                     <span>{goods}</span>
@@ -36,7 +37,7 @@ export const CartSummary = ({ selectedCount, availableCount, total, unavailableC
                     class="cart-summary__checkout"
                     disabled={disabled || selectedCount === 0}
                     onClick={onCheckout}
-                >Перейти к оформлению</button>
+                >Оформить</button>
                 <p class="cart-summary__note">
                     Товары разных продавцов оформляются одним заказом и одной оплатой, а способ получения выбирается для каждого продавца.
                     Оплата через Безопасную сделку: продавец получит деньги только после того, как вы получите товар.

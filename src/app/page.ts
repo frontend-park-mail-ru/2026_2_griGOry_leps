@@ -1,7 +1,7 @@
 import type { Child } from 'goget-vdom';
 import type { RouteParams } from 'goget-router';
 
-export type Layout = 'main' | 'auth';
+export type Layout = 'main' | 'auth' | 'mobile-content';
 
 export type Tone = 'white' | 'gray';
 
@@ -17,5 +17,6 @@ export interface Page<T> {
     layout?: Layout;
     tone?: Tone;
     load?: (params: RouteParams) => Promise<T>;
+    loading?: () => Child;
     view: (data: T, params: RouteParams) => Child;
 }

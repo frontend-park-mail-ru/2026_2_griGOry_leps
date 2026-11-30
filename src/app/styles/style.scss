@@ -13,6 +13,25 @@ main {
     display: none;
 }
 
+#app[data-layout='mobile-content'] {
+    @media (max-width: 640px) {
+        > .header,
+        > .footer {
+            display: none;
+        }
+    }
+}
+
 #app[data-tone='gray'] > main {
     background-color: $surface-1;
+}
+
+#app[data-mobile-nav='true'] {
+    @media (max-width: 640px) {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom));
+
+        > .footer {
+            display: none;
+        }
+    }
 }

@@ -10,7 +10,8 @@
     border-radius: $radius-xl;
 
     @media (max-width: 640px) {
-        padding: 16px;
+        padding: 0;
+        border: 0;
     }
 
     &__head {
@@ -23,6 +24,10 @@
         width: 32px;
         height: 32px;
         font-size: 14px;
+
+        @media (max-width: 640px) {
+            display: none;
+        }
     }
 
     &__name {
@@ -47,5 +52,11 @@
         margin: 0;
         padding: 0;
         list-style: none;
+    }
+
+    &:only-of-type .cart-seller-group__head {
+        @media (max-width: 640px) {
+            display: none;
+        }
     }
 }

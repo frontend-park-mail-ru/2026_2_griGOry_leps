@@ -20,4 +20,23 @@
             gap: 24px;
         }
     }
+
+    &__back {
+        display: none;
+    }
+
+    @media (max-width: 640px) {
+        padding: 16px 16px 90px;
+        background: $surface-0;
+
+        .profile-sidebar { display: none; }
+        &__inner { gap: 8px; }
+        &__back {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            font-size: 1.5rem;
+        }
+    }
 }

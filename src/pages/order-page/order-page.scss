@@ -11,6 +11,10 @@
         padding: 40px 16px 64px;
     }
 
+    @media (max-width: 640px) {
+        overflow-wrap: anywhere;
+    }
+
     &__primary {
         @include button-blue;
     }
@@ -33,5 +37,12 @@
         font-size: 13px;
         line-height: 17px;
         color: $color-status-error;
+    }
+
+    &__primary,
+    &__secondary {
+        @media (max-width: 640px) {
+            min-height: 44px;
+        }
     }
 }

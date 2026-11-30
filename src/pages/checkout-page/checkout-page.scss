@@ -13,6 +13,14 @@
         padding: 24px 16px 64px;
     }
 
+    @media (max-width: 640px) {
+        overflow-wrap: anywhere;
+        min-height: 80dvh;
+        padding: 8px 16px calc(100px + env(safe-area-inset-bottom));
+        background: $surface-0;
+        gap: 12px;
+    }
+
     &__title {
         font-weight: 800;
         font-size: 40px;
@@ -20,8 +28,9 @@
         color: $color-text-strong;
 
         @media (max-width: 640px) {
-            font-size: 28px;
-            line-height: 32px;
+            font-size: 1.75rem;
+            line-height: 2rem;
+            display: none;
         }
     }
 
@@ -98,7 +107,8 @@
         border-radius: $radius-xl;
 
         @media (max-width: 640px) {
-            padding: 20px 16px;
+            padding: 0;
+            border: 0;
         }
 
         &--wide {
@@ -129,6 +139,10 @@
         color: $white;
         background: $goget-blue;
         border-radius: 50%;
+
+        @media (max-width: 640px) {
+            display: none;
+        }
     }
 
     &__seller {
@@ -157,6 +171,10 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
         gap: 12px;
+
+        @media (max-width: 640px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     &__addresses {
@@ -215,6 +233,11 @@
         padding: 16px 20px;
         background: $surface-1;
         border-radius: $radius-lg;
+
+        .checkout-page__link {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
     }
 
     &__recipient-text {
@@ -239,6 +262,48 @@
         @media (max-width: 640px) {
             grid-template-columns: 1fr;
             gap: 16px;
+        }
+    }
+
+    .form-field__input {
+        @media (max-width: 640px) {
+            min-width: 0;
+            max-width: 100%;
+            font-size: 1rem;
+        }
+    }
+
+    &__alert-link,
+    &__link,
+    .chip-group__chip {
+        @media (max-width: 640px) {
+            min-height: 44px;
+        }
+    }
+
+    &__mobile-head {
+        display: none;
+
+        @media (max-width: 640px) {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+    }
+
+    &__heading {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.25;
+    }
+
+    &__back {
+        @include mobile-header-control;
+    }
+
+    > .breadcrumbs {
+        @media (max-width: 640px) {
+            display: none;
         }
     }
 }

@@ -28,6 +28,25 @@
     }
 
     @media (max-width: 640px) {
-        padding: 1rem;
+        position: relative;
+        justify-content: center;
+        height: 60px;
+        padding: 8px 16px;
+        border: 0;
+
+        .auth-header__logo-img {
+            display: block;
+            width: 56px;
+            height: auto;
+        }
+
+        .auth-header__back {
+            position: absolute;
+            left: 16px;
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            color: $goget-blue;
+        }
     }
 }

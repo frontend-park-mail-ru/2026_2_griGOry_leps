@@ -1,5 +1,5 @@
 import { assetUrl, type OrderItem } from '@/lib/api';
-import { formatPrice } from '@/lib/core';
+import { formatPrice, plural } from '@/lib/core';
 import './checkout-summary.scss';
 
 export interface CheckoutSummaryProps {
@@ -15,6 +15,7 @@ export interface CheckoutSummaryProps {
 
 export const CheckoutSummary = ({ items, itemsTotal, deliveryLabel, delivery, total, buttonText, agreeWord, busy }: CheckoutSummaryProps) => (
     <section class="checkout-summary" aria-label="Ваш заказ">
+        <small class="checkout-summary__count">{items.length} {plural(items.length, ['товар', 'товара', 'товаров'])}{Number(delivery) > 0 && ' и доставка'}</small>
         <h2 class="checkout-summary__title">Ваш заказ</h2>
         <ul class="checkout-summary__items">
             {items.map((item) => {

@@ -3,6 +3,7 @@ import './styles/style.scss';
 
 import { Header } from '@/components/header/header';
 import { Footer } from '@/components/footer/footer';
+import { MobileNav } from '@/components/mobile-nav/mobile-nav';
 import { PageError } from '@/components/page-error/page-error';
 import { Toast } from '@/components/toast/toast';
 import {
@@ -45,8 +46,14 @@ function renderApp() {
         page.key ??= currentPage.name;
 
     const settings = searchSettings();
+    const path = location.pathname;
+    const sellerPage = currentPage?.name.startsWith('seller:');
+    const activeTab = sellerPage ? '/search' : path;
+    const showMobileNav = (sellerPage || ['/', '/search', '/favorites', '/profile'].includes(path)) && currentPage?.layout !== 'auth';
+    app.dataset.mobileNav = String(showMobileNav);
     render(app, [
         <Header
+            home={path === '/'}
             user={getUser()}
             cartCount={getCartCount()}
             onLogout={handleLogout}
@@ -55,13 +62,16 @@ function renderApp() {
         />,
         <main id="page">{page}</main>,
         <Footer />,
+        showMobileNav ? <MobileNav active={activeTab} user={getUser()} /> : null,
         toastView(),
     ]);
 }
 
+const LOADING_DELAY_MS = 200;
+
 function route<T = undefined>(
     path: string | null,
-    { name, layout = 'main', tone = 'white', load, view }: Page<T>,
+    { name, layout = 'main', tone = 'white', load, loading, view }: Page<T>,
     options?: RouteOptions,
 ) {
     const handler = async (params: RouteParams = {}) => {
@@ -69,9 +79,15 @@ function route<T = undefined>(
         const key = [name, ...Object.values(params), location.search].join(':');
 
         let data = undefined as T;
+        const loadingTimer = loading ? setTimeout(() => {
+            if (id !== navigationId) return;
+            currentPage = { name: `${key}-loading`, layout, tone, view: loading };
+            renderApp();
+        }, LOADING_DELAY_MS) : undefined;
         try {
             if (load) data = await load(params);
         } catch (err) {
+            clearTimeout(loadingTimer);
             logError(`Не удалось загрузить страницу ${path ?? '404'}:`, err);
             if (id !== navigationId) return;
 
@@ -81,6 +97,7 @@ function route<T = undefined>(
             renderApp();
             return;
         }
+        clearTimeout(loadingTimer);
         if (id !== navigationId) return;
 
         currentPage = { name: key, layout, tone, view: () => view(data, params) };

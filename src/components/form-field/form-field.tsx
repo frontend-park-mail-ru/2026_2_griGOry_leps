@@ -28,6 +28,7 @@ export interface FormFieldProps {
     /** Красная рамка без текста, когда ошибка показана у соседнего поля */
     invalid?: boolean;
     large?: boolean;
+    disabled?: boolean;
     onInput?: (event: Event) => void;
     /** Нативный change: срабатывает, когда ушли из поля */
     onChange?: (event: Event) => void;
@@ -71,6 +72,7 @@ export class FormField extends Component<FormFieldProps, { passwordVisible: bool
                         autocomplete={autocomplete}
                         inputmode={inputmode}
                         maxlength={maxLength}
+                        disabled={this.props.disabled}
                         value={value}
                         aria-invalid={String(Boolean(error) || invalid)}
                         onInput={onInput}

@@ -29,6 +29,22 @@ let loginPath = '/login';
 
 let notFoundHandler: RouteHandler | null = null;
 
+let navigationGuard: (() => boolean) | null = null;
+let historyPosition = 0;
+let restoringHistory = false;
+
+/** Позволяет странице отменить переход при несохранённых изменениях */
+export function guardNavigation(canLeave: () => boolean): () => void {
+    navigationGuard = canLeave;
+    return () => {
+        if (navigationGuard === canLeave) navigationGuard = null;
+    };
+}
+
+function entryPosition(): number | undefined {
+    return (history.state as { routerPosition?: number } | null)?.routerPosition;
+}
+
 /** Задаётся через setAuthCheck() */
 let isAuthenticated = (): boolean => false;
 
@@ -98,15 +114,23 @@ async function restoreScroll(): Promise<void> {
 }
 
 export function navigate(path: string): void {
+    if (navigationGuard?.() === false) return;
     saveScroll();
-    history.pushState({}, '', path);
+    const nextPosition = historyPosition + 1;
+    history.pushState({ spa: true, routerPosition: nextPosition }, '', path);
+    historyPosition = nextPosition;
     window.scrollTo(0, 0);
     resolveRoute();
 }
 
+/** Предыдущая запись истории открыта внутри приложения: history.back() не уведёт с сайта */
+export function canGoBack(): boolean {
+    return Boolean((history.state as { spa?: boolean } | null)?.spa);
+}
+
 /** Как navigate, но без записи в историю — для редиректов */
 export function redirect(path: string): void {
-    history.replaceState({}, '', path);
+    history.replaceState({ spa: canGoBack(), routerPosition: historyPosition }, '', path);
     window.scrollTo(0, 0);
     resolveRoute();
 }
@@ -200,14 +224,31 @@ function handleLinkClick(e: MouseEvent): void {
 
     e.preventDefault();
     const path = url.pathname + url.search + url.hash;
-    if (path === location.pathname + location.search + location.hash) redirect(path);
-    else navigate(path);
+    if (path === location.pathname + location.search + location.hash) {
+        if (navigationGuard?.() !== false) redirect(path);
+    } else navigate(path);
 }
 
 /** Перехватывает клики по ссылкам с data-link и кнопки браузера «назад/вперёд» */
 export function initRouter(): void {
     document.body.addEventListener('click', handleLinkClick);
     history.scrollRestoration = 'manual';
-    window.addEventListener('popstate', () => void restoreScroll());
+    historyPosition = entryPosition() ?? 0;
+    history.replaceState({ ...history.state, routerPosition: historyPosition }, '');
+    window.addEventListener('popstate', () => {
+        const position = entryPosition();
+        if (restoringHistory && position === historyPosition) {
+            restoringHistory = false;
+            return;
+        }
+        if (position !== undefined && position !== historyPosition && navigationGuard?.() === false) {
+            // popstate приходит уже после смены URL, возвращаемся в исходную запись.
+            restoringHistory = true;
+            history.go(historyPosition - position);
+            return;
+        }
+        historyPosition = position ?? historyPosition;
+        void restoreScroll();
+    });
     resolveRoute();
 }

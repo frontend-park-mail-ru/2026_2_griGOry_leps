@@ -1,6 +1,7 @@
 import { Component } from 'goget-vdom';
+import { navigate } from 'goget-router';
 import { ProductCard } from '@/components/product-card/product-card';
-import { ApiError, searchListings, type AdCard, type SearchFilters, type SearchSettings } from '@/lib/api';
+import { ApiError, getListings, searchListings, type AdCard, type SearchFilters, type SearchSettings } from '@/lib/api';
 import { searchSettings, refreshSearchSettings, isPriceSort, queryLength, resetPriceSort, wasPriceSortReset } from '@/lib/search';
 import './search-page.scss';
 import { SearchFilterForm } from './search-filter-form';
@@ -20,7 +21,7 @@ type SearchPageState =
     | { status: 'loading' }
     | { status: 'error' }
     | { status: 'too-long' }
-    | { status: 'ready'; items: AdCard[]; total: number };
+    | { status: 'ready'; items: AdCard[]; total: number; suggestion?: AdCard };
 
 const pageSize = 24;
 function getEmptyMessage(query: string, page: number, filters: SearchFilters): string {
@@ -148,7 +149,17 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                     status: 'ready',
                     items: result.items,
                     total: result.total,
+                    suggestion: undefined,
                 });
+                if (!result.items.length && page === 1 && (query || Object.keys(filters).length)) {
+                    const words = query.split(/\s+/);
+                    const broaderQuery = words.length > 1 ? words[0] : undefined;
+                    const alternatives = await getListings({ q: broaderQuery, category_id: filters.category_id, limit: 1 })
+                        .catch(() => null);
+                    if (id === this.requestId && location.pathname + location.search === url && alternatives?.items[0]) {
+                        this.setState({ status: 'ready', items: result.items, total: result.total, suggestion: alternatives.items[0] });
+                    }
+                }
             }
         } catch (err) {
             if (id !== this.requestId || location.pathname + location.search !== url) return;
@@ -177,6 +188,16 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
         return search ? `/search?${search}` : '/search';
     }
 
+    handleSubmit = (event: Event) => {
+        event.preventDefault();
+        const params = new URLSearchParams();
+        new FormData(event.currentTarget as HTMLFormElement).forEach((value, name) => {
+            const text = String(value).trim();
+            if (text) params.set(name, text);
+        });
+        navigate(params.size ? `/search?${params}` : '/search');
+    };
+
     render() {
         const { query, page, settings } = this.props;
         const state = this.state;
@@ -191,9 +212,21 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                     { label: 'Поиск' },
                 ]} />
 
-                <h1 class="search-page__title">
+                <h1 class="search-page__title search-page__desktop">
                     {query ? `«${query}»` : 'Все объявления'}
                 </h1>
+                <h1 class="search-page__mobile-title">Поиск</h1>
+                <form class="search-page__form" action="/search" role="search" onSubmit={this.handleSubmit}>
+                    {Object.entries(this.props.filters).map(([name, value]) => (
+                        <input key={name} type="hidden" name={name} value={String(value)} />
+                    ))}
+                    <input class="search-page__input" type="search" name="q" value={query} placeholder="Поиск объявлений" aria-label="Поиск объявлений" enterkeyhint="search" />
+                    <button class="search-page__clear" type="button" aria-label="Очистить запрос" onClick={(event: Event) => {
+                        const input = (event.currentTarget as HTMLButtonElement).form?.elements.namedItem('q') as HTMLInputElement;
+                        input.value = '';
+                        input.focus();
+                    }}>×</button>
+                </form>
 
                 {state.status === 'ready' && (
                     <p class="search-page__count">
@@ -243,15 +276,33 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                                 ))}
                             </div>
                         ) : (
-                            <p>{getEmptyMessage(query, page, this.props.filters)}</p>
+                            <>
+                                <div class="search-page__empty">
+                                    <span class="search-page__empty-icon" aria-hidden="true">
+                                        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="19" cy="19" r="14" /><path d="m30 30 10 10" />
+                                        </svg>
+                                    </span>
+                                    <strong class="search-page__empty-title">Мы не нашли то, что вы искали</strong>
+                                    <p class="search-page__desktop">{getEmptyMessage(query, page, this.props.filters)}</p>
+                                    <p class="search-page__empty-hint">Попробуйте изменить запрос или сбросить фильтры</p>
+                                    {(query || page > 1 || Object.keys(this.props.filters).length > 0) && (
+                                        <a class="search-page__action" data-link href="/search">Сбросить фильтры</a>
+                                    )}
+                                </div>
+                                {state.suggestion && <section class="search-page__suggestions">
+                                    <h2 class="search-page__suggestions-title">Возможно, вам понравится</h2>
+                                    <ProductCard {...state.suggestion} href={`/listing/${state.suggestion.id}`} />
+                                </section>}
+                            </>
                         )}
 
                         {(page > 1 || page * pageSize < state.total) && (
                             <nav class="search-page__pages" aria-label="Страницы результатов">
-                                {page > 1 && <a data-link href={this.pageUrl(page - 1)}>Назад</a>}
+                                {page > 1 && <a class="search-page__page-link" data-link href={this.pageUrl(page - 1)}>Назад</a>}
                                 <span>Страница {page}</span>
                                 {page * pageSize < state.total && (
-                                    <a data-link href={this.pageUrl(page + 1)}>Далее</a>
+                                    <a class="search-page__page-link" data-link href={this.pageUrl(page + 1)}>Далее</a>
                                 )}
                             </nav>
                         )}

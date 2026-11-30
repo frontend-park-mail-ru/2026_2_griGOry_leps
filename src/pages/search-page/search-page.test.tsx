@@ -496,3 +496,18 @@ it('флаг выключили на открытой странице с price_
     expect(location.search).toBe('?q=%D1%81%D1%82%D0%BE%D0%BB');
     expect(history.state).toEqual({ priceSortReset: true });
 });
+
+it('отправляет мобильную форму поиска через навигацию без перезагрузки', async () => {
+    search.mockResolvedValue({ items: [], total: 0, limit: 24, offset: 0 });
+
+    history.replaceState(null, '', '/search');
+    render(root, <SearchPage />);
+
+    const form = root.querySelector('.search-page__form') as HTMLFormElement;
+    (form.elements.namedItem('q') as HTMLInputElement).value = ' велосипед ';
+    const event = new Event('submit', { cancelable: true, bubbles: true });
+    form.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(new URLSearchParams(location.search).get('q')).toBe('велосипед');
+});

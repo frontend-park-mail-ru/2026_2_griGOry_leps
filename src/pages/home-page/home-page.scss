@@ -7,6 +7,11 @@
     gap: 48px;
     width: 100%;
     padding: 48px 64px 64px;
+
+    @media (max-width: 640px) {
+        gap: 24px;
+        padding: 20px 16px 32px;
+    }
 }
 
 .home-section {
@@ -15,6 +20,10 @@
         align-items: center;
         gap: 8px;
         margin-bottom: 16px;
+
+        @media (max-width: 640px) {
+            flex-wrap: wrap;
+        }
     }
 
     &__title {
@@ -23,11 +32,19 @@
         font-size: 28px;
         line-height: 32px;
         color: $color-text-main;
+
+        @media (max-width: 640px) {
+            flex: 1 0 auto;
+            max-width: 100%;
+            font-size: 1.25rem;
+            line-height: 1.25;
+        }
     }
 
     &__arrows {
         display: flex;
         gap: 8px;
+        margin-inline-start: auto;
     }
 
     &__item {
@@ -83,6 +100,10 @@
     margin-top: -24px;
     color: $color-text-main;
 
+    @media (max-width: 640px) {
+        margin-top: 12px;
+    }
+
     &__button {
         padding: 10px 20px;
         border: 1px solid $gray-200;
@@ -111,6 +132,6 @@
 
 .home-promo {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 24px;
 }

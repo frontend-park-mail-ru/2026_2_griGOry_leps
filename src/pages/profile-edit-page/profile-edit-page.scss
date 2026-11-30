@@ -19,8 +19,8 @@
         color: $color-text-strong;
 
         @media (max-width: 640px) {
-            font-size: 28px;
-            line-height: 32px;
+            font-size: $mobile-title-size;
+            line-height: $mobile-title-leading;
         }
     }
 

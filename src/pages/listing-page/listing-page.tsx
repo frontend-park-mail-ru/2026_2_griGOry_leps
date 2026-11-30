@@ -3,6 +3,8 @@ import './listing-page.scss';
 import { FavoriteButton } from '@/components/favorite-button/favorite-button';
 
 import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
+import { ConfirmModal } from '@/components/confirm-modal/confirm-modal';
+import { Skeleton } from '@/components/skeleton/skeleton';
 import { CloseListingModal } from '@/components/close-listing-modal/close-listing-modal';
 import { DeleteBlockedModal } from '@/components/delete-blocked-modal/delete-blocked-modal';
 import { DeleteListingModal } from '@/components/delete-listing-modal/delete-listing-modal';
@@ -22,7 +24,7 @@ import {
     statusNotice,
 } from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
-import { goToLogin, navigate } from 'goget-router';
+import { canGoBack, goToLogin, navigate } from 'goget-router';
 
 export interface ListingPageProps {
     listing: Listing;
@@ -30,7 +32,23 @@ export interface ListingPageProps {
     user: User | null;
 }
 
-type Dialog = 'close' | 'delete' | 'blocked' | null;
+type Dialog = 'confirm-close' | 'close' | 'delete' | 'blocked' | null;
+
+function backToPreviousPage(event: MouseEvent) {
+    if (!canGoBack() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.back();
+}
+
+export const ListingLoading = () => (
+    <div class="listing-page listing-page--loading" role="status" aria-label="Загрузка объявления">
+        <a href="/" data-link aria-label="Назад" onClick={backToPreviousPage}>←</a>
+        <Skeleton width="100%" height="min(85vw, 360px)" radius={12} />
+        <Skeleton width="34%" height={24} />
+        <Skeleton width="75%" height={16} />
+        <Skeleton width="60%" height={16} />
+    </div>
+);
 
 export interface ListingPageState {
     listing: Listing;
@@ -115,6 +133,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
     };
 
     closeDialog = () => {
+        if (this.state.busy) return;
         this.setState({ dialog: null, dialogError: '' });
     };
 
@@ -137,7 +156,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         try {
             await deleteListing(this.state.listing.id);
             showToast('Объявление удалено');
-            navigate('/');
+            navigate('/profile/listings');
         } catch (err) {
             logWarn('Не удалось удалить объявление:', err);
             if (hasUnpaidOrder(err)) {
@@ -189,6 +208,9 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         const { listing, dialog, dialogError, busy } = this.state;
 
         switch (dialog) {
+            case 'confirm-close':
+                return <ConfirmModal title="Снять с продажи?" description="Объявление пропадёт из поиска."
+                    confirmLabel="Подтвердить" pending={busy} error="" onConfirm={() => this.openDialog('close')} onClose={this.closeDialog} />;
             case 'close':
                 return <CloseListingModal pending={busy} error={dialogError} onConfirm={this.handleClose} onClose={this.closeDialog} />;
             case 'delete':
@@ -219,6 +241,23 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         return (
             <div class="listing-page">
                 <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: title }]} />
+                <header class="listing-page__mobile-head">
+                    <a class="listing-page__back" href={listing.is_owner ? '/profile/listings' : '/'} data-link aria-label="Назад" onClick={backToPreviousPage}>←</a>
+                    <details class="listing-page__menu">
+                        <summary class="listing-page__more" aria-label="Действия с объявлением">⋯</summary>
+                        <div class="listing-page__options" onClick={(event: MouseEvent) => {
+                            (event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
+                        }}>
+                            {listing.is_owner ? <>
+                                {listing.status === 'active' && <button class="listing-page__option" type="button" onClick={() => this.openDialog('confirm-close')}>Снять с продажи</button>}
+                                <button class="listing-page__option" type="button" onClick={() => this.openDialog('delete')}>Удалить объявление</button>
+                            </> : <>
+                                <a class="listing-page__option" href={`/seller/${listing.seller.id}`} data-link>Профиль продавца</a>
+                                {listing.status === 'active' && <button class="listing-page__option" type="button" disabled={busy} onClick={this.handleBuyNow}>Купить сейчас</button>}
+                            </>}
+                        </div>
+                    </details>
+                </header>
 
                 {notice && (
                     <p class={`listing-page__notice listing-page__notice--${listing.status}`} role="status">{notice}</p>
@@ -229,6 +268,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 <div class="listing-page__layout">
                     <div class="listing-page__main">
                         <ListingGallery photos={listing.photos} title={title} />
+                        <h1 class="listing-page__mobile-title">{title}</h1>
 
                         {listing.description && (
                             <ListingCard title="Описание">
@@ -237,7 +277,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         )}
 
                         {specs.length > 0 && (
-                            <ListingCard title="Характеристики">
+                            <ListingCard title="Характеристики" class="listing-page__specs">
                                 <dl class="listing-specs">
                                     {specs.map((spec) => (
                                         <div key={spec.key} class="listing-specs__row">
@@ -286,12 +326,12 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         )}
                         
                         {listing.is_owner && typeof viewsCount === 'number' && (
-                            <ListingViewsCard
+                            <div id="listing-statistics" class="listing-page__statistics"><ListingViewsCard
                                 activity={listing.activity}
                                 startedAt={listing.published_at ?? listing.created_at}
                                 total={viewsCount}
                                 days={listing.views_by_day}
-                            />
+                            /></div>
                         )}
                         {!listing.is_owner && <ListingSellerCard seller={listing.seller} />}
                         {!listing.is_owner && (
@@ -316,6 +356,18 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 )}
 
                 {this.renderDialog()}
+                <div class="listing-page__bar">
+                    {listing.is_owner ? <>
+                        {listing.status !== 'sold' && <a href={`/listing/${listing.id}/edit`} data-link class="listing-page__action">Редактировать</a>}
+                        {listing.status === 'sold' && <a href="/profile/listings" data-link class="listing-page__action">Мои объявления</a>}
+                    </> : <>
+                        <a href={`/seller/${listing.seller.id}`} data-link class="listing-page__action">Продавец</a>
+                        {listing.in_cart && listing.status === 'active'
+                            ? <a href="/cart" data-link class="listing-page__action listing-page__cart-action">Перейти в корзину</a>
+                            : <button type="button" class="listing-page__action listing-page__cart-action" disabled={busy || listing.status !== 'active'} onClick={this.handleAddToCart}>В корзину</button>}
+                        {cartError && <p class="listing-page__bar-error" role="alert">{cartError}</p>}
+                    </>}
+                </div>
             </div>
         );
     }
