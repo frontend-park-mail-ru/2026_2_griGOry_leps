@@ -2,6 +2,7 @@
 @use './base';
 @use './utils';
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 main {
     flex: 1;
@@ -14,7 +15,7 @@ main {
 }
 
 #app[data-layout='mobile-content'] {
-    @media (max-width: 640px) {
+    @include mobile {
         > .header,
         > .footer {
             display: none;
@@ -27,7 +28,7 @@ main {
 }
 
 #app[data-mobile-nav='true'] {
-    @media (max-width: 640px) {
+    @include mobile {
         padding-bottom: calc(72px + env(safe-area-inset-bottom));
 
         > .footer {

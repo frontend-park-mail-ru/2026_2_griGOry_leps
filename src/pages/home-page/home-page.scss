@@ -8,7 +8,7 @@
     width: 100%;
     padding: 48px 64px 64px;
 
-    @media (max-width: 640px) {
+    @include mobile {
         gap: 24px;
         padding: 20px 16px 32px;
     }
@@ -21,7 +21,7 @@
         gap: 8px;
         margin-bottom: 16px;
 
-        @media (max-width: 640px) {
+        @include mobile {
             flex-wrap: wrap;
         }
     }
@@ -33,7 +33,7 @@
         line-height: 32px;
         color: $color-text-main;
 
-        @media (max-width: 640px) {
+        @include mobile {
             flex: 1 0 auto;
             max-width: 100%;
             font-size: 1.25rem;
@@ -100,7 +100,7 @@
     margin-top: -24px;
     color: $color-text-main;
 
-    @media (max-width: 640px) {
+    @include mobile {
         margin-top: 12px;
     }
 

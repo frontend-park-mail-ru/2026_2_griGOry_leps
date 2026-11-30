@@ -18,7 +18,7 @@
         line-height: 22px;
     }
 
-    @media (max-width: 640px) {
+    @include mobile {
         gap: 16px;
 
         .form-field__toggle {
