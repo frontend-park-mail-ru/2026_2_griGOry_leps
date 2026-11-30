@@ -24,7 +24,7 @@ import {
     saveErrorText, summaryText, validateListing, type ListingFormErrors, type ListingFormValues,
 } from '@/lib/listings';
 import { logWarn, showToast } from '@/lib/core';
-import { goToLogin, navigate } from 'goget-router';
+import { goToLogin, guardNavigation, navigate } from 'goget-router';
 import { clearUser, getUser } from '@/lib/user';
 
 export interface ListingFormPageProps {
@@ -71,6 +71,21 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
     }
 
     form: HTMLElement | null = null;
+    private releaseNavigationGuard?: () => void;
+    private allowLeaving = false;
+
+    hasUnsavedChanges = () => {
+        if (this.allowLeaving || this.state.published) return false;
+        const original = this.props.listing;
+        return JSON.stringify(this.state.values) !== JSON.stringify(initialValues(original))
+            || JSON.stringify(this.state.photos.map(photo => photo.id)) !== JSON.stringify(original?.photos.map(photo => photo.id) ?? []);
+    };
+
+    warnBeforeUnload = (event: BeforeUnloadEvent) => {
+        if (!this.hasUnsavedChanges()) return;
+        event.preventDefault();
+        event.returnValue = true;
+    };
 
     syncKeyboard = () => {
         const viewport = window.visualViewport;
@@ -80,11 +95,16 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
     };
 
     componentDidMount() {
+        this.releaseNavigationGuard = guardNavigation(() => !this.hasUnsavedChanges()
+            || window.confirm('Выйти без сохранения? Внесённые изменения будут потеряны.'));
+        window.addEventListener('beforeunload', this.warnBeforeUnload);
         window.visualViewport?.addEventListener('resize', this.syncKeyboard);
         window.visualViewport?.addEventListener('scroll', this.syncKeyboard);
     }
 
     componentWillUnmount() {
+        this.releaseNavigationGuard?.();
+        window.removeEventListener('beforeunload', this.warnBeforeUnload);
         window.visualViewport?.removeEventListener('resize', this.syncKeyboard);
         window.visualViewport?.removeEventListener('scroll', this.syncKeyboard);
         this.blobUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -260,7 +280,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
         if (asDraft || (listing && !this.isDraft && listing.status !== 'rejected')) {
             const sentToModeration = listing?.status === 'active' && saved.status === 'moderation';
             showToast(asDraft ? 'Черновик сохранён' : sentToModeration ? 'Изменения отправлены на проверку' : 'Изменения сохранены');
-            navigate(`/listing/${saved.id}`);
+            this.leaveWithoutConfirmation(`/listing/${saved.id}`);
             return;
         }
         this.setState({ published: saved, submitting: false });
@@ -269,6 +289,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
 
     showServerError(err: unknown) {
         if (err instanceof ApiError && err.status === 401) {
+            this.allowLeaving = true;
             clearUser();
             goToLogin();
             return;
@@ -299,13 +320,15 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
         void this.submit(false);
     };
 
-    leave = () => navigate(this.props.listing ? `/listing/${this.props.listing.id}` : '/');
+    leaveWithoutConfirmation = (path: string) => {
+        this.allowLeaving = true;
+        navigate(path);
+    };
+
+    leave = () => this.leaveWithoutConfirmation(this.props.listing ? `/listing/${this.props.listing.id}` : '/');
 
     handleBack = () => {
-        const original = this.props.listing;
-        const changed = JSON.stringify(this.state.values) !== JSON.stringify(initialValues(original))
-            || JSON.stringify(this.state.photos.map(photo => photo.id)) !== JSON.stringify(original?.photos.map(photo => photo.id) ?? []);
-        if (changed) this.setState({ confirmLeave: true });
+        if (this.hasUnsavedChanges()) this.setState({ confirmLeave: true });
         else this.leave();
     };
 

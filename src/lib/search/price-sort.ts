@@ -8,7 +8,7 @@ export function resetPriceSort(): void {
     const url = new URL(location.href);
     url.searchParams.delete('sort');
     url.searchParams.delete('page');
-    history.replaceState({ priceSortReset: true }, '', url);
+    history.replaceState({ ...history.state, priceSortReset: true }, '', url);
     window.scrollTo(0, 0);
     void resolveRoute();
 }

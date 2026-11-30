@@ -24,7 +24,7 @@ import {
     statusNotice,
 } from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
-import { goToLogin, navigate } from 'goget-router';
+import { canGoBack, goToLogin, navigate } from 'goget-router';
 
 export interface ListingPageProps {
     listing: Listing;
@@ -34,9 +34,15 @@ export interface ListingPageProps {
 
 type Dialog = 'confirm-close' | 'close' | 'delete' | 'blocked' | null;
 
+function backToPreviousPage(event: MouseEvent) {
+    if (!canGoBack() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.back();
+}
+
 export const ListingLoading = () => (
     <div class="listing-page listing-page--loading" role="status" aria-label="Загрузка объявления">
-        <a href="/" data-link aria-label="На главную">←</a>
+        <a href="/" data-link aria-label="Назад" onClick={backToPreviousPage}>←</a>
         <Skeleton width="100%" height="min(85vw, 360px)" radius={12} />
         <Skeleton width="34%" height={24} />
         <Skeleton width="75%" height={16} />
@@ -50,7 +56,6 @@ export interface ListingPageState {
     dialogError: string;
     busy: boolean;
     cartError: string;
-    blockedOrderId: number | null;
 }
 
 function actionError(err: unknown, fallback: string): string {
@@ -91,7 +96,6 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
             dialogError: '',
             busy: false,
             cartError: '',
-            blockedOrderId: null,
         };
     }
 
@@ -156,7 +160,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         } catch (err) {
             logWarn('Не удалось удалить объявление:', err);
             if (hasUnpaidOrder(err)) {
-                this.setState({ busy: false, dialog: 'blocked', blockedOrderId: err instanceof ApiError ? err.orderId : null });
+                this.setState({ busy: false, dialog: 'blocked' });
                 return;
             }
             this.setState({ busy: false, dialogError: actionError(err, 'Не удалось удалить объявление. Попробуйте ещё раз') });
@@ -220,7 +224,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                     />
                 );
             case 'blocked':
-                return <DeleteBlockedModal onClose={this.closeDialog} orderId={this.state.blockedOrderId} />;
+                return <DeleteBlockedModal onClose={this.closeDialog} />;
             default:
                 return null;
         }
@@ -238,7 +242,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
             <div class="listing-page">
                 <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: title }]} />
                 <header class="listing-page__mobile-head">
-                    <a class="listing-page__back" href={listing.is_owner ? '/profile/listings' : '/'} data-link aria-label="Назад">←</a>
+                    <a class="listing-page__back" href={listing.is_owner ? '/profile/listings' : '/'} data-link aria-label="Назад" onClick={backToPreviousPage}>←</a>
                     <details class="listing-page__menu">
                         <summary class="listing-page__more" aria-label="Действия с объявлением">⋯</summary>
                         <div class="listing-page__options" onClick={(event: MouseEvent) => {

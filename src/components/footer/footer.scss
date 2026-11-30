@@ -8,11 +8,20 @@
     padding: 32px 64px 24px;
     background-color: $surface-1;
 
+    @media (max-width: 1100px) {
+        padding-inline: clamp(16px, 3vw, 32px);
+    }
+
     &__top {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         gap: 64px;
+
+        @media (max-width: 1100px) {
+            flex-wrap: wrap;
+            gap: 24px;
+        }
     }
 
     &__brand {
@@ -26,7 +35,7 @@
     }
 
     &__tagline {
-        width: 320px;
+        max-width: 320px;
         font-size: 16px;
         line-height: 22px;
         color: $color-text-secondary;
@@ -35,6 +44,11 @@
     &__cols {
         display: flex;
         gap: 72px;
+
+        @media (max-width: 1100px) {
+            flex-wrap: wrap;
+            gap: 20px 32px;
+        }
     }
 
     &__col {
@@ -86,5 +100,13 @@
     &__legal {
         display: flex;
         gap: 24px;
+    }
+
+    @media (max-width: 1100px) {
+        &__bottom,
+        &__legal {
+            flex-wrap: wrap;
+            gap: 12px 24px;
+        }
     }
 }

@@ -233,6 +233,11 @@
         padding: 16px 20px;
         background: $surface-1;
         border-radius: $radius-lg;
+
+        .checkout-page__link {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
     }
 
     &__recipient-text {

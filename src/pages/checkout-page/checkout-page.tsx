@@ -142,7 +142,7 @@ export class CheckoutPage extends Component<CheckoutPageProps, CheckoutPageState
 
             if (order.status === 'awaiting_payment' && order.payment.confirmation_url) {
                 this.setState({ redirecting: true });
-                history.replaceState({}, '', `/orders/${order.id}`);
+                history.replaceState(history.state, '', `/orders/${order.id}`);
                 window.location.assign(order.payment.confirmation_url);
                 return;
             }
