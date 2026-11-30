@@ -9,7 +9,7 @@ import { FormField } from '@/components/form-field/form-field';
 import { FormNote } from '@/components/form-note/form-note';
 import { Tabs, getAuthTabs } from '@/components/tabs/tabs';
 
-import { ApiError, login } from '@/lib/api';
+import { ApiError, getMe, login } from '@/lib/api';
 import {
     FormValidation, describeApiError, type FormValues, LIMITS, normalizeLogin, validateLogin, validateLoginPassword,
 } from '@/lib/forms';
@@ -97,7 +97,7 @@ export class LoginPage extends Component<object, LoginState> {
                 login: values.login.trim(),
                 password: values.password,
             });
-            setUser(user);
+            setUser(await getMe().catch(() => null) ?? user);
             redirect(nextPath());
         } catch (err) {
             if (err instanceof ApiError && err.status === 401) {
