@@ -2,6 +2,7 @@ import { render } from 'goget-vdom';
 import './styles/style.scss';
 
 import { Header } from '@/components/header/header';
+import { SearchFiltersButton } from '@/components/search-filters-button/search-filters-button';
 import { Footer } from '@/components/footer/footer';
 import { MobileNav } from '@/components/mobile-nav/mobile-nav';
 import { PageError } from '@/components/page-error/page-error';
@@ -62,7 +63,10 @@ function renderApp() {
             maxQueryLength={settings?.max_query_length ?? null}
             searchButtonColor={settings?.search_button_color ?? 'blue'}
         />,
-        <main id="page">{page}</main>,
+        <main id="page">
+            {(path === '/' || categoryFeed) && <SearchFiltersButton />}
+            {page}
+        </main>,
         <Footer />,
         showMobileNav ? <MobileNav active={activeTab} user={getUser()} /> : null,
         toastView(),

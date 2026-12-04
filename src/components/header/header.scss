@@ -8,15 +8,13 @@
     background-color: $surface-0;
     border-bottom: 1px solid $gray-200;
 
-    &__filters,
     &__guest-cart {
         display: none;
     }
 
     &--home {
         @include mobile {
-            border-bottom: 0;
-
+            
             .header__category {
                 min-height: 44px;
                 padding: 6px 10px;
@@ -53,23 +51,6 @@
 
             .header__search {
                 border: 1px solid $color-border;
-            }
-
-            .header__filters {
-                display: flex;
-                gap: 8px;
-                padding: 4px 16px 8px;
-            }
-
-            .header__filter {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                min-height: 44px;
-                padding: 0 16px;
-                background: $surface-1;
-                border-radius: $radius-pill;
             }
         }
     }

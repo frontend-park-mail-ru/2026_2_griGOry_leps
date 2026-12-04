@@ -113,11 +113,11 @@ async function restoreScroll(): Promise<void> {
     });
 }
 
-export function navigate(path: string): void {
+export function navigate(path: string, state: Record<string, unknown> = {}): void {
     if (navigationGuard?.() === false) return;
     saveScroll();
     const nextPosition = historyPosition + 1;
-    history.pushState({ spa: true, routerPosition: nextPosition }, '', path);
+    history.pushState({ ...state, spa: true, routerPosition: nextPosition }, '', path);
     historyPosition = nextPosition;
     window.scrollTo(0, 0);
     resolveRoute();

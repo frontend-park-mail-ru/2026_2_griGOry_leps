@@ -1,0 +1,29 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.search-filters-button {
+    padding: 16px 64px 0;
+
+    @include mobile {
+        padding: 12px 16px 0;
+    }
+
+    &__trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 16px;
+        font: inherit;
+        color: $color-text-main;
+        background: $surface-1;
+        border: 0;
+        border-radius: $radius-pill;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid $goget-blue;
+            outline-offset: 2px;
+        }
+    }
+}

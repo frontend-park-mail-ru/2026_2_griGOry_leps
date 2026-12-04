@@ -9,6 +9,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
 import { Button } from '@/components/button/button';
 import { plural } from '@/lib/core';
 import { validatePrices } from './search-price';
+import { searchResultsUrl } from './filter-navigation';
 
 interface SearchPageProps {
     query: string;
@@ -36,9 +37,18 @@ function getEmptyMessage(query: string, page: number, filters: SearchFilters): s
 function readSearchFilters(params: URLSearchParams): SearchFilters {
     const filters: SearchFilters = {};
 
-    const category = Number(params.get('category_id'));
-    if (Number.isSafeInteger(category) && category > 0) {
-        filters.category_id = category;
+    const categoryIds = (params.get('category_ids') ?? '')
+        .split(',')
+        .map(value => Number(value.trim()))
+        .filter(id => Number.isSafeInteger(id) && id > 0);
+
+    if (categoryIds.length > 0) {
+        filters.category_ids = [...new Set(categoryIds)];
+    } else {
+        const category = Number(params.get('category_id'));
+        if (Number.isSafeInteger(category) && category > 0) {
+            filters.category_id = category;
+        }
     }
 
     const city = params.get('city')?.trim();
@@ -57,11 +67,11 @@ function readSearchFilters(params: URLSearchParams): SearchFilters {
     if (delivery === 'true' || delivery === 'false') {
         filters.has_delivery = delivery === 'true';
     }
+
     const sort = params.get('sort');
     if (sort === 'newest' || sort === 'price_asc' || sort === 'price_desc') {
         filters.sort = sort;
     }
-
 
     return filters;
 }
@@ -115,7 +125,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
     load = async () => {
         const id = ++this.requestId;
         if (location.pathname !== '/search') return;
-        const url = location.pathname + location.search;
+        const url = searchResultsUrl();
         const { query, page, filters, settings } = this.props;
 
         this.requestedFilters = JSON.stringify(filters);
@@ -144,7 +154,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                 filters,
             });
 
-            if (id === this.requestId && location.pathname + location.search === url) {
+            if (id === this.requestId && searchResultsUrl() === url) {
                 this.setState({
                     status: 'ready',
                     items: result.items,
@@ -156,13 +166,13 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                     const broaderQuery = words.length > 1 ? words[0] : undefined;
                     const alternatives = await getListings({ q: broaderQuery, category_id: filters.category_id, limit: 1 })
                         .catch(() => null);
-                    if (id === this.requestId && location.pathname + location.search === url && alternatives?.items[0]) {
+                    if (id === this.requestId && searchResultsUrl() === url && alternatives?.items[0]) {
                         this.setState({ status: 'ready', items: result.items, total: result.total, suggestion: alternatives.items[0] });
                     }
                 }
             }
         } catch (err) {
-            if (id !== this.requestId || location.pathname + location.search !== url) return;
+            if (id !== this.requestId ||searchResultsUrl() !== url) return;
             if (err instanceof ApiError && err.status === 403 && err.reason === 'price sorting disabled') {
                 resetPriceSort();
                 void refreshSearchSettings();
@@ -202,8 +212,6 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
         const { query, page, settings } = this.props;
         const state = this.state;
         const maxQueryLength = settings?.max_query_length ?? null;
-        const priceSortEnabled = settings?.price_sort_enabled
-            ?? (state.status === 'ready' && isPriceSort(this.props.filters.sort));
 
         return (
             <section class="search-page">
@@ -242,14 +250,13 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                 <SearchFilterForm
                     query={query}
                     filters={this.props.filters}
-                    priceSortEnabled={priceSortEnabled}
                 />
                 {state.status === 'loading' && (
                     <p role="status">Ищем объявления…</p>
                 )}
 
                 {state.status === 'error' && (
-                    <div role="alert">
+                    <div class="search-page__empty" role="alert">
                         <p>Не удалось загрузить объявления.</p>
                         <Button variant="secondary" text="Попробовать ещё раз" onClick={this.load} />
                     </div>
