@@ -3,6 +3,7 @@ import { render } from 'goget-vdom';
 import { ApiError, getCategoryTree, searchListings } from '@/lib/api';
 import { searchSettings, refreshSearchSettings } from '@/lib/search';
 import { SearchPage } from './search-page';
+import { closeFilters, filtersAreOpen, openFilters } from './filter-navigation';
 
 vi.mock('@/lib/api', async (importOriginal) => {
     const api = await importOriginal<typeof import('@/lib/api')>();
@@ -243,6 +244,7 @@ it('закрывает панель фильтров при переходе п�
         history.replaceState(null, '', '/search?city=Тула');
         render(root, <SearchPage />);
         root.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!.click();
+        render(root, <SearchPage />);
         await vi.waitFor(() => {
             expect(root.querySelector<HTMLInputElement>('dialog input[name="city"]')?.value).toBe('Тула');
         });
@@ -253,6 +255,7 @@ it('закрывает панель фильтров при переходе п�
 
         await vi.waitFor(() => expect(root.querySelector('dialog')).toBeNull());
         root.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!.click();
+        render(root, <SearchPage />);
         await vi.waitFor(() => {
             expect(root.querySelector<HTMLInputElement>('dialog input[name="city"]')?.value).toBe('Москва');
         });
@@ -260,6 +263,7 @@ it('закрывает панель фильтров при переходе п�
         render(root, null);
         Object.assign(dialog, { showModal, close });
     }
+
 });
 
 afterEach(() => {
@@ -267,18 +271,20 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-async function sortOptions() {
-    root.querySelector<HTMLButtonElement>('#search-sort')!.click();
-    await vi.waitFor(() => expect(root.querySelector('#search-sort-list')).not.toBeNull());
-    return [...root.querySelectorAll('#search-sort-list [role="option"]')].map(option => option.textContent);
-}
-
-it('флаг выключен — только «Сначала новые»', async () => {
-    settings.mockReturnValue({ max_query_length: null, price_sort_enabled: false });
+it.each([true, false])('выдача при price_sort_enabled=%s показывает кнопку фильтров без переключателя сортировки', async enabled => {
+    settings.mockReturnValue({ max_query_length: null, price_sort_enabled: enabled });
     search.mockResolvedValueOnce({ items: [], total: 0, limit: 24, offset: 0 });
+
     history.replaceState(null, '', '/search?q=велосипед');
     render(root, <SearchPage />);
-    expect(await sortOptions()).toEqual(['Сначала новые']);
+
+    await vi.waitFor(() => {
+        expect(root.querySelector('.search-page__count')).not.toBeNull();
+    });
+
+    const button = root.querySelector('.search-filters button[aria-haspopup="dialog"]');
+    expect(button?.textContent).toContain('Все фильтры');
+    expect(root.querySelector('#search-sort')).toBeNull();
 });
 
 it('ссылка с price_desc при выключенном флаге сбрасывается без запроса с сортировкой', async () => {
@@ -286,7 +292,6 @@ it('ссылка с price_desc при выключенном флаге сбра
     search.mockResolvedValue({ items: [], total: 0, limit: 24, offset: 0 });
     history.replaceState(null, '', '/search?q=велосипед&city=Тула&sort=price_desc&page=3');
     render(root, <SearchPage />);
-    expect(root.querySelector('#search-sort')?.textContent).toContain('Сначала новые');
     expect(Object.fromEntries(new URLSearchParams(location.search))).toEqual({ q: 'велосипед', city: 'Тула' });
     expect(search).not.toHaveBeenCalled();
 
@@ -308,7 +313,6 @@ it('при недоступных настройках отправляет вы
     render(root, <SearchPage />);
 
     expect(search).toHaveBeenCalledWith(expect.objectContaining({ offset: 48, filters: { sort: 'price_asc' } }));
-    await vi.waitFor(() => expect(root.querySelector('#search-sort')?.textContent).toContain('Сначала дешевле'));
     expect(location.search).toBe('?sort=price_asc&page=3');
     expect(history.state).toBeNull();
 });
@@ -318,7 +322,6 @@ it('флаг включён — price_asc уходит в API', async () => {
     history.replaceState(null, '', '/search?sort=price_asc');
     render(root, <SearchPage />);
     await vi.waitFor(() => expect(search).toHaveBeenCalledWith(expect.objectContaining({ filters: { sort: 'price_asc' } })));
-    expect(await sortOptions()).toEqual(['Сначала новые', 'Сначала дешевле', 'Сначала дороже']);
 });
 
 it('403 price sorting disabled сбрасывает сортировку даже до загрузки настроек', async () => {
@@ -510,4 +513,24 @@ it('отправляет мобильную форму поиска через �
 
     expect(event.defaultPrevented).toBe(true);
     expect(new URLSearchParams(location.search).get('q')).toBe('велосипед');
+});
+
+it.each([
+    '/',
+    '/search?q=велосипед&city=Москва&has_delivery=true&page=2',
+])('закрытие фильтров возвращает на исходный адрес %s', async origin => {
+    history.replaceState(null, '', origin);
+    const originalUrl = location.href;
+
+    openFilters();
+    expect(filtersAreOpen()).toBe(true);
+
+    const returned = new Promise<void>(resolve => {
+        window.addEventListener('popstate', () => resolve(), { once: true });
+    });
+
+    closeFilters();
+    await returned;
+
+    expect(location.href).toBe(originalUrl);
 });

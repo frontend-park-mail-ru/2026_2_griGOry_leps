@@ -217,15 +217,6 @@ export class Header extends Component<HeaderProps, HeaderState> {
                             </>
                         )}
                 </div>
-                {this.props.home && <nav class="header__filters" aria-label="Быстрые фильтры">
-                    <a class="header__filter" href="/search?filters=open" data-link>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M2 7h20M2 17h20" /><circle cx="8" cy="7" r="3" fill="currentColor" /><circle cx="16" cy="17" r="3" fill="currentColor" />
-                        </svg>
-                        Фильтры
-                    </a>
-                    <a class="header__filter" href="/search?has_delivery=true" data-link>С доставкой</a>
-                </nav>}
             </header>
         );
     }

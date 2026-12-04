@@ -101,7 +101,9 @@ export async function getListing(id: number, recordView = false): Promise<Listin
 export type SearchFilters = Pick<
     ListingsQuery,
     'category_id' | 'city' | 'price_min' | 'price_max' | 'has_delivery' | 'sort'
->;
+> & {
+    category_ids?: number[];
+};
 
 interface SearchParams {
     q: string;
