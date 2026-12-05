@@ -188,11 +188,25 @@ export const HomePage = ({ categories, promos, products, productsTotal, nextCurs
 
     return (
         <div class="home">
-            <ScrollSection title="Выберите категорию" scrollerClass="home-categories" scrollKey="categories">
-                {categories.length
-                    ? categories.map((category) => <CategoryCard key={category.slug} {...category} />)
-                    : <EmptyState title="Категории временно недоступны" text="Попробуйте обновить страницу позже" />}
-            </ScrollSection>
+            {categories.length > 0 ? (
+                <ScrollSection
+                    title="Выберите категорию"
+                    scrollerClass="home-categories"
+                    scrollKey="categories"
+                >
+                    {categories.map((category) => (
+                        <CategoryCard key={category.slug} {...category} />
+                    ))}
+                </ScrollSection>
+            ) : (
+                <section class="home-section">
+                    <h2 class="home-section__title">Выберите категорию</h2>
+                    <EmptyState
+                        title="Категории временно недоступны"
+                        text="Попробуйте обновить страницу позже"
+                    />
+                </section>
+            )}
 
             <section class="home-promo">
                 {promos.map((promo) => <PromoCard key={promo.title} {...promo} />)}

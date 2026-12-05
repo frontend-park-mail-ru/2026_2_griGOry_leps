@@ -367,6 +367,12 @@
         padding: 24px clamp(16px, 5vw, 32px);
         overflow-y: auto;
         overscroll-behavior: contain;
+        overflow-anchor: none;
+        scrollbar-gutter: stable;
+    }
+
+    &__group {
+        flex-shrink: 0;
     }
 
     &__group,
@@ -406,45 +412,87 @@
         border-radius: $radius-lg;
     }
 
-    &__choice {
+    &__category-row {
         display: flex;
         align-items: center;
         gap: 10px;
-        line-height: 22px;
-        cursor: pointer;
+        min-height: 32px;
+
+        @include mobile {
+            min-height: 44px;
+        }
     }
 
-    &__check {
+    &__category-name {
+        align-self: stretch;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $goget-blue;
+            outline-offset: 2px;
+        }
+    }
+
+    .checkbox-field {
+        align-items: center;
+        min-height: 32px;
+        cursor: pointer;
+
+        @include mobile {
+            min-height: 44px;
+        }
+    }
+
+    .checkbox-field__input {
+        appearance: none;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        flex: 0 0 20px;
         width: 20px;
         height: 20px;
         margin: 0;
-        appearance: none;
-        display: grid;
-        place-content: center;
-        flex: 0 0 auto;
-        border: 1px solid $color-text-placeholder;
-        border-radius: 4px;
+        color: $white;
+        background-color: $surface-0;
+        border: 1.5px solid $gray-400;
+        border-radius: 6px;
         cursor: pointer;
 
+        @media (hover: hover) {
+            &:hover {
+                background-color: #e5f0ff;
+                border-color: $goget-blue;
+            }
+        }
+
         &:checked {
-            background: $goget-blue;
+            background-color: $goget-blue;
             border-color: $goget-blue;
         }
 
         &:checked::after {
-            content: '';
-            width: 5px;
-            height: 10px;
-            margin-top: -3px;
-            border: solid $white;
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
+            content: '✓';
+            font: 400 13px/1 $font-body;
         }
-    }
 
-    &__actions {
-        flex-wrap: wrap;
-        border-top: 1px solid $color-border;
+        &:focus-visible {
+            outline: 2px solid $goget-blue;
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            opacity: 0.4;
+        }
     }
 }
 

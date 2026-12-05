@@ -1,14 +1,18 @@
 import { Component } from 'goget-vdom';
 import { Button } from '@/components/button/button';
+import { CheckboxField } from '@/components/checkbox-field/checkbox-field';
 import { type CategoryNode, type SearchFilters } from '@/lib/api';
 import { categoryPath } from '@/lib/listings';
 import { validatePrices } from './search-price';
 
 const deliveryOptions = [
-    { label: 'Любая', value: undefined },
     { label: 'С доставкой', value: true },
     { label: 'Без доставки', value: false },
 ];
+
+function collectCategoryIds(nodes: CategoryNode[]): number[] {
+    return nodes.flatMap(node => [node.id, ...collectCategoryIds(node.children)]);
+}
 
 interface DrawerProps {
     filters: SearchFilters;
@@ -19,8 +23,16 @@ interface DrawerProps {
     onApply: (filters: SearchFilters) => void;
 }
 
-export class FilterDrawer extends Component<DrawerProps, { draft: SearchFilters }> {
-    state = { draft: { ...this.props.filters } };
+interface DrawerState {
+    draft: SearchFilters;
+    expandedCategory?: number;
+}
+
+export class FilterDrawer extends Component<DrawerProps, DrawerState> {
+    state: DrawerState = {
+        draft: { ...this.props.filters },
+        expandedCategory: this.props.filters.category_id,
+    };
 
     private dialog: HTMLDialogElement | null = null;
 
@@ -28,16 +40,13 @@ export class FilterDrawer extends Component<DrawerProps, { draft: SearchFilters 
         this.dialog = el as HTMLDialogElement | null;
     };
 
-    private closeOnHistoryChange = () => this.props.onClose();
 
     componentDidMount() {
         this.dialog?.showModal();
         document.body.classList.add('body--modal-open');
-        window.addEventListener('popstate', this.closeOnHistoryChange);
     }
 
     componentWillUnmount() {
-        window.removeEventListener('popstate', this.closeOnHistoryChange);
         this.dialog?.close();
         document.body.classList.remove('body--modal-open');
     }
@@ -55,8 +64,14 @@ export class FilterDrawer extends Component<DrawerProps, { draft: SearchFilters 
     render() {
         const { categories, status, onClose, onApply, onRetry } = this.props;
         const { draft } = this.state;
+        const allCategoryIds = collectCategoryIds(categories);
+        const selectedIds = new Set(
+            draft.category_ids ?? (draft.category_id ? [draft.category_id] : []),
+        );
+        const allSelected = allCategoryIds.length > 0
+            && allCategoryIds.every(id => selectedIds.has(id));
         const { priceMinError, priceMaxError } = validatePrices(draft.price_min, draft.price_max);
-        const path = categoryPath(categories, draft.category_id ?? 0);
+        const path = categoryPath(categories, this.state.expandedCategory ?? 0);
         const levels = [categories, ...path.map(node => node.children)]
             .filter(nodes => nodes.length);
 
@@ -94,32 +109,70 @@ export class FilterDrawer extends Component<DrawerProps, { draft: SearchFilters 
                     <div class="filter-drawer__body">
                         <fieldset class="filter-drawer__group">
                             <legend class="filter-drawer__legend">Категория</legend>
-
-                            <label class="filter-drawer__choice">
-                                <input
-                                    class="filter-drawer__check"
-                                    type="radio"
-                                    name="category"
-                                    checked={!draft.category_id}
-                                    onChange={() => this.update({ category_id: undefined })}
+                            {allCategoryIds.length > 0 && (
+                                <CheckboxField
+                                    name="all_categories"
+                                    label="Все категории"
+                                    value={allSelected}
+                                    onChange={checked => this.update({
+                                        category_id: undefined,
+                                        category_ids: checked ? allCategoryIds : undefined,
+                                    })}
                                 />
-                                Все категории
-                            </label>
+                            )}
 
-                            {levels.map(nodes => (
+                            {levels.map((nodes, levelIndex) => (
                                 <div key={nodes[0].id} class="filter-drawer__choices">
-                                    {nodes.map(node => (
-                                        <label key={node.id} class="filter-drawer__choice">
-                                            <input
-                                                class="filter-drawer__check"
-                                                type="radio"
-                                                name="category"
-                                                checked={draft.category_id === node.id}
-                                                onChange={() => this.update({ category_id: node.id })}
-                                            />
-                                            {node.name}
-                                        </label>
-                                    ))}
+                                    {nodes.map(node => {
+                                        const isExpanded = path.some(item => item.id === node.id);
+                                        const inputId = `filter-category-${node.id}`;
+
+                                        return (
+                                            <div key={node.id} class="filter-drawer__category-row">
+                                                <input
+                                                    id={inputId}
+                                                    class="checkbox-field__input"
+                                                    type="checkbox"
+                                                    name="category"
+                                                    aria-label={node.name}
+                                                    checked={selectedIds.has(node.id)}
+                                                    onChange={(event: Event) => {
+                                                        const next = new Set(selectedIds);
+                                                        const input = event.currentTarget as HTMLInputElement;
+
+                                                        if (input.checked) {
+                                                            next.add(node.id);
+                                                        } else {
+                                                            next.delete(node.id);
+                                                        }
+
+                                                        this.update({
+                                                            category_id: undefined,
+                                                            category_ids: next.size ? [...next] : undefined,
+                                                        });
+                                                    }}
+                                                />
+
+                                                {node.children.length > 0 ? (
+                                                    <button
+                                                        type="button"
+                                                        class="filter-drawer__category-name"
+                                                        aria-expanded={String(isExpanded)}
+                                                        aria-label={`${isExpanded ? 'Свернуть' : 'Раскрыть'} подкатегории: ${node.name}`}
+                                                        onClick={() => this.setState({
+                                                            expandedCategory: isExpanded
+                                                                ? path[levelIndex - 1]?.id
+                                                                : node.id,
+                                                        })}
+                                                    >
+                                                        {node.name}
+                                                    </button>
+                                                ) : (
+                                                    <label for={inputId}>{node.name}</label>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             ))}
 
@@ -193,16 +246,15 @@ export class FilterDrawer extends Component<DrawerProps, { draft: SearchFilters 
                         <fieldset class="filter-drawer__group">
                             <legend class="filter-drawer__legend">Доставка</legend>
                             {deliveryOptions.map(option => (
-                                <label key={option.label} class="filter-drawer__choice">
-                                    <input
-                                        class="filter-drawer__check"
-                                        type="radio"
-                                        name="has_delivery"
-                                        checked={draft.has_delivery === option.value}
-                                        onChange={() => this.update({ has_delivery: option.value })}
-                                    />
-                                    {option.label}
-                                </label>
+                                <CheckboxField
+                                    key={option.label}
+                                    name="has_delivery"
+                                    label={option.label}
+                                    value={draft.has_delivery === option.value}
+                                    onChange={checked => this.update({
+                                        has_delivery: checked ? option.value : undefined,
+                                    })}
+                                />
                             ))}
                         </fieldset>
                     </div>
@@ -211,7 +263,10 @@ export class FilterDrawer extends Component<DrawerProps, { draft: SearchFilters 
                         <Button
                             variant="secondary"
                             text="Сбросить"
-                            onClick={() => this.setState({ draft: { sort: draft.sort } })}
+                            onClick={() => this.setState({
+                                draft: { sort: draft.sort },
+                                expandedCategory: undefined,
+                            })}
                         />
                         <Button type="submit" text="Показать объявления" />
                     </div>
