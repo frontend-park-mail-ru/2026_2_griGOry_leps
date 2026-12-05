@@ -1,4 +1,5 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .category-page {
     display: flex;
@@ -6,6 +7,29 @@
     gap: 24px;
     width: 100%;
     padding: 32px clamp(16px, 3.33vw, 64px) 64px;
+
+    @include mobile {
+        padding: 8px 16px 24px;
+        background: $surface-0;
+
+        > .breadcrumbs { display: none; }
+        .category-page__title { font-size: $mobile-title-size; }
+        .category-page__section { gap: 12px; }
+
+        .category-page__subcategories {
+            max-width: 100%;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        .category-page__subcategory {
+            flex: none;
+            border: 1px solid $color-border;
+            border-radius: $radius-pill;
+        }
+
+        .category-page__tail .button { width: 100%; }
+    }
 
     &__section {
         display: flex;
@@ -87,6 +111,16 @@
         &__grid,
         &__grid--leaf {
             grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr));
+
+            @include mobile {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px 8px;
+
+                .product-card__img {
+                    height: auto;
+                    aspect-ratio: 1;
+                }
+            }
         }
     }
 }

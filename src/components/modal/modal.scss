@@ -1,4 +1,5 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .modal {
     position: fixed;
@@ -11,8 +12,35 @@
     overflow-y: auto;
     background-color: rgba(20, 20, 23, 0.5);
 
-    @media (max-width: 640px) {
+    @include mobile {
         padding-top: 64px;
+
+        &:has(.close-listing-modal__reasons) {
+            align-items: flex-end;
+            padding: 0 0 env(safe-area-inset-bottom);
+        }
+
+        &:has(.change-password-modal__confirm) {
+            padding: 0;
+            background: $surface-0;
+
+            .modal__dialog {
+                max-width: none;
+                min-height: 100%;
+                padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .modal__head { align-items: center; }
+            .modal__title { font-size: 1.25rem; }
+            .modal__actions { flex-direction: column; }
+
+            .change-password-modal__confirm, .change-password-modal__cancel {
+                width: 100%;
+                min-height: 44px;
+            }
+        }
     }
 
     &__dialog {
@@ -26,7 +54,7 @@
         border-radius: 20px;
         box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
 
-        @media (max-width: 640px) {
+        @include mobile {
             padding: 24px;
         }
     }

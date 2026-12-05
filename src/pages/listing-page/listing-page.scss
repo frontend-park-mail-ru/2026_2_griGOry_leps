@@ -7,8 +7,113 @@
     margin: 0 auto;
     padding: 0 32px 64px;
 
-    @media (max-width: 640px) {
-        padding: 0 16px 48px;
+    @include mobile {
+        min-height: 100dvh;
+        padding: 8px 16px calc(96px + env(safe-area-inset-bottom));
+        background: $surface-0;
+
+        > .breadcrumbs { display: none; }
+    }
+
+    &--loading {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+    }
+
+    &__mobile-head,
+    &__mobile-title,
+    &__bar { display: none; }
+
+    &__mobile-head {
+        @include mobile {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    }
+
+    &__back,
+    &__more {
+        @include mobile-header-control;
+        cursor: pointer;
+    }
+
+    &__more::-webkit-details-marker { display: none; }
+    &__menu { position: relative; }
+
+    &__options {
+        position: absolute;
+        z-index: 5;
+        right: 0;
+        display: grid;
+        min-width: 180px;
+        padding: 8px;
+        background: $surface-0;
+        border-radius: $radius-lg;
+        box-shadow: 0 4px 18px rgb(0 0 0 / 14%);
+    }
+
+    &__option {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px;
+        text-align: left;
+        background: transparent;
+        border: 0;
+    }
+
+    &__mobile-title {
+        @include mobile {
+            display: block;
+            order: -6;
+            margin: 0;
+            font-size: 1.25rem;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__bar {
+        @include mobile {
+            position: fixed;
+            z-index: 10;
+            inset: auto 12px calc(8px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px;
+            background: $surface-0;
+            border-radius: $radius-xl;
+            box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
+        }
+    }
+
+    &__action {
+        @include button-gray;
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        justify-content: center;
+        padding-inline: 6px;
+        text-align: center;
+    }
+
+    &__buy-action {
+        color: $white;
+        background: $goget-blue;
+
+        &:disabled {
+            color: $color-text-placeholder;
+            background: $gray-200;
+        }
+    }
+
+    &__bar-error {
+        width: 100%;
+        color: $color-status-error;
+        overflow-wrap: anywhere;
     }
 
     &__notice {
@@ -33,8 +138,8 @@
         font-size: 2rem;
         overflow-wrap: anywhere;
 
-        @media (max-width: 640px) {
-            font-size: 1.5rem;
+        @include mobile {
+            display: none;
         }
     }
 
@@ -48,6 +153,24 @@
         @media (max-width: 960px) {
             grid-template-columns: minmax(0, 1fr);
         }
+
+        @include mobile {
+            gap: 14px;
+            margin-top: 8px;
+
+            .listing-price-card { order: -7; }
+            .listing-page__specs { order: -5; }
+            .listing-seller-card,
+            .listing-page__statistics { order: -4; }
+            .listing-card--accent { order: -3; }
+            .listing-price-card__actions,
+            .listing-page__specs .listing-card__title { display: none; }
+            .listing-card:not(.listing-card--accent) {
+                padding: 0;
+                border: 0;
+            }
+            .listing-gallery__main { aspect-ratio: 1.08; }
+        }
     }
 
     &__main {
@@ -55,6 +178,17 @@
         flex-direction: column;
         gap: 16px;
         min-width: 0;
+
+        @include mobile {
+            display: contents;
+        }
+
+        > .listing-gallery {
+            @include mobile {
+                order: -8;
+                min-width: 0;
+            }
+        }
     }
 
     &__aside {
@@ -67,6 +201,12 @@
         @media (max-width: 960px) {
             position: static;
             order: -1;
+        }
+
+        @include mobile {
+            display: contents;
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
     }
 
@@ -121,14 +261,17 @@
         gap: 16px;
         font-size: 0.875rem;
 
-        @media (max-width: 640px) {
+        @include mobile {
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         }
-
     }
 
     &__name {
         color: $color-text-placeholder;
+
+        @include mobile {
+            overflow-wrap: anywhere;
+        }
     }
 
     &__value {

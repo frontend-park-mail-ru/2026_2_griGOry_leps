@@ -13,7 +13,6 @@ beforeEach(() => {
 });
 
 const toggle = () => root.querySelector<HTMLButtonElement>('.profile-menu__toggle')!;
-const items = () => root.querySelectorAll('.profile-menu__item');
 
 it('открывается по клику и закрывается кликом снаружи', async () => {
     render(root, <ProfileMenu user={user} onLogout={vi.fn()} />);
@@ -30,7 +29,8 @@ it('открывается по клику и закрывается клико�
 it('ставит data-link на ссылки только при клиентской навигации', async () => {
     render(root, <ProfileMenu user={user} onLogout={vi.fn()} clientNavigation />);
     toggle().click();
-    await vi.waitFor(() => expect(items()).toHaveLength(3));
+    await vi.waitFor(() => expect(root.querySelector('.profile-menu__panel')).not.toBeNull());
+    expect(root.querySelector('a[href="/favorites"]')?.hasAttribute('data-link')).toBe(true);
     expect(root.querySelector('a[href="/profile/edit"]')?.hasAttribute('data-link')).toBe(true);
 });
 
@@ -38,9 +38,9 @@ it('показывает ошибку, если выйти не удалось',
     const onLogout = vi.fn().mockRejectedValue(new Error('fail'));
     render(root, <ProfileMenu user={user} onLogout={onLogout} />);
     toggle().click();
-    await vi.waitFor(() => expect(items()).toHaveLength(3));
+    await vi.waitFor(() => expect(root.querySelector('.profile-menu__panel')).not.toBeNull());
 
-    (items()[2] as HTMLButtonElement).click();
+    root.querySelector<HTMLButtonElement>('.profile-menu__panel button')!.click();
     await vi.waitFor(() => expect(root.querySelector('[role="alert"]')?.textContent).toContain('Не удалось выйти'));
     expect(onLogout).toHaveBeenCalledOnce();
 });

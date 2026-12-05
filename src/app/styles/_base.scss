@@ -1,4 +1,5 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 a {
     text-decoration: none;
@@ -9,6 +10,10 @@ body {
     font-family: $font-body;
     color: $color-text-main;
     background-color: $surface-0;
+
+    @include mobile {
+        overflow-x: clip;
+    }
 }
 
 #app {

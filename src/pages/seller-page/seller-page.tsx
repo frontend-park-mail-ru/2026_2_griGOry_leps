@@ -1,4 +1,5 @@
 import { Component } from 'goget-vdom';
+import { canGoBack } from 'goget-router';
 import {
     ApiError,
     getSeller,
@@ -514,7 +515,7 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                 <div class="seller-page__empty">
                     <span class="seller-page__empty-icon" aria-hidden="true">🗂</span>
                     <h2 class="seller-page__empty-title">У продавца сейчас нет активных объявлений</h2>
-                    <p class="seller-page__empty-text">Подпишитесь, пришлём уведомление, когда появится что-то новое</p>
+                    <p class="seller-page__empty-text">Загляните позже</p>
                     <button type="button" class="seller-page__empty-action" disabled>Подписаться на продавца</button>
                 </div>
             );
@@ -578,6 +579,7 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                             Только с фото
                         </button>
                     </div>
+                    {reviews.length === 0 && <p class="seller-page__empty">Отзывов пока нет</p>}
                     {reviews.map((review) => <ReviewCard key={review.id} review={review} />)}
                     {reviews.length < reviewsPage.total && (
                         <button
@@ -642,6 +644,12 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
 
         return (
             <div class="seller-page">
+                <header class="seller-page__bar">
+                    <a class="seller-page__back" href="/" aria-label="Назад" onClick={(event: MouseEvent) => {
+                        if (canGoBack()) { event.preventDefault(); history.back(); }
+                    }}>←</a>
+                    Продавец
+                </header>
                 <Breadcrumbs
                     flush
                     strong

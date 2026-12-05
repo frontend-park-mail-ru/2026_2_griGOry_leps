@@ -13,7 +13,7 @@
     background: $surface-0;
     border-radius: $radius-2xl;
 
-    @media (max-width: 640px) {
+    @include mobile {
         padding: 24px 16px;
     }
 
@@ -81,5 +81,19 @@
         &:hover {
             background: $goget-blue-hover;
         }
+    }
+
+    &__mine {
+        display: none;
+
+        @include mobile {
+            @include button-blue;
+            width: 100%;
+        }
+    }
+
+    @include mobile {
+        &__card, &__primary, .button { display: none; }
+        &__actions { width: 100%; }
     }
 }

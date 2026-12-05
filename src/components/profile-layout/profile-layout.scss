@@ -1,4 +1,5 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .profile-layout {
     flex: 1;
@@ -18,6 +19,25 @@
         @media (max-width: 960px) {
             flex-direction: column;
             gap: 24px;
+        }
+    }
+
+    &__back {
+        display: none;
+    }
+
+    @include mobile {
+        padding: 16px 16px 90px;
+        background: $surface-0;
+
+        .profile-sidebar { display: none; }
+        &__inner { gap: 8px; }
+        &__back {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            font-size: 1.5rem;
         }
     }
 }

@@ -7,6 +7,7 @@ import { ProfileMenu } from '@/components/profile-menu/profile-menu';
 import './header.scss';
 
 export interface HeaderProps {
+    home?: boolean;
     user: User | null;
     cartCount: number;
     onLogout: () => Promise<void>;
@@ -62,10 +63,10 @@ export class Header extends Component<HeaderProps, HeaderState> {
         const searchButtonClass = searchButtonColor === 'orange' ? 'search__btn search__btn--orange' : 'search__btn';
 
         return (
-            <header class="header">
+            <header class={this.props.home ? 'header header--home' : 'header'}>
                 <div class="header__inner">
                     <a href="/" data-link class="header__logo" aria-label="GoGet — на главную">
-                        <img src="/img/goget.svg" alt="GoGet" />
+                        <img class="header__brand" src="/img/goget.svg" alt="GoGet" />
                     </a>
 
                     <a href="/categories" data-link class="header__category">
@@ -121,6 +122,7 @@ export class Header extends Component<HeaderProps, HeaderState> {
                             </>
                         ) : (
                             <>
+                                {this.props.home && <span class="header__guest-cart"><CartLink count={0} /></span>}
                                 <a href="/register" data-link class="header__signup">Зарегистрироваться</a>
                                 <a href="/login" data-link class="header__login">Войти</a>
                             </>

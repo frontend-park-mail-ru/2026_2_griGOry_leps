@@ -1,6 +1,8 @@
 import { assetUrl, type ListingStatus, type MyAdCard as MyAd } from '@/lib/api';
 import { formatDay, formatPrice } from '@/lib/core';
+import { formatViews } from '@/lib/listings';
 import './my-ad-card.scss';
+import { Component, type Child } from 'goget-vdom';
 
 export interface MyAdCardProps {
     ad: MyAd;
@@ -35,6 +37,19 @@ function getPrice(ad: MyAd): string {
     return ad.is_free ? 'Даром' : `${formatPrice(ad.price)} ₽`;
 }
 
+class AdActions extends Component<{ children?: Child }, { open: boolean }> {
+    state = { open: false };
+
+    render() {
+        return <div class="my-ad-card__menu">
+            <button type="button" class="my-ad-card__toggle" aria-label="Действия с объявлением"
+                aria-expanded={String(this.state.open)} onClick={() => this.setState({ open: !this.state.open })}>⋯</button>
+            <div class={this.state.open ? 'my-ad-card__actions my-ad-card__actions--open' : 'my-ad-card__actions'}
+                onClick={() => this.setState({ open: false })}>{this.props.children}</div>
+        </div>;
+    }
+}
+
 export const MyAdCard = ({ ad, onCloseListing, onDelete }: MyAdCardProps) => {
     const { label, tone } = STATUS[ad.status];
     const dimmed = DIMMED.includes(ad.status);
@@ -55,12 +70,15 @@ export const MyAdCard = ({ ad, onCloseListing, onDelete }: MyAdCardProps) => {
                 </span>
                 <h3 class="my-ad-card__title">{ad.title}</h3>
                 <span class="my-ad-card__price">{getPrice(ad)}</span>
+                {typeof ad.views_count === 'number' && (
+                    <span class="my-ad-card__meta">{formatViews(ad.views_count)}</span>
+                )}
                 {ad.status === 'rejected' && ad.rejection_reason
                     ? <span class="my-ad-card__meta">Причина: {ad.rejection_reason}</span>
                     : <span class="my-ad-card__meta">{getMeta(ad)}</span>}
             </div>
 
-            <div class="my-ad-card__actions">
+            <AdActions>
                 {ad.status === 'draft' && (
                     <a href={editHref} data-link class="my-ad-card__action my-ad-card__action--primary">Продолжить</a>
                 )}
@@ -74,7 +92,7 @@ export const MyAdCard = ({ ad, onCloseListing, onDelete }: MyAdCardProps) => {
                     </>
                 )}
                 <button type="button" class="my-ad-card__delete" onClick={() => onDelete(ad)}>Удалить</button>
-            </div>
+            </AdActions>
         </article>
     );
 };

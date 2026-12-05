@@ -7,8 +7,12 @@
     margin: 0 auto;
     padding: 0 32px 64px;
 
-    @media (max-width: 640px) {
-        padding: 0 16px 48px;
+    @include mobile {
+        min-height: 100dvh;
+        padding: 12px 16px calc(96px + env(safe-area-inset-bottom));
+        background: $surface-0;
+
+        > .breadcrumbs { display: none; }
     }
 
     &__layout {
@@ -17,6 +21,8 @@
         gap: 24px;
         align-items: start;
         margin-top: 24px;
+
+        @include mobile { margin-top: 0; }
 
         @media (max-width: 1024px) {
             grid-template-columns: minmax(0, 1fr);
@@ -27,6 +33,23 @@
         @include typo-h1;
         margin: 0;
         font-size: 2rem;
+
+        @include mobile {
+            font-size: 1.25rem;
+        }
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+    }
+
+    &__back {
+        display: none;
+
+        @include mobile {
+            @include mobile-header-control;
+        }
     }
 
     &__aside {
@@ -46,6 +69,8 @@
         display: flex;
         justify-content: center;
         padding-top: 40px;
+
+        @include mobile { align-items: center; }
     }
 }
 
@@ -82,8 +107,11 @@
         border: 1px solid $color-border;
         border-radius: $radius-xl;
 
-        @media (max-width: 640px) {
-            padding: 16px;
+        @include mobile {
+            padding: 0;
+            border: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
     }
 
@@ -97,6 +125,11 @@
         margin: -8px 0 0;
     }
 
+    &__desktop-label,
+    &__section-hint {
+        @include mobile { display: none; }
+    }
+
     &__price-row {
         display: flex;
         flex-wrap: wrap;
@@ -106,6 +139,11 @@
 
     &__price {
         flex: 0 1 300px;
+
+        @include mobile {
+            min-width: 0;
+            flex-basis: 100%;
+        }
     }
 
     &__flags {
@@ -131,9 +169,26 @@
         gap: 12px;
         padding-top: 8px;
 
-        @media (max-width: 640px) {
-            flex-direction: column;
+        @include mobile {
+            position: fixed;
+            z-index: 10;
+            inset: auto 12px calc(8px + env(safe-area-inset-bottom) + var(--editor-keyboard, 0px));
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            padding: 8px;
+            background: $surface-0;
+            border-radius: $radius-xl;
+            box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
             align-items: stretch;
+
+            > :first-child { grid-area: 1 / 2; }
+            > :last-child { grid-area: 1 / 1; }
+
+            &:has(.button--outline) > :first-child {
+                color: $color-text-strong;
+                background: $goget-accent;
+            }
         }
     }
 
@@ -171,5 +226,43 @@
         background: none;
         border: none;
         cursor: pointer;
+    }
+
+    .form-field__input,
+    .textarea-field__input {
+        @include mobile {
+            max-width: 100%;
+            font-size: 1rem;
+        }
+    }
+
+    &__verify-link,
+    .button,
+    .select__control,
+    .select__option,
+    .category-select__change,
+    .category-select__item,
+    .photo-uploader__remove,
+    .checkbox-field {
+        @include mobile {
+            min-height: 44px;
+        }
+    }
+
+    .form-field__input:disabled {
+        background: $surface-1;
+        color: $color-text-placeholder;
+    }
+
+    .photo-uploader__remove {
+        @include mobile {
+            width: 44px;
+        }
+    }
+
+    .checkbox-field {
+        @include mobile {
+            align-items: center;
+        }
     }
 }

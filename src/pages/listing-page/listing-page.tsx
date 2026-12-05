@@ -1,23 +1,30 @@
 import { Component } from 'goget-vdom';
 import './listing-page.scss';
+import { FavoriteButton } from '@/components/favorite-button/favorite-button';
 
 import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
+import { ConfirmModal } from '@/components/confirm-modal/confirm-modal';
+import { Skeleton } from '@/components/skeleton/skeleton';
 import { CloseListingModal } from '@/components/close-listing-modal/close-listing-modal';
 import { DeleteBlockedModal } from '@/components/delete-blocked-modal/delete-blocked-modal';
 import { DeleteListingModal } from '@/components/delete-listing-modal/delete-listing-modal';
 import { ListingCard } from '@/components/listing-card/listing-card';
 import { ListingGallery } from '@/components/listing-gallery/listing-gallery';
+import { ListingViewsCard } from '@/components/listing-views/listing-views';
 import { ListingPriceCard } from '@/components/listing-price-card/listing-price-card';
 import { ListingSellerCard } from '@/components/listing-seller-card/listing-seller-card';
 import { ProductCard } from '@/components/product-card/product-card';
 import {
-    ApiError, addToCart, closeListing, deleteListing,
+    ApiError, addToCart, closeListing, deleteListing, getListing,
     type AdCard, type CloseReason, type Listing, type User,
 } from '@/lib/api';
 import { formatDay, logWarn, showToast } from '@/lib/core';
-import { CONDITION_LABELS, UNPAID_ORDER_TEXT, hasUnpaidOrder, pickupLocation, statusNotice } from '@/lib/listings';
+import {
+    CONDITION_LABELS, UNPAID_ORDER_TEXT, formatViews, hasUnpaidOrder, pickupLocation,
+    statusNotice,
+} from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
-import { goToLogin, navigate } from 'goget-router';
+import { canGoBack, goToLogin, navigate } from 'goget-router';
 
 export interface ListingPageProps {
     listing: Listing;
@@ -25,7 +32,23 @@ export interface ListingPageProps {
     user: User | null;
 }
 
-type Dialog = 'close' | 'delete' | 'blocked' | null;
+type Dialog = 'confirm-close' | 'close' | 'delete' | 'blocked' | null;
+
+function backToPreviousPage(event: MouseEvent) {
+    if (!canGoBack() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.back();
+}
+
+export const ListingLoading = () => (
+    <div class="listing-page listing-page--loading" role="status" aria-label="Загрузка объявления">
+        <a href="/" data-link aria-label="Назад" onClick={backToPreviousPage}>←</a>
+        <Skeleton width="100%" height="min(85vw, 360px)" radius={12} />
+        <Skeleton width="34%" height={24} />
+        <Skeleton width="75%" height={16} />
+        <Skeleton width="60%" height={16} />
+    </div>
+);
 
 export interface ListingPageState {
     listing: Listing;
@@ -62,6 +85,9 @@ function cartErrorText(err: unknown): string {
 }
 
 export class ListingPage extends Component<ListingPageProps, ListingPageState> {
+    statsTimer?: number;
+    refreshingStats = false;
+
     constructor(props: ListingPageProps) {
         super(props);
         this.state = {
@@ -73,11 +99,41 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         };
     }
 
+    componentDidMount() {
+        if (!this.props.listing.is_owner) return;
+        this.statsTimer = window.setInterval(this.refreshStats, 30_000);
+        document.addEventListener('visibilitychange', this.refreshStats);
+        window.addEventListener('focus', this.refreshStats);
+    }
+
+    componentWillUnmount() {
+        window.clearInterval(this.statsTimer);
+        this.statsTimer = undefined;
+        document.removeEventListener('visibilitychange', this.refreshStats);
+        window.removeEventListener('focus', this.refreshStats);
+    }
+
+    refreshStats = async () => {
+        if (document.hidden || this.refreshingStats) return;
+        this.refreshingStats = true;
+        try {
+            const { activity, views_count, views_by_day, is_owner } = await getListing(this.props.listing.id);
+            if (this.statsTimer !== undefined && is_owner) {
+                this.setState(({ listing }) => ({ listing: { ...listing, activity, views_count, views_by_day } }));
+            }
+        } catch (err) {
+            logWarn('Не удалось обновить статистику объявления:', err);
+        } finally {
+            this.refreshingStats = false;
+        }
+    };
+
     openDialog = (dialog: Dialog) => {
         this.setState({ dialog, dialogError: '' });
     };
 
     closeDialog = () => {
+        if (this.state.busy) return;
         this.setState({ dialog: null, dialogError: '' });
     };
 
@@ -100,7 +156,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         try {
             await deleteListing(this.state.listing.id);
             showToast('Объявление удалено');
-            navigate('/');
+            navigate('/profile/listings');
         } catch (err) {
             logWarn('Не удалось удалить объявление:', err);
             if (hasUnpaidOrder(err)) {
@@ -152,6 +208,9 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         const { listing, dialog, dialogError, busy } = this.state;
 
         switch (dialog) {
+            case 'confirm-close':
+                return <ConfirmModal title="Снять с продажи?" description="Объявление пропадёт из поиска."
+                    confirmLabel="Подтвердить" pending={busy} error="" onConfirm={() => this.openDialog('close')} onClose={this.closeDialog} />;
             case 'close':
                 return <CloseListingModal pending={busy} error={dialogError} onConfirm={this.handleClose} onClose={this.closeDialog} />;
             case 'delete':
@@ -177,10 +236,27 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         const title = listing.title || 'Без названия';
         const notice = statusNotice(listing);
         const specs = listingSpecs(listing);
+        const viewsCount = listing.views_count;
 
         return (
             <div class="listing-page">
                 <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: title }]} />
+                <header class="listing-page__mobile-head">
+                    <a class="listing-page__back" href={listing.is_owner ? '/profile/listings' : '/'} data-link aria-label="Назад" onClick={backToPreviousPage}>←</a>
+                    <details class="listing-page__menu">
+                        <summary class="listing-page__more" aria-label="Действия с объявлением">⋯</summary>
+                        <div class="listing-page__options" onClick={(event: MouseEvent) => {
+                            (event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
+                        }}>
+                            {listing.is_owner ? <>
+                                {listing.status === 'active' && <button class="listing-page__option" type="button" onClick={() => this.openDialog('confirm-close')}>Снять с продажи</button>}
+                                <button class="listing-page__option" type="button" onClick={() => this.openDialog('delete')}>Удалить объявление</button>
+                            </> : <>
+                                <a class="listing-page__option" href={`/seller/${listing.seller.id}`} data-link>Профиль продавца</a>
+                            </>}
+                        </div>
+                    </details>
+                </header>
 
                 {notice && (
                     <p class={`listing-page__notice listing-page__notice--${listing.status}`} role="status">{notice}</p>
@@ -191,6 +267,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 <div class="listing-page__layout">
                     <div class="listing-page__main">
                         <ListingGallery photos={listing.photos} title={title} />
+                        <h1 class="listing-page__mobile-title">{title}</h1>
 
                         {listing.description && (
                             <ListingCard title="Описание">
@@ -199,7 +276,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         )}
 
                         {specs.length > 0 && (
-                            <ListingCard title="Характеристики">
+                            <ListingCard title="Характеристики" class="listing-page__specs">
                                 <dl class="listing-specs">
                                     {specs.map((spec) => (
                                         <div key={spec.key} class="listing-specs__row">
@@ -214,6 +291,9 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         {listing.published_at && (
                             <p class="listing-page__meta">Размещено {formatDay(listing.published_at)}</p>
                         )}
+                        {!listing.is_owner && typeof viewsCount === 'number' && (
+                            <p class="listing-page__meta">{formatViews(viewsCount)}</p>
+                        )}
                     </div>
 
                     <aside class="listing-page__aside">
@@ -226,6 +306,32 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             onClose={() => this.openDialog('close')}
                             onDelete={() => this.openDialog('delete')}
                         />
+                        {['active', 'sold', 'closed'].includes(listing.status) && (
+                            <FavoriteButton
+                                active={listing.status === 'active'}
+                                card={{
+                                    id: listing.id,
+                                    title,
+                                    price: listing.price ?? '0',
+                                    is_free: listing.is_free,
+                                    image_url: listing.photos.find(photo => photo.is_main)?.thumb_url
+                                        ?? listing.photos[0]?.thumb_url
+                                        ?? null,
+                                    city: listing.city,
+                                    has_delivery: listing.has_delivery,
+                                    created_at: listing.created_at,
+                                }}
+                            />
+                        )}
+                        
+                        {listing.is_owner && typeof viewsCount === 'number' && (
+                            <div id="listing-statistics" class="listing-page__statistics"><ListingViewsCard
+                                activity={listing.activity}
+                                startedAt={listing.published_at ?? listing.created_at}
+                                total={viewsCount}
+                                days={listing.views_by_day}
+                            /></div>
+                        )}
                         {!listing.is_owner && <ListingSellerCard seller={listing.seller} />}
                         {!listing.is_owner && (
                             <ListingCard title="Безопасная сделка" accent>
@@ -249,6 +355,18 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 )}
 
                 {this.renderDialog()}
+                <div class="listing-page__bar">
+                    {listing.is_owner ? <>
+                        {listing.status !== 'sold' && <a href={`/listing/${listing.id}/edit`} data-link class="listing-page__action">Редактировать</a>}
+                        {listing.status === 'sold' && <a href="/profile/listings" data-link class="listing-page__action">Мои объявления</a>}
+                    </> : <>
+                        {listing.in_cart && listing.status === 'active'
+                            ? <a href="/cart" data-link class="listing-page__action">Перейти в корзину</a>
+                            : <button type="button" class="listing-page__action" disabled={busy || listing.status !== 'active'} onClick={this.handleAddToCart}>В корзину</button>}
+                        <button type="button" class="listing-page__action listing-page__buy-action" disabled={busy || listing.status !== 'active'} onClick={this.handleBuyNow}>Купить сейчас</button>
+                        {cartError && <p class="listing-page__bar-error" role="alert">{cartError}</p>}
+                    </>}
+                </div>
             </div>
         );
     }

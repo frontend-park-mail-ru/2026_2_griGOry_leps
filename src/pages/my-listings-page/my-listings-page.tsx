@@ -10,7 +10,7 @@ import {
     type Profile,
 } from '@/lib/api';
 import { UNPAID_ORDER_TEXT, hasUnpaidOrder } from '@/lib/listings';
-import { logError } from '@/lib/core';
+import { logError, showToast } from '@/lib/core';
 import { ProfileLayout } from '@/components/profile-layout/profile-layout';
 import { MyAdCard } from '@/components/my-ad-card/my-ad-card';
 import { PageError } from '@/components/page-error/page-error';
@@ -18,9 +18,10 @@ import { EmptyState } from '@/components/empty-state/empty-state';
 import { Skeleton } from '@/components/skeleton/skeleton';
 import { CloseListingModal } from '@/components/close-listing-modal/close-listing-modal';
 import { DeleteListingModal } from '@/components/delete-listing-modal/delete-listing-modal';
+import { DeleteBlockedModal } from '@/components/delete-blocked-modal/delete-blocked-modal';
 import './my-listings-page.scss';
 
-export type MyListingsTab = 'active' | 'closed' | 'drafts';
+export type MyListingsTab = 'active' | 'review' | 'closed' | 'drafts';
 
 type Counts = MyListingPage['counts'];
 
@@ -43,13 +44,15 @@ export interface MyListingsPageState {
 }
 
 const TABS: { tab: MyListingsTab; href: string; label: string; statuses: ListingStatus[] }[] = [
-    { tab: 'active', href: '/profile/listings', label: 'Активные', statuses: ['active', 'moderation', 'rejected'] },
-    { tab: 'closed', href: '/profile/listings/closed', label: 'Снятые', statuses: ['closed', 'sold'] },
+    { tab: 'active', href: '/profile/listings', label: 'Активные', statuses: ['active'] },
+    { tab: 'review', href: '/profile/listings/review', label: 'На проверке', statuses: ['moderation', 'rejected'] },
     { tab: 'drafts', href: '/profile/listings/drafts', label: 'Черновики', statuses: ['draft'] },
+    { tab: 'closed', href: '/profile/listings/closed', label: 'Снятые', statuses: ['closed', 'sold'] },
 ];
 
 const EMPTY_TAB_TEXT: Record<MyListingsTab, { title: string; text: string }> = {
-    active: { title: 'Нет активных объявлений', text: 'Опубликованные объявления и объявления на проверке появятся здесь' },
+    active: { title: 'Нет активных объявлений', text: 'Опубликованные объявления появятся здесь' },
+    review: { title: 'Нет объявлений на проверке', text: 'Здесь появятся объявления, отправленные на проверку' },
     closed: { title: 'Нет снятых объявлений', text: 'Здесь будут проданные и снятые с продажи объявления' },
     drafts: { title: 'Нет черновиков', text: 'Незаконченные объявления сохранятся здесь' },
 };
@@ -176,6 +179,7 @@ export class MyListingsPage extends Component<MyListingsPageProps, MyListingsPag
         this.setState({ pending: true, actionError: '' });
         try {
             const listing = await closeListing(ad.id, reason);
+            showToast('Объявление снято с продажи');
             this.setState(({ items, counts }) => ({
                 items: items.map((item) => (item.id === ad.id
                     ? { ...item, status: listing.status, close_reason: listing.close_reason, updated_at: listing.updated_at }
@@ -198,6 +202,7 @@ export class MyListingsPage extends Component<MyListingsPageProps, MyListingsPag
         this.setState({ pending: true, actionError: '' });
         try {
             await deleteListing(ad.id);
+            showToast('Объявление удалено');
             this.setState(({ items, counts }) => ({
                 items: items.filter((item) => item.id !== ad.id),
                 counts: moveCount(counts, ad.status, null),
@@ -320,6 +325,9 @@ export class MyListingsPage extends Component<MyListingsPageProps, MyListingsPag
     renderModal() {
         const { modal, pending, actionError } = this.state;
         if (!modal) return null;
+        if (modal.type === 'delete' && actionError === UNPAID_ORDER_TEXT) {
+            return <DeleteBlockedModal onClose={this.closeModal} />;
+        }
 
         if (modal.type === 'close') {
             return (
@@ -353,7 +361,11 @@ export class MyListingsPage extends Component<MyListingsPageProps, MyListingsPag
                 <section class="my-listings">
                     <h1 class="my-listings__title">Мои объявления</h1>
                     {this.renderTabs()}
+                    {this.props.tab === 'review' && Boolean(counts?.rejected) && (
+                        <p class="my-listings__notice">Есть объявления, которые не прошли проверку. Исправьте их и отправьте снова.</p>
+                    )}
                     {this.renderList()}
+                    <a class="my-listings__create" href="/listing/new" data-link>Разместить объявление</a>
                 </section>
                 {this.renderModal()}
             </ProfileLayout>

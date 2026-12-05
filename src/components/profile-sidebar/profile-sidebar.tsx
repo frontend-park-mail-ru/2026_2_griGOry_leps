@@ -27,7 +27,7 @@ interface MenuItem {
 
 const MENU: MenuItem[] = [
     { label: 'Мои объявления', href: '/profile/listings', section: 'listings' },
-    { label: 'Избранное' },
+    { label: 'Избранное', href: '/favorites' },
     { label: 'Сообщения' },
     { label: 'Адреса доставки', href: '/profile/addresses', section: 'addresses' },
     { label: 'Покупки' },

@@ -14,6 +14,17 @@ async function setup(path: string): Promise<void> {
     router.setAuthCheck(() => authorized);
 }
 
+it('сохраняет текущий URL, если страница отменяет переход', () => {
+    const allow = vi.fn(() => false);
+    const release = router.guardNavigation(allow);
+    router.navigate('/search');
+    expect(allow).toHaveBeenCalledTimes(1);
+    expect(url()).toBe('/');
+    release();
+    router.navigate('/search');
+    expect(url()).toBe('/search');
+});
+
 function url(): string {
     return location.pathname + location.search;
 }
@@ -224,7 +235,7 @@ describe('прокрутка', () => {
 
         router.navigate('/listing/1');
 
-        expect(replaceState).toHaveBeenCalledWith({ scrollY: 500, scrollers: { products: 240 } }, '');
+        expect(replaceState).toHaveBeenCalledWith({ routerPosition: 0, scrollY: 500, scrollers: { products: 240 } }, '');
     });
 
     it('на «Назад» восстанавливает прокрутку после рендера', async () => {
@@ -281,5 +292,22 @@ describe('настройка', () => {
         router.setLoginPath('/signin');
 
         expect(router.loginUrl()).toBe('/signin?next=%2Fcart');
+    });
+});
+
+describe('canGoBack', () => {
+    it('false при прямом заходе и true после навигации внутри приложения', async () => {
+        await setup('/seller/1');
+        expect(router.canGoBack()).toBe(false);
+
+        router.navigate('/listing/5');
+        expect(router.canGoBack()).toBe(true);
+    });
+
+    it('сохраняет признак при редиректе', async () => {
+        await setup('/');
+        router.navigate('/cart');
+        router.redirect('/login');
+        expect(router.canGoBack()).toBe(true);
     });
 });

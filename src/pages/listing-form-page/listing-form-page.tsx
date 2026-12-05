@@ -4,6 +4,7 @@ import './listing-form-page.scss';
 import { AlertBanner } from '@/components/alert-banner/alert-banner';
 import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
 import { Button } from '@/components/button/button';
+import { Modal } from '@/components/modal/modal';
 import { CategorySelect } from '@/components/category-select/category-select';
 import { CheckboxField } from '@/components/checkbox-field/checkbox-field';
 import { ConditionField } from '@/components/condition-field/condition-field';
@@ -23,7 +24,7 @@ import {
     saveErrorText, summaryText, validateListing, type ListingFormErrors, type ListingFormValues,
 } from '@/lib/listings';
 import { logWarn, showToast } from '@/lib/core';
-import { goToLogin, navigate } from 'goget-router';
+import { goToLogin, guardNavigation, navigate } from 'goget-router';
 import { clearUser, getUser } from '@/lib/user';
 
 export interface ListingFormPageProps {
@@ -39,6 +40,7 @@ export interface ListingFormState {
     formError: string;
     submitting: boolean;
     published: Listing | null;
+    confirmLeave: boolean;
 }
 
 let photoKey = 0;
@@ -64,10 +66,47 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
             formError: '',
             submitting: false,
             published: null,
+            confirmLeave: false,
         };
     }
 
+    form: HTMLElement | null = null;
+    private releaseNavigationGuard?: () => void;
+    private allowLeaving = false;
+
+    hasUnsavedChanges = () => {
+        if (this.allowLeaving || this.state.published) return false;
+        const original = this.props.listing;
+        return JSON.stringify(this.state.values) !== JSON.stringify(initialValues(original))
+            || JSON.stringify(this.state.photos.map(photo => photo.id)) !== JSON.stringify(original?.photos.map(photo => photo.id) ?? []);
+    };
+
+    warnBeforeUnload = (event: BeforeUnloadEvent) => {
+        if (!this.hasUnsavedChanges()) return;
+        event.preventDefault();
+        event.returnValue = true;
+    };
+
+    syncKeyboard = () => {
+        const viewport = window.visualViewport;
+        if (!viewport || viewport.scale !== 1 || !this.form) return;
+        const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+        this.form.style.setProperty('--editor-keyboard', `${inset}px`);
+    };
+
+    componentDidMount() {
+        this.releaseNavigationGuard = guardNavigation(() => !this.hasUnsavedChanges()
+            || window.confirm('Выйти без сохранения? Внесённые изменения будут потеряны.'));
+        window.addEventListener('beforeunload', this.warnBeforeUnload);
+        window.visualViewport?.addEventListener('resize', this.syncKeyboard);
+        window.visualViewport?.addEventListener('scroll', this.syncKeyboard);
+    }
+
     componentWillUnmount() {
+        this.releaseNavigationGuard?.();
+        window.removeEventListener('beforeunload', this.warnBeforeUnload);
+        window.visualViewport?.removeEventListener('resize', this.syncKeyboard);
+        window.visualViewport?.removeEventListener('scroll', this.syncKeyboard);
         this.blobUrls.forEach((url) => URL.revokeObjectURL(url));
     }
 
@@ -196,9 +235,10 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
     };
 
     submit = async (asDraft: boolean) => {
+        if (this.state.submitting) return;
         this.submitted = true;
         this.savingDraft = asDraft;
-        this.setState({ formError: '', summary: '' });
+        this.setState({ formError: '', summary: '', confirmLeave: false });
 
         const { photos, values } = this.state;
         if (photos.some((p) => p.uploading)) {
@@ -240,7 +280,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
         if (asDraft || (listing && !this.isDraft && listing.status !== 'rejected')) {
             const sentToModeration = listing?.status === 'active' && saved.status === 'moderation';
             showToast(asDraft ? 'Черновик сохранён' : sentToModeration ? 'Изменения отправлены на проверку' : 'Изменения сохранены');
-            navigate(`/listing/${saved.id}`);
+            this.leaveWithoutConfirmation(`/listing/${saved.id}`);
             return;
         }
         this.setState({ published: saved, submitting: false });
@@ -249,6 +289,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
 
     showServerError(err: unknown) {
         if (err instanceof ApiError && err.status === 401) {
+            this.allowLeaving = true;
             clearUser();
             goToLogin();
             return;
@@ -277,6 +318,18 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
     handleSubmit = (e: SubmitEvent) => {
         e.preventDefault();
         void this.submit(false);
+    };
+
+    leaveWithoutConfirmation = (path: string) => {
+        this.allowLeaving = true;
+        navigate(path);
+    };
+
+    leave = () => this.leaveWithoutConfirmation(this.props.listing ? `/listing/${this.props.listing.id}` : '/');
+
+    handleBack = () => {
+        if (this.hasUnsavedChanges()) this.setState({ confirmLeave: true });
+        else this.leave();
     };
 
     handleCreateAnother = () => {
@@ -345,11 +398,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
 
         return [
             <Button type="submit" text={submitting ? 'Публикуем…' : 'Опубликовать'} disabled={disabled || !canPublish} />,
-            <Button text="Сохранить черновик" variant="outline" disabled={disabled} onClick={() => this.submit(true)} />,
-            <p class="listing-form__terms">
-                Нажимая «Опубликовать», вы соглашаетесь с{' '}
-                <a class="listing-form__terms-link" href="/terms" target="_blank" rel="noopener">правилами размещения</a>
-            </p>,
+            <Button text="В черновик" variant="outline" disabled={disabled} onClick={() => this.submit(true)} />,
         ];
     }
 
@@ -381,8 +430,11 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
                 />
 
                 <div class="listing-form-page__layout">
-                    <form class="listing-form" novalidate onSubmit={this.handleSubmit}>
-                        <h1 class="listing-form-page__title">{title}</h1>
+                    <form class="listing-form" ref={el => { this.form = el as HTMLElement | null; }} novalidate onSubmit={this.handleSubmit}>
+                        <div class="listing-form-page__head">
+                            <button class="listing-form-page__back" type="button" aria-label="Назад" disabled={this.state.submitting} onClick={this.handleBack}>←</button>
+                            <h1 class="listing-form-page__title">{title}</h1>
+                        </div>
 
                         {this.renderVerifyNotice()}
                         {listing?.status === 'rejected' && listing.rejection_reason && (
@@ -394,34 +446,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
                         {summary && <p class="listing-form__summary" role="alert">{summary}</p>}
 
                         <section class="listing-form__section">
-                            <h2 class="listing-form__section-title">Категория</h2>
-                            <CategorySelect
-                                categories={categories}
-                                value={values.category_id}
-                                error={errors.category_id}
-                                onChange={this.handleCategory}
-                            />
-                        </section>
-
-                        <section class="listing-form__section">
-                            <h2 class="listing-form__section-title">Название</h2>
-                            <FormField
-                                id="listing-title"
-                                maxLength={TITLE_MAX}
-                                name="title"
-                                label="Название объявления *"
-                                placeholder={'Например, велосипед горный Stels 26"'}
-                                value={values.title}
-                                hint={titleLength
-                                    ? `${titleLength} / ${TITLE_MAX} символов`
-                                    : `Коротко: что это и в каком состоянии. До ${TITLE_MAX} символов`}
-                                error={errors.title}
-                                onInput={this.handleInput}
-                            />
-                        </section>
-
-                        <section class="listing-form__section">
-                            <h2 class="listing-form__section-title">Фотографии</h2>
+                            <h2 class="listing-form__section-title listing-form__desktop-label">Фотографии</h2>
                             <p class="listing-form__section-hint">
                                 До {PHOTOS_MAX} фото. Первое будет на обложке — перетащите, чтобы поменять порядок
                             </p>
@@ -436,11 +461,36 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
                         </section>
 
                         <section class="listing-form__section">
+                            <h2 class="listing-form__section-title listing-form__desktop-label">Категория</h2>
+                            <CategorySelect
+                                categories={categories}
+                                value={values.category_id}
+                                error={errors.category_id}
+                                onChange={this.handleCategory}
+                            />
+                        </section>
+
+                        <section class="listing-form__section">
                             <h2 class="listing-form__section-title">Описание</h2>
                             <DescriptionField
                                 value={values.description}
                                 error={errors.description}
                                 onChange={this.setField('description')}
+                            />
+                        </section>
+
+                        <section class="listing-form__section">
+                            <h2 class="listing-form__section-title listing-form__desktop-label">Название</h2>
+                            <FormField
+                                id="listing-title"
+                                maxLength={TITLE_MAX}
+                                name="title"
+                                label="Название объявления *"
+                                placeholder={'Например, велосипед горный Stels 26"'}
+                                value={values.title}
+                                hint={`${titleLength} / ${TITLE_MAX}`}
+                                error={errors.title}
+                                onInput={this.handleInput}
                             />
                         </section>
 
@@ -451,6 +501,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
                                     <FormField
                                         id="listing-price"
                                         name="price"
+                                        disabled={values.is_free}
                                         label="Цена, ₽ *"
                                         placeholder={values.is_free ? 'Даром' : '0'}
                                         inputmode="decimal"
@@ -505,6 +556,10 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
 
                         {formError && <p class="listing-form__error" role="alert">{formError}</p>}
 
+                        {(!listing || this.isDraft) && <p class="listing-form__terms">
+                            Нажимая «Опубликовать», вы соглашаетесь с{' '}
+                            <a class="listing-form__terms-link" href="/terms" target="_blank" rel="noopener">правилами размещения</a>
+                        </p>}
                         <div class="listing-form__actions">{this.renderActions()}</div>
                     </form>
 
@@ -513,6 +568,19 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
                         <SellingTips />
                     </aside>
                 </div>
+                {this.state.confirmLeave && (!this.props.listing || this.isDraft ? <Modal title="Сохранить черновик?"
+                    description="Объявление появится в разделе «Черновики», дополните его позже."
+                    onClose={() => this.setState({ confirmLeave: false })}
+                    actions={<>
+                        <Button text="Сохранить" disabled={photos.some(p => p.uploading)} onClick={() => this.submit(true)} />
+                        <Button text="Не сохранять" variant="secondary" onClick={this.leave} />
+                    </>} /> : <Modal title="Выйти без сохранения?"
+                    description="Внесённые изменения будут потеряны."
+                    onClose={() => this.setState({ confirmLeave: false })}
+                    actions={<>
+                        <Button text="Остаться" onClick={() => this.setState({ confirmLeave: false })} />
+                        <Button text="Выйти" variant="secondary" onClick={this.leave} />
+                    </>} />)}
             </div>
         );
     }

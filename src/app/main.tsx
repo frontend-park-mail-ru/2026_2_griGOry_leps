@@ -2,7 +2,9 @@ import { render } from 'goget-vdom';
 import './styles/style.scss';
 
 import { Header } from '@/components/header/header';
+import { SearchFiltersButton } from '@/components/search-filters-button/search-filters-button';
 import { Footer } from '@/components/footer/footer';
+import { MobileNav } from '@/components/mobile-nav/mobile-nav';
 import { PageError } from '@/components/page-error/page-error';
 import { Toast } from '@/components/toast/toast';
 import {
@@ -24,6 +26,7 @@ import { searchSettings, refreshSearchSettings, subscribeSearchSettings, watchSe
 import type { PageView, Page } from '@/app/page';
 import { handleLogout } from '@/app/auth';
 import { registerRoutes } from '@/app/routes';
+import { setFavoritesUser, subscribeFavorites } from '@/lib/favorites';
 
 const app = document.getElementById('app')!;
 
@@ -44,23 +47,37 @@ function renderApp() {
         page.key ??= currentPage.name;
 
     const settings = searchSettings();
+    const path = location.pathname;
+    const sellerPage = currentPage?.name.startsWith('seller:');
+    const categoryFeed = path.startsWith('/category/');
+    const catalog = path === '/categories' || categoryFeed;
+    const activeTab = catalog ? '/' : sellerPage ? '/search' : path;
+    const showMobileNav = (catalog || sellerPage || ['/', '/search', '/favorites', '/profile'].includes(path)) && currentPage?.layout !== 'auth';
+    app.dataset.mobileNav = String(showMobileNav);
     render(app, [
         <Header
+            home={path === '/' || categoryFeed}
             user={getUser()}
             cartCount={getCartCount()}
             onLogout={handleLogout}
             maxQueryLength={settings?.max_query_length ?? null}
             searchButtonColor={settings?.search_button_color ?? 'blue'}
         />,
-        <main id="page">{page}</main>,
+        <main id="page">
+            {(path === '/' || categoryFeed) && <SearchFiltersButton />}
+            {page}
+        </main>,
         <Footer />,
+        showMobileNav ? <MobileNav active={activeTab} user={getUser()} /> : null,
         toastView(),
     ]);
 }
 
+const LOADING_DELAY_MS = 200;
+
 function route<T = undefined>(
     path: string | null,
-    { name, layout = 'main', tone = 'white', load, view }: Page<T>,
+    { name, layout = 'main', tone = 'white', load, loading, view }: Page<T>,
     options?: RouteOptions,
 ) {
     const handler = async (params: RouteParams = {}) => {
@@ -68,9 +85,15 @@ function route<T = undefined>(
         const key = [name, ...Object.values(params), location.search].join(':');
 
         let data = undefined as T;
+        const loadingTimer = loading ? setTimeout(() => {
+            if (id !== navigationId) return;
+            currentPage = { name: `${key}-loading`, layout, tone, view: loading };
+            renderApp();
+        }, LOADING_DELAY_MS) : undefined;
         try {
             if (load) data = await load(params);
         } catch (err) {
+            clearTimeout(loadingTimer);
             logError(`Не удалось загрузить страницу ${path ?? '404'}:`, err);
             if (id !== navigationId) return;
 
@@ -80,6 +103,7 @@ function route<T = undefined>(
             renderApp();
             return;
         }
+        clearTimeout(loadingTimer);
         if (id !== navigationId) return;
 
         currentPage = { name: key, layout, tone, view: () => view(data, params) };
@@ -96,6 +120,9 @@ async function start() {
     setAuthCheck(() => getUser() !== null);
     setErrorHandler(logError);
     await loadCurrentUser();
+    subscribe(user => setFavoritesUser(user?.id ?? null));
+    setFavoritesUser(getUser()?.id ?? null);
+    subscribeFavorites(renderApp);
     subscribe(renderApp);
     subscribe((user) => void refreshCartCount(Boolean(user)));
     subscribeToast(renderApp);

@@ -2,6 +2,7 @@
 @use './base';
 @use './utils';
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 main {
     flex: 1;
@@ -13,6 +14,25 @@ main {
     display: none;
 }
 
+#app[data-layout='mobile-content'] {
+    @include mobile {
+        > .header,
+        > .footer {
+            display: none;
+        }
+    }
+}
+
 #app[data-tone='gray'] > main {
     background-color: $surface-1;
+}
+
+#app[data-mobile-nav='true'] {
+    @include mobile {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom));
+
+        > .footer {
+            display: none;
+        }
+    }
 }

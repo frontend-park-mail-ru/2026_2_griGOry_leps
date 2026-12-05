@@ -15,3 +15,4 @@ export * from './sellers';
 export * from './cart';
 export * from './orders';
 export * from './moderation';
+export * from './favorites';

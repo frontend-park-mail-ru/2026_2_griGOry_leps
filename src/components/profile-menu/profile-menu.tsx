@@ -84,6 +84,8 @@ export class ProfileMenu extends Component<ProfileMenuProps, ProfileMenuState> {
                 {open && (
                     <div class="profile-menu__panel">
                         <span class="profile-menu__name">{name}</span>
+                        <a href="/favorites" data-link={clientLink}
+                            class="profile-menu__item" onClick={this.close}>Избранное</a>
                         <a href="/profile/listings" data-link={clientLink}
                             class="profile-menu__item" onClick={this.close}>Мои объявления</a>
                         <a href="/profile/edit" data-link={clientLink}

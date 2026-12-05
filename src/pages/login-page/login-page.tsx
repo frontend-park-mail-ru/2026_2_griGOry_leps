@@ -9,7 +9,7 @@ import { FormField } from '@/components/form-field/form-field';
 import { FormNote } from '@/components/form-note/form-note';
 import { Tabs, getAuthTabs } from '@/components/tabs/tabs';
 
-import { ApiError, login } from '@/lib/api';
+import { ApiError, getMe, login } from '@/lib/api';
 import {
     FormValidation, describeApiError, type FormValues, LIMITS, normalizeLogin, validateLogin, validateLoginPassword,
 } from '@/lib/forms';
@@ -97,7 +97,7 @@ export class LoginPage extends Component<object, LoginState> {
                 login: values.login.trim(),
                 password: values.password,
             });
-            setUser(user);
+            setUser(await getMe().catch(() => null) ?? user);
             redirect(nextPath());
         } catch (err) {
             if (err instanceof ApiError && err.status === 401) {
@@ -144,9 +144,9 @@ export class LoginPage extends Component<object, LoginState> {
                                 id="login-input"
                                 maxLength={LIMITS.emailMax}
                                 name="login"
-                                label="Телефон или email"
+                                label="Email или телефон"
                                 large
-                                placeholder="+7 900 000-00-00 или name@mail.ru"
+                                placeholder="Введите email или телефон"
                                 autocomplete="username"
                                 value={values.login}
                                 error={errors.login}

@@ -10,7 +10,7 @@
     border: 1px solid $color-border;
     border-radius: $radius-xl;
 
-    @media (max-width: 640px) {
+    @include mobile {
         padding: 16px;
     }
 
