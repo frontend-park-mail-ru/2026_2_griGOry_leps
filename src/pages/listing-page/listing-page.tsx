@@ -32,7 +32,9 @@ export interface ListingPageProps {
     user: User | null;
 }
 
-type Dialog = 'confirm-close' | 'close' | 'delete' | 'blocked' | null;
+type Dialog = 'confirm-close' | 'close' | 'delete' | 'blocked' | 'chat-login' | null;
+
+const sellerChat = (id: number) => `/profile/messages/listing/${id}`;
 
 function backToPreviousPage(event: MouseEvent) {
     if (!canGoBack() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -204,10 +206,21 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         }
     };
 
+    handleWriteSeller = () => {
+        if (this.props.user) navigate(sellerChat(this.state.listing.id));
+        else this.openDialog('chat-login');
+    };
+
     renderDialog() {
         const { listing, dialog, dialogError, busy } = this.state;
 
         switch (dialog) {
+            case 'chat-login':
+                return <ConfirmModal title="Войдите, чтобы написать продавцу"
+                    description="После входа откроется диалог по этому объявлению."
+                    confirmLabel="Войти" pending={false} error=""
+                    onConfirm={() => navigate(`/login?next=${encodeURIComponent(sellerChat(listing.id))}`)}
+                    onClose={this.closeDialog} />;
             case 'confirm-close':
                 return <ConfirmModal title="Снять с продажи?" description="Объявление пропадёт из поиска."
                     confirmLabel="Подтвердить" pending={busy} error="" onConfirm={() => this.openDialog('close')} onClose={this.closeDialog} />;
@@ -303,6 +316,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             cartError={cartError}
                             onAddToCart={this.handleAddToCart}
                             onBuyNow={this.handleBuyNow}
+                            onWriteSeller={this.handleWriteSeller}
                             onClose={() => this.openDialog('close')}
                             onDelete={() => this.openDialog('delete')}
                         />
