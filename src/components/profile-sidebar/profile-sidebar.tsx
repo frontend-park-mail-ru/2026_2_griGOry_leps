@@ -4,7 +4,7 @@ import { logWarn, formatRating, formatSince, plural } from '@/lib/core';
 import { UserAvatar } from '@/components/user-avatar/user-avatar';
 import './profile-sidebar.scss';
 
-export type ProfileSection = 'listings' | 'addresses' | 'settings' | 'moderation';
+export type ProfileSection = 'listings' | 'addresses' | 'settings' | 'moderation' | 'messages';
 
 export interface ProfileSidebarProps {
     profile: Profile;
@@ -28,7 +28,7 @@ interface MenuItem {
 const MENU: MenuItem[] = [
     { label: 'Мои объявления', href: '/profile/listings', section: 'listings' },
     { label: 'Избранное', href: '/favorites' },
-    { label: 'Сообщения' },
+    { label: 'Сообщения', href: '/profile/messages', section: 'messages' },
     { label: 'Адреса доставки', href: '/profile/addresses', section: 'addresses' },
     { label: 'Покупки' },
     { label: 'Отзывы' },
