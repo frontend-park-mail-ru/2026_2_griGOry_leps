@@ -36,11 +36,11 @@ export class Select extends Component<SelectProps, SelectState> {
     root: HTMLElement | null = null;
 
     componentDidMount() {
-        document.addEventListener('click', this.handleDocumentClick);
+        document.addEventListener('click', this.handleDocumentClick, true);
     }
 
     componentWillUnmount() {
-        document.removeEventListener('click', this.handleDocumentClick);
+        document.removeEventListener('click', this.handleDocumentClick, true);
     }
 
     handleDocumentClick = (e: MouseEvent) => {

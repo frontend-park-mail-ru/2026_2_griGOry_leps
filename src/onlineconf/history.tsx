@@ -134,6 +134,13 @@ export class History extends Component<Props, State> {
                 ref={this.setDialog}
                 class="oc-editor oc-history"
                 aria-labelledby="oc-history-title"
+                onClick={(event: MouseEvent) => {
+                    const dialog = event.currentTarget as HTMLDialogElement;
+                    if (event.target !== dialog) return;
+                    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+                    if (event.clientX < left || event.clientX > right
+                        || event.clientY < top || event.clientY > bottom) onClose();
+                }}
                 onCancel={(event: Event) => {
                     event.preventDefault();
                     onClose();

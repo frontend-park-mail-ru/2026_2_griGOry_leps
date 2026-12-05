@@ -173,6 +173,11 @@
         font-weight: 600;
     }
 
+    .select__list {
+        position: static;
+        margin-top: 6px;
+    }
+
     .oc-json {
         resize: vertical;
         font: 15px/1.5 monospace;
@@ -266,7 +271,7 @@
     }
 }
 
-.oc-bar, .oc-brand, .oc-bar__actions, .oc-account__toggle, .oc-nav, .oc-rollout__line {
+.oc-bar, .oc-brand, .oc-bar__actions, .oc-nav, .oc-rollout__line {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -290,31 +295,6 @@
     border-left: 1px solid $color-border;
     font-size: 20px;
     font-weight: 700;
-}
-
-.oc-account {
-    position: relative;
-
-    &__toggle {
-        cursor: pointer;
-        list-style: none;
-        gap: 4px;
-    }
-
-    &__menu {
-        position: absolute;
-        right: 0;
-        top: calc(100% + 10px);
-        display: grid;
-        gap: 10px;
-        width: 220px;
-        padding: 16px;
-        background: $white;
-        border: 1px solid $color-border;
-        border-radius: $radius-lg;
-        box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
-        overflow-wrap: anywhere;
-    }
 }
 
 .oc-board {

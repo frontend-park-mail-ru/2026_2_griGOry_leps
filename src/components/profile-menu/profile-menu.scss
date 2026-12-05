@@ -1,0 +1,95 @@
+@use '@/shared/styles/variables' as *;
+
+.profile-menu {
+    position: relative;
+
+    &__chevron {
+        display: block;
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+
+    &__toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    &__avatar {
+        font-weight: 600;
+        font-size: 18px;
+        line-height: 20px;
+        border: 1px solid $gray-200;
+        transition: border-color $timing-animation-short;
+    }
+
+    &__toggle:hover &__avatar {
+        border-color: $goget-primary;
+    }
+
+    &__panel {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        min-width: 200px;
+        max-width: min(320px, calc(100vw - 32px));
+        overflow-wrap: anywhere;
+        padding: 8px;
+        background-color: $surface-0;
+        border: 1px solid $gray-200;
+        border-radius: $radius-lg;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    &__name {
+        margin-bottom: 4px;
+        padding: 8px 12px;
+        font-weight: 500;
+        font-size: 15px;
+        line-height: 20px;
+        color: $color-text-main;
+        border-bottom: 1px solid $gray-200;
+    }
+
+    &__error {
+        padding: 4px 12px 8px;
+        font-size: 13px;
+        line-height: 18px;
+        color: $color-status-error;
+    }
+
+    &__item {
+        padding: 8px 12px;
+        font-size: 15px;
+        line-height: 20px;
+        color: $color-text-secondary;
+        text-align: left;
+        background: none;
+        border: none;
+        border-radius: $radius-sm;
+        cursor: pointer;
+
+        &:hover {
+            color: $goget-primary;
+            background-color: $surface-1;
+        }
+    }
+
+    @media (max-width: 640px) {
+        &__toggle {
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        &__item {
+            min-height: 44px;
+        }
+    }
+}

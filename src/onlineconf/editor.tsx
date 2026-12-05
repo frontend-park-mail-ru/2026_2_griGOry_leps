@@ -1,6 +1,7 @@
 import { Component } from 'goget-vdom';
 import { Button } from '@/components/button/button';
 import { FormField } from '@/components/form-field/form-field';
+import { Select } from '@/components/select/select';
 import { accessStatus, errorText, saveEntry, scopes, type Kind, type Scope, type Entry } from './api';
 import { makeDraft, parseDraft } from './values';
 
@@ -14,6 +15,7 @@ interface Props {
 }
 
 type Draft = ReturnType<typeof makeDraft>;
+const scopeOptions = scopes.map(scope => ({ value: scope, label: scope }));
 
 export class Editor extends Component<Props, { draft: Draft; error: string; saving: boolean }> {
     state = { draft: makeDraft(this.props.kind, this.props.entry, this.props.scope), error: '', saving: false };
@@ -24,7 +26,7 @@ export class Editor extends Component<Props, { draft: Draft; error: string; savi
     componentWillUnmount() { this.dialog?.close(); }
 
     change = (key: keyof Draft) => (event: Event) => {
-        const field = event.currentTarget as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+        const field = event.currentTarget as HTMLInputElement | HTMLTextAreaElement;
         this.setState(({ draft }) => ({ draft: { ...draft, [key]: field.value }, error: '' }));
     };
 
@@ -71,12 +73,21 @@ export class Editor extends Component<Props, { draft: Draft; error: string; savi
                         <FormField id="oc-name" name="name" label="Название"
                             value={draft.name} onInput={this.change('name')} />
 
-                        <label class="oc-field">Скоуп
-                            <select class="oc-control" onChange={this.change('scope')}>
-                                {scopes.map(s => <option key={s} value={s} selected={s === draft.scope}>{s}</option>)}
-                            </select>
-                        </label>
+                        <div class="oc-field">
+                            <label for="oc-editor-scope">Скоуп</label>
+                            <Select id="oc-editor-scope" label="Скоуп" options={scopeOptions} value={draft.scope}
+                                onChange={scope => this.setState(({ draft }) => ({
+                                    draft: { ...draft, scope: scope as Scope },
+                                    error: '',
+                                }))} />
+                        </div>
 
+                        {kind === 'flag' && (
+                            <small>Сортировкой по цене в поиске управляет флаг price_sort со скоупом search.</small>
+                        )}
+                        {kind === 'config' && draft.scope === 'search' && (
+                            <small>Цвет кнопки поиска задаётся параметром search_button_color: "blue" или "orange".</small>
+                        )}
                         {kind === 'config' ? (
                             <label class="oc-field">Значение JSON
                                 <textarea class="oc-control oc-json" rows={6} spellcheck="false"

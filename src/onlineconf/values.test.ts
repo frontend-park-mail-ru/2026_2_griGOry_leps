@@ -23,6 +23,31 @@ it.each(['0', '2147483648', '1.5', 'abc'])('отклоняет некоррек�
     expect(() => parseDraft('flag', { ...makeDraft('flag'), name: 'x', exclude })).toThrow('ID');
 });
 
+it.each([
+    ['price_sort', 'true'],
+    ['search_button_color', '"green"'],
+    ['search_button_color', '100'],
+    ['max_query_length', '"100"'],
+])('отклоняет несовместимый параметр поиска %s = %s', (name, json) => {
+    const draft = { ...makeDraft('config', undefined, 'search'), name, json };
+    expect(() => parseDraft('config', draft)).toThrow(name);
+});
+
+it('не сохраняет цвет кнопки как флаг в скоупе search', () => {
+    const draft = { ...makeDraft('flag', undefined, 'search'), name: 'search_button_color', percent: '100' };
+    expect(() => parseDraft('flag', draft)).toThrow('Параметры');
+    expect(parseDraft('flag', { ...draft, scope: 'frontend' }).value).toMatchObject({ rollout_percent: 100 });
+});
+
+it.each([
+    ['search_button_color', '"orange"', 'orange'],
+    ['search_button_color', '"blue"', 'blue'],
+    ['max_query_length', '2147483648', 2147483648],
+])('сохраняет параметр поиска %s = %s', (name, json, expected) => {
+    const draft = { ...makeDraft('config', undefined, 'search'), name, json };
+    expect(parseDraft('config', draft).value).toEqual(expected);
+});
+
 it('открывает логические флаги, сохранённые первой версией сервиса', () => {
     expect(readRule(false)?.rollout_percent).toBe(0);
     expect(readRule(true)?.rollout_percent).toBe(100);

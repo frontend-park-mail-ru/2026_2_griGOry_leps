@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
+import { getMe } from '@/lib/api';
 import { searchEntries, saveEntry } from './api';
 
 vi.mock('./api', async (importOriginal) => ({
@@ -38,6 +39,32 @@ afterEach(() => {
     for (const [type, listener] of listen.mock.calls) {
         if (type === 'hashchange') window.removeEventListener(type, listener);
     }
+});
+
+it('использует меню магазина, закрывает его снаружи и по Escape', async () => {
+    history.replaceState(null, '', '/admin/#flags');
+    vi.mocked(getMe).mockResolvedValueOnce({
+        id: 195, first_name: 'Демо', email: 'demo@example.com', phone: '+79000000000', email_verified: true,
+        pending_email: null, phone_verified: false, city: null, about: '', avatar_url: null,
+        rating: 0, reviews_count: 0, created_at: '2026-11-01T10:00:00Z',
+    });
+    await import('./main');
+    const menu = () => document.querySelector('.profile-menu__panel');
+    await vi.waitFor(() => expect(document.querySelector('.profile-menu__toggle')).not.toBeNull());
+    const trigger = document.querySelector<HTMLButtonElement>('.profile-menu__toggle')!;
+    trigger.click();
+    await vi.waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'));
+    expect(menu()?.querySelector('[href="/profile/edit"]')?.hasAttribute('data-link')).toBe(false);
+    expect(menu()?.textContent).toContain('Мои объявления');
+    expect(menu()?.textContent).toContain('Выйти');
+
+    document.querySelector('main')!.click();
+    await vi.waitFor(() => expect(menu()).toBeNull());
+    trigger.click();
+    await vi.waitFor(() => expect(menu()).not.toBeNull());
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await vi.waitFor(() => expect(menu()).toBeNull());
+    expect(document.activeElement).toBe(trigger);
 });
 
 it('держит вкладку и фильтры в решётке', async () => {
@@ -104,13 +131,24 @@ it.each([true, false])('не меняет URL после сохранения н
             .toBe('+ Создать фича-флаг'));
         document.querySelector<HTMLButtonElement>('.oc-board__heading button')!.click();
         await vi.waitFor(() => expect(document.querySelector('dialog')).not.toBeNull());
+        const scope = document.querySelector<HTMLButtonElement>('#oc-editor-scope')!;
+        scope.click();
+        await vi.waitFor(() => expect(document.querySelector('#oc-editor-scope-list')).not.toBeNull());
+        document.querySelector<HTMLElement>('.oc-editor__title')!.click();
+        await vi.waitFor(() => expect(document.querySelector('#oc-editor-scope-list')).toBeNull());
+        scope.click();
+        await vi.waitFor(() => expect(document.querySelector('#oc-editor-scope-list')).not.toBeNull());
+        [...document.querySelectorAll<HTMLElement>('#oc-editor-scope-list [role="option"]')]
+            .find(option => option.textContent?.trim() === 'search')!.click();
+        await vi.waitFor(() => expect(scope.textContent).toContain('search'));
+
         const name = document.querySelector<HTMLInputElement>('#oc-name')!;
         name.value = 'price_sort';
         name.dispatchEvent(new Event('input', { bubbles: true }));
         document.querySelector('dialog form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         await vi.waitFor(() => expect(saveEntry).toHaveBeenCalledWith('flag', {
             name: 'price_sort',
-            scope: 'frontend',
+            scope: 'search',
             value: { rollout_percent: 0, included_user_ids: [], excluded_user_ids: [] },
         }, undefined));
 

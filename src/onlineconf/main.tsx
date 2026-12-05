@@ -1,11 +1,16 @@
 import { render } from 'goget-vdom';
 import { Footer } from '@/components/footer/footer';
-import { UserAvatar } from '@/components/user-avatar/user-avatar';
+import { ProfileMenu } from '@/components/profile-menu/profile-menu';
 import '@/components/header/header.scss';
-import { getMe, type User } from '@/lib/api';
+import { getMe, logout, type User } from '@/lib/api';
 import { EntriesSearch } from './entries-search/entries-search';
 import { readHash, type HashFilter } from './hash';
 import './style.scss';
+
+async function logoutFromAdmin(): Promise<void> {
+    await logout();
+    location.assign('/');
+}
 
 function Admin({ filter, user }: { filter: HashFilter; user: User | null }) {
     return (
@@ -17,18 +22,7 @@ function Admin({ filter, user }: { filter: HashFilter; user: User | null }) {
                         <span class="oc-brand__name">OnlineConf</span>
                     </a>
 
-                    {user && (
-                        <details class="oc-account">
-                            <summary class="oc-account__toggle" aria-label="Меню профиля">
-                                <UserAvatar user={user} />
-                                <img src="/img/chevron-down.svg" alt="" width="16" height="16" />
-                            </summary>
-                            <div class="oc-account__menu">
-                                <strong>{user.first_name || user.email}</strong>
-                                <a class="oc-link" href="/profile/edit">Настройки профиля</a>
-                            </div>
-                        </details>
-                    )}
+                    {user && <ProfileMenu key={user.id} user={user} onLogout={logoutFromAdmin} />}
                 </div>
             </header>
 
