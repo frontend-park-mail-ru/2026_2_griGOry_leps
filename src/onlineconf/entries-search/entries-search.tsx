@@ -240,6 +240,11 @@ export class EntriesSearch extends Component<HashFilter, EntriesSearchState> {
                                         <progress class="oc-rollout__bar" max={100} value={rule.rollout_percent}
                                             aria-label="Процент раскатки" />
                                     </div>
+                                    <small>
+                                        {entry.scope === 'search' && entry.name === 'price_sort'
+                                            ? 'Включает сортировку по цене в поиске магазина.'
+                                            : 'Этот флаг можно проверить по ID, но магазин его пока не использует.'}
+                                    </small>
                                 </div>
                             ) : <span>Неизвестный формат флага</span>}
                             <div class="oc-entry-actions">

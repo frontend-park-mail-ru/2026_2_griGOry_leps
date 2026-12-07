@@ -3,7 +3,7 @@ import { Component } from 'goget-vdom';
 import { navigate } from 'goget-router';
 import type { SearchButtonColor, User } from '@/lib/api';
 import { queryLength } from '@/lib/search';
-import { UserAvatar } from '@/components/user-avatar/user-avatar';
+import { ProfileMenu } from '@/components/profile-menu/profile-menu';
 import './header.scss';
 
 export interface HeaderProps {
@@ -16,9 +16,6 @@ export interface HeaderProps {
 }
 
 export interface HeaderState {
-    menuOpen: boolean;
-    loggingOut: boolean;
-    logoutError: string;
     searchText: string;
 }
 
@@ -31,16 +28,8 @@ export class Header extends Component<HeaderProps, HeaderState> {
     private lastUrlQuery = readSearchQuery();
 
     state: HeaderState = {
-        menuOpen: false,
-        loggingOut: false,
-        logoutError: '',
         searchText: this.lastUrlQuery ?? '',
     };
-    userMenu: HTMLElement | null = null;
-
-    componentDidMount() {
-        document.addEventListener('click', this.handleDocumentClick);
-    }
 
     componentDidUpdate() {
         const urlQuery = readSearchQuery();
@@ -55,17 +44,6 @@ export class Header extends Component<HeaderProps, HeaderState> {
         this.setState({ searchText: input.value });
     };
 
-    componentWillUnmount() {
-        document.removeEventListener('click', this.handleDocumentClick);
-    }
-
-    // клик мимо меню закрывает его
-    handleDocumentClick = (e: MouseEvent) => {
-        if (this.state.menuOpen && !this.userMenu?.contains(e.target as Node)) {
-            this.setState({ menuOpen: false });
-        }
-    };
-    
     handleSearch = (event: Event) => {
         event.preventDefault();
 
@@ -78,78 +56,6 @@ export class Header extends Component<HeaderProps, HeaderState> {
 
         navigate(q ? `/search?${params}` : '/search');
     };
-
-    toggleMenu = () => {
-        this.setState({ menuOpen: !this.state.menuOpen, logoutError: '' });
-    };
-
-    handleLogout = async () => {
-        this.setState({ loggingOut: true, logoutError: '' });
-        try {
-            await this.props.onLogout();
-            this.setState({ menuOpen: false, loggingOut: false });
-        } catch {
-            this.setState({ loggingOut: false, logoutError: 'Не удалось выйти. Попробуйте ещё раз' });
-        }
-    };
-
-    renderUser(user: User) {
-        const userName = user.first_name || user.email || '';
-        const { menuOpen, loggingOut, logoutError } = this.state;
-
-        return (
-            <>
-                <CartLink count={this.props.cartCount} />
-                <a href="/listing/new" data-link class="header__post">Разместить объявление</a>
-                <div
-                    class={menuOpen ? 'header__user header__user--open' : 'header__user'}
-                    ref={(el) => { this.userMenu = el; }}
-                >
-                    <button
-                        type="button"
-                        class="header__user-toggle"
-                        aria-label={userName}
-                        aria-haspopup="true"
-                        aria-expanded={String(menuOpen)}
-                        onClick={this.toggleMenu}
-                    >
-                        <UserAvatar user={user} class="header__avatar" />
-                        <img src="/img/chevron-down.svg" alt="" class="header__chevron" aria-hidden="true" />
-                    </button>
-                    <div class="header__menu">
-                        <span class="header__menu-name">{userName}</span>
-                        <a
-                            href="/favorites"
-                            data-link
-                            class="header__menu-item"
-                            onClick={() => this.setState({ menuOpen: false })}
-                        >
-                            Избранное
-                        </a>
-                        <a
-                            href="/profile/listings"
-                            data-link
-                            class="header__menu-item"
-                            onClick={() => this.setState({ menuOpen: false })}
-                        >Мои объявления</a>
-                        <a
-                            href="/profile/edit"
-                            data-link
-                            class="header__menu-item"
-                            onClick={() => this.setState({ menuOpen: false })}
-                        >Настройки профиля</a>
-                        <button
-                            type="button"
-                            class="header__menu-item"
-                            disabled={loggingOut}
-                            onClick={this.handleLogout}
-                        >Выйти</button>
-                        {logoutError && <span class="header__menu-error" role="alert">{logoutError}</span>}
-                    </div>
-                </div>
-            </>
-        );
-    }
 
     render() {
         const { user, maxQueryLength, searchButtonColor } = this.props;
@@ -208,8 +114,13 @@ export class Header extends Component<HeaderProps, HeaderState> {
                     </form>
 
                     {user
-                        ? this.renderUser(user)
-                        : (
+                        ? (
+                            <>
+                                <CartLink count={this.props.cartCount} />
+                                <a href="/listing/new" data-link class="header__post">Разместить объявление</a>
+                                <ProfileMenu key={user.id} user={user} onLogout={this.props.onLogout} clientNavigation />
+                            </>
+                        ) : (
                             <>
                                 {this.props.home && <span class="header__guest-cart"><CartLink count={0} /></span>}
                                 <a href="/register" data-link class="header__signup">Зарегистрироваться</a>
