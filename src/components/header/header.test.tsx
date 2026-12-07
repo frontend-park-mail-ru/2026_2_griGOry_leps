@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import { navigate } from 'goget-router';
-import type { SearchButtonColor } from '@/lib/api';
+import { getSearchSuggestions, type SearchButtonColor } from '@/lib/api';
 import { Header } from './header';
 
 vi.mock('goget-router', async (orig) => ({
@@ -9,6 +9,10 @@ vi.mock('goget-router', async (orig) => ({
     navigate: vi.fn(),
 }));
 
+vi.mock('@/lib/api', async (orig) => ({
+    ...await orig<typeof import('@/lib/api')>(),
+    getSearchSuggestions: vi.fn().mockResolvedValue([]),
+}));
 let root: HTMLElement;
 beforeEach(() => {
     root = document.createElement('div');
@@ -100,4 +104,38 @@ it('длинный q из URL на /search сразу показывает ош�
     history.replaceState(null, '', '/search?q=абвгд');
     renderHeader(3);
     await vi.waitFor(() => expect(error()?.textContent).toBe('Сократите запрос до 3 символов'));
+});
+
+it('показывает подсказки с трёх символов и ищет по выбранному названию', async () => {
+    vi.useFakeTimers();
+    try {
+        const titles = ['Велосипед горный', 'Велосипед шоссейный, Б/У'];
+        const suggest = vi.mocked(getSearchSuggestions);
+        suggest.mockClear();
+        suggest.mockResolvedValueOnce(titles);
+        renderHeader(null);
+
+        type('ве');
+        await vi.advanceTimersByTimeAsync(250);
+        expect(suggest).not.toHaveBeenCalled();
+        expect(root.querySelector('.search__suggestions')).toBeNull();
+
+        type('вел');
+        await vi.advanceTimersByTimeAsync(249);
+        expect(suggest).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(suggest).toHaveBeenCalledTimes(1);
+        expect(suggest).toHaveBeenCalledWith('вел');
+
+        const buttons = Array.from(
+            root.querySelectorAll<HTMLButtonElement>('.search__suggestion'),
+        );
+        expect(buttons.map(button => button.textContent)).toEqual(titles);
+
+        buttons[1].click();
+        const params = new URLSearchParams({ q: titles[1] });
+        expect(navigate).toHaveBeenLastCalledWith(`/search?${params}`);
+    } finally {
+        vi.useRealTimers();
+    }
 });
