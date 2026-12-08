@@ -26,6 +26,20 @@ export interface ChatMessage {
     sender_id: number;
     text: string;
     sent_at: string;
+    is_auto_reply?: boolean;
+}
+
+export interface SellerAutoReply {
+    enabled: boolean;
+    text: string;
+}
+
+export async function getSellerAutoReply(): Promise<SellerAutoReply> {
+    return json(await request('/me/chat-auto-reply'));
+}
+
+export async function saveSellerAutoReply(reply: SellerAutoReply): Promise<SellerAutoReply> {
+    return json(await request('/me/chat-auto-reply', { method: 'PUT', ...jsonBody(reply) }));
 }
 
 export interface ChatPage {

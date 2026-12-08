@@ -404,6 +404,7 @@ export class ChatPage extends Component<Props, State> {
                         <div class={m.sender_id === this.props.profile.id
                             ? 'chat-page__message chat-page__message--mine' : 'chat-page__message'}>
                             <p class="chat-page__text">{m.text}</p>
+                            {m.is_auto_reply && <span class="chat-page__message-time">Автоответ</span>}
                             <time class="chat-page__message-time" dateTime={m.sent_at}>{time.format(new Date(m.sent_at))}</time>
                         </div>
                     </div>;

@@ -7,6 +7,7 @@ export interface TextareaFieldProps {
     ariaLabel?: string;
     value: string;
     maxLength: number;
+    countCodePoints?: boolean;
     height: number;
     placeholder?: string;
     error?: string;
@@ -16,7 +17,7 @@ export interface TextareaFieldProps {
 }
 
 export const TextareaField = ({
-    id, name, label, ariaLabel, value, maxLength, height, placeholder, error = '', disabled, onInput, onChange,
+    id, name, label, ariaLabel, value, maxLength, countCodePoints, height, placeholder, error = '', disabled, onInput, onChange,
 }: TextareaFieldProps) => (
     <div class={error ? 'textarea-field textarea-field--error' : 'textarea-field'}>
         {label && <label class="textarea-field__label" for={id}>{label}</label>}
@@ -25,7 +26,7 @@ export const TextareaField = ({
                 id={id}
                 class="textarea-field__input"
                 name={name}
-                maxlength={maxLength}
+                maxlength={countCodePoints ? undefined : maxLength}
                 placeholder={placeholder}
                 value={value}
                 disabled={disabled}
@@ -34,7 +35,7 @@ export const TextareaField = ({
                 onInput={onInput}
                 onChange={onChange}
             />
-            <span class="textarea-field__counter">{value.length} / {maxLength}</span>
+            <span class="textarea-field__counter">{countCodePoints ? [...value].length : value.length} / {maxLength}</span>
         </div>
         {error && <p class="textarea-field__error">{error}</p>}
     </div>

@@ -54,7 +54,7 @@ function submit(text?: string) {
 
 it('подгружает входящее сообщение, пришедшее до ответа сервера на отправку', async () => {
     const room = makeChat(7, 11);
-    const incoming = { id: 12, sender_id: 2, text: 'Ответ продавца', sent_at };
+    const incoming = { id: 12, sender_id: 2, text: 'Ответ продавца', sent_at, is_auto_reply: true };
     const sent = { id: 13, sender_id: 1, text: 'Ещё вопрос', sent_at };
     vi.mocked(chatHistory).mockImplementation(async (_, cursor) => cursor?.after === 11
         ? { chat: makeChat(7, 13), items: [incoming, sent], has_more: false }
@@ -66,6 +66,8 @@ it('подгружает входящее сообщение, пришедшее
     await vi.waitFor(() => expect(root.querySelector('[role="log"]')?.textContent).toContain('Ответ продавца'));
     const messages = [...root.querySelectorAll('.chat-page__message .chat-page__text')].map(node => node.textContent);
     expect(messages).toEqual(['Первое сообщение', 'Ответ продавца', 'Ещё вопрос']);
+    const bubbles = [...root.querySelectorAll('.chat-page__message')];
+    expect(bubbles.map(bubble => bubble.textContent?.includes('Автоответ'))).toEqual([false, true, false]);
     expect(chatHistory).toHaveBeenCalledWith(7, { after: 11 });
 });
 
