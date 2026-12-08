@@ -16,7 +16,6 @@ export interface ScrollSectionProps {
     scrollerClass: string;
     scrollKey: string;
     children?: Child;
-    onEnd?: () => void;
 }
 
 class ScrollSection extends Component<ScrollSectionProps, { canPrev: boolean; canNext: boolean }> {
@@ -57,10 +56,6 @@ class ScrollSection extends Component<ScrollSectionProps, { canPrev: boolean; ca
         const canNext = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1;
         if (canPrev !== this.state.canPrev || canNext !== this.state.canNext) {
             this.setState({ canPrev, canNext });
-        }
-        if (this.props.onEnd && scroller.scrollWidth > scroller.clientWidth
-            && scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - scroller.clientWidth) {
-            this.props.onEnd();
         }
     };
 
@@ -121,14 +116,15 @@ interface FeedState {
     complete: boolean;
 }
 
-let feedCache: FeedState | null = null;
+const feedsByEntry = new Map<number, FeedState>();
 
 class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedState> {
+    private readonly entryPosition: number = history.state?.routerPosition ?? 0;
     constructor(props: HomeData & { isGuest: boolean }) {
         super(props);
-        const savedScroll = (history.state as { scrollers?: Record<string, number> } | null)?.scrollers?.products;
-        if (savedScroll !== undefined && feedCache) {
-            this.state = { ...feedCache, loading: false, error: false };
+        const saved = feedsByEntry.get(this.entryPosition);
+        if (typeof history.state?.scrollY === 'number' && saved && !saved.error) {
+            this.state = { ...saved, loading: false };
             return;
         }
         this.state = {
@@ -141,16 +137,51 @@ class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedSta
         };
     }
 
+    componentDidMount() {
+        feedsByEntry.set(this.entryPosition, this.state);
+    }
+    private observer?: IntersectionObserver;
+    private disposed = false;
+
+    private observeEnd = (el: HTMLElement | null) => {
+        this.observer?.disconnect();
+        this.observer = undefined;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+
+        this.observer = new IntersectionObserver((entries, observer) => {
+            if (observer === this.observer && entries.some(entry => entry.isIntersecting)) {
+                void this.loadMore();
+            }
+        }, { rootMargin: '0px 0px 300px 0px' });
+
+        this.observer.observe(el);
+    };
+
+    componentWillUnmount() {
+        this.disposed = true;
+        this.observer?.disconnect();
+        this.observer = undefined;
+    }
+
     loadMore = async () => {
         const { items, cursor, complete, loading } = this.state;
-        if (complete || loading) return;
+        if (this.disposed || complete || loading) return;
+
         this.setState({ loading: true, error: false });
         try {
             const page = await getListings(cursor ? { cursor } : { offset: items.length });
-            const state = { ...appendListingPage(this.state.items, cursor, page), loading: false, error: false };
-            feedCache = state;
+            if (this.disposed) return;
+
+            const state = {
+                ...appendListingPage(this.state.items, cursor, page),
+                loading: false,
+                error: false,
+            };
+            feedsByEntry.set(this.entryPosition, state);
             this.setState(state);
         } catch (err) {
+            if (this.disposed) return;
+
             logWarn('Не удалось догрузить ленту:', err);
             this.setState({ loading: false, error: true });
         }
@@ -158,25 +189,48 @@ class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedSta
 
     render() {
         const { items, loading, error, complete } = this.state;
+
         return (
             <div class="home-feed">
-                <ScrollSection
-                    title={this.props.isGuest ? 'Популярное сейчас' : 'Рекомендуем для вас'}
-                    scrollerClass={items.length ? 'home-products' : 'home-products home-products--empty'}
-                    scrollKey="products"
-                    onEnd={this.loadMore}
+                <section class="home-section">
+                    <div class="home-section__head">
+                        <h2 class="home-section__title">
+                            {this.props.isGuest ? 'Популярное сейчас' : 'Рекомендуем для вас'}
+                        </h2>
+                    </div>
+
+                    <div
+                        class={items.length ? 'home-products' : 'home-products home-products--empty'}
+                    >
+                        {items.length > 0
+                            ? items.map(product => (
+                                <ProductCard key={product.id} {...product} href={`/listing/${product.id}`} />
+                            ))
+                            : error
+                                ? <EmptyState title="Не удалось загрузить объявления" text="Попробуйте ещё раз" />
+                                : <EmptyState title="Товаров пока нет" text="Загляните позже — мы уже готовим новую подборку" />}
+                    </div>
+                </section>
+
+                <div
+                    class="home-feed-tail"
+                    aria-live="polite"
+                    ref={!loading && !error && !complete ? this.observeEnd : undefined}
                 >
-                    {items.length
-                        ? items.map((product) => <ProductCard key={product.id} {...product} href={`/listing/${product.id}`} />)
-                        : error
-                            ? <EmptyState title="Не удалось загрузить объявления" text="Попробуйте ещё раз" />
-                            : <EmptyState title="Товаров пока нет" text="Загляните позже — мы уже готовим новую подборку" />}
-                </ScrollSection>
-                <div class="home-feed-tail" aria-live="polite">
                     {loading && <span>Загружаем объявления…</span>}
-                    {error && <button class="home-feed-tail__button" type="button" onClick={this.loadMore}>Не удалось загрузить. Повторить</button>}
-                    {!loading && !error && !complete && <button class="home-feed-tail__button" type="button" onClick={this.loadMore}>Показать ещё</button>}
-                    {!loading && !error && complete && items.length > 0 && <span>Все объявления просмотрены</span>}
+                    {error && (
+                        <button class="home-feed-tail__button" type="button" onClick={this.loadMore}>
+                            Не удалось загрузить. Повторить
+                        </button>
+                    )}
+                    {!loading && !error && !complete && (
+                        <button class="home-feed-tail__button" type="button" onClick={this.loadMore}>
+                            Показать ещё
+                        </button>
+                    )}
+                    {!loading && !error && complete && items.length > 0 && (
+                        <span>Все объявления просмотрены</span>
+                    )}
                 </div>
             </div>
         );
