@@ -35,14 +35,14 @@ describe('HomePage', () => {
         render(root, <HomePage categories={categories} promos={[]} products={[]} user={null} />);
 
         expect(root.querySelectorAll('.home-categories > .home-section__item > .category-card')).toHaveLength(2);
-        expect(root.querySelectorAll('.home-products--empty > .home-section__item > .empty-state')).toHaveLength(1);
+        expect(root.querySelectorAll('.home-products--empty > .empty-state')).toHaveLength(1);
     });
 
     it('размечает заголовки секций и иконки стрелок элементами блоков', () => {
         render(root, <HomePage categories={categories} promos={[]} products={[]} user={null} />);
 
         expect(root.querySelector('.home-section__title')?.textContent).toBe('Выберите категорию');
-        expect(root.querySelectorAll('.arrow__icon')).toHaveLength(4);
+        expect(root.querySelectorAll('.arrow__icon')).toHaveLength(2);
     });
 
     it('ведёт каждую карточку ленты на страницу объявления', () => {
@@ -56,7 +56,25 @@ describe('HomePage', () => {
         render(root, <HomePage categories={categories} promos={[]} products={[product(7)]} user={null} />);
 
         expect(root.querySelector<HTMLElement>('.home-categories')?.dataset.scrollKey).toBe('categories');
-        expect(root.querySelector<HTMLElement>('.home-products')?.dataset.scrollKey).toBe('products');
+        expect(root.querySelector('.home-products[data-scroll-key]')).toBeNull();
+    });
+
+    it('сохраняет три последние ленты с учётом возвратов', () => {
+        function visit(position: number, id: number, back = false) {
+            render(root, null);
+            const state = back ? { routerPosition: position, scrollY: 500 } : { routerPosition: position };
+            history.replaceState(state, '', '/');
+            render(root, <HomePage categories={categories} promos={[]} products={[product(id)]} user={null} />);
+            return root.querySelector('.home-products a[data-link]')?.getAttribute('href');
+        }
+
+        visit(1, 11);
+        visit(2, 22);
+        visit(3, 33);
+        expect(visit(1, 99, true)).toBe('/listing/11');
+        visit(4, 44);
+        expect(visit(1, 99, true)).toBe('/listing/11');
+        expect(visit(2, 99, true)).toBe('/listing/99');
     });
 
     it('догружает страницу по курсору без повторных карточек', async () => {
@@ -75,27 +93,48 @@ describe('HomePage', () => {
         expect(root.querySelector('.home-feed-tail')?.textContent).toContain('Все объявления просмотрены');
 
         render(root, <div />);
-        history.replaceState({ scrollers: { products: 500 } }, '', '/');
+        history.replaceState({ routerPosition: 0, scrollY: 500 }, '', '/');
         render(root, <HomePage categories={categories} promos={[]} products={[product(1)]}
             productsTotal={3} nextCursor="cursor-1" user={null} />);
         expect(root.querySelectorAll('.home-products a[data-link]')).toHaveLength(3);
     });
 
-    it('догружает объявления при прокрутке к концу карусели', async () => {
-        api.getListings.mockResolvedValue({ items: [product(2)], total: 2, limit: 24, offset: 0 });
-        render(root, <HomePage categories={categories} promos={[]} products={[product(1)]}
-            productsTotal={2} nextCursor="cursor-1" user={null} />);
-        const scroller = root.querySelector<HTMLElement>('.home-products')!;
-        Object.defineProperties(scroller, {
-            scrollWidth: { value: 600 },
-            clientWidth: { value: 200 },
-            scrollLeft: { value: 250, writable: true },
-        });
-        scroller.dispatchEvent(new Event('scroll'));
-        await tick();
+    it('запрашивает страницу один раз при автоподгрузке и нажатии кнопки', async () => {
+        let reachEnd: () => void = () => { throw new Error('Наблюдатель ещё не подключён'); };
+        const observe = vi.fn();
 
-        expect(api.getListings).toHaveBeenCalledWith({ cursor: 'cursor-1' });
-        expect(root.querySelectorAll('.home-products a[data-link]')).toHaveLength(2);
+        class Observer {
+            observe = observe;
+            disconnect = vi.fn();
+
+            constructor(callback: IntersectionObserverCallback) {
+                const entry = { isIntersecting: true } as IntersectionObserverEntry;
+                reachEnd = () => callback([entry], this as unknown as IntersectionObserver);
+            }
+        }
+
+        vi.stubGlobal('IntersectionObserver', Observer);
+        try {
+            api.getListings.mockResolvedValue({
+                items: [product(1), product(2)], total: 2, limit: 24, offset: 0,
+            });
+            render(root, <HomePage categories={categories} promos={[]} products={[product(1)]}
+                productsTotal={2} nextCursor="cursor-1" user={null} />);
+
+            expect(observe).toHaveBeenCalledWith(root.querySelector('.home-feed-tail'));
+            reachEnd();
+            expect(api.getListings).toHaveBeenCalledTimes(1);
+
+            root.querySelector<HTMLButtonElement>('.home-feed-tail button')!.click();
+            await tick();
+
+            expect(api.getListings).toHaveBeenCalledTimes(1);
+            expect(api.getListings).toHaveBeenCalledWith({ cursor: 'cursor-1' });
+            expect(root.querySelectorAll('.home-products a[data-link]')).toHaveLength(2);
+        } finally {
+            render(root, null);
+            vi.unstubAllGlobals();
+        }
     });
 
     it('показывает ошибку догрузки и повторяет запрос', async () => {
