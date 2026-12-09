@@ -116,7 +116,18 @@ interface FeedState {
     complete: boolean;
 }
 
+const MAX_CACHED_FEEDS = 3;
 const feedsByEntry = new Map<number, FeedState>();
+
+function saveFeed(position: number, state: FeedState) {
+    feedsByEntry.delete(position);
+    feedsByEntry.set(position, state);
+
+    if (feedsByEntry.size > MAX_CACHED_FEEDS) {
+        const oldest = feedsByEntry.keys().next();
+        if (!oldest.done) feedsByEntry.delete(oldest.value);
+    }
+}
 
 class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedState> {
     private readonly entryPosition: number = history.state?.routerPosition ?? 0;
@@ -138,7 +149,7 @@ class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedSta
     }
 
     componentDidMount() {
-        feedsByEntry.set(this.entryPosition, this.state);
+        saveFeed(this.entryPosition, this.state);
     }
     private observer?: IntersectionObserver;
     private disposed = false;

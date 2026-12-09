@@ -59,6 +59,24 @@ describe('HomePage', () => {
         expect(root.querySelector('.home-products[data-scroll-key]')).toBeNull();
     });
 
+    it('сохраняет три последние ленты с учётом возвратов', () => {
+        function visit(position: number, id: number, back = false) {
+            render(root, null);
+            const state = back ? { routerPosition: position, scrollY: 500 } : { routerPosition: position };
+            history.replaceState(state, '', '/');
+            render(root, <HomePage categories={categories} promos={[]} products={[product(id)]} user={null} />);
+            return root.querySelector('.home-products a[data-link]')?.getAttribute('href');
+        }
+
+        visit(1, 11);
+        visit(2, 22);
+        visit(3, 33);
+        expect(visit(1, 99, true)).toBe('/listing/11');
+        visit(4, 44);
+        expect(visit(1, 99, true)).toBe('/listing/11');
+        expect(visit(2, 99, true)).toBe('/listing/99');
+    });
+
     it('догружает страницу по курсору без повторных карточек', async () => {
         api.getListings.mockResolvedValue({
             items: [product(2), product(3)], total: 3, limit: 24, offset: 0,
