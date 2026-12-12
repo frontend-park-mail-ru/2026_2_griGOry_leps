@@ -10,11 +10,12 @@ export interface ListingPriceCardProps {
     cartError: string;
     onAddToCart: () => void;
     onBuyNow: () => void;
+    onWriteSeller?: () => void;
     onClose: () => void;
     onDelete: () => void;
 }
 
-export const ListingPriceCard = ({ listing, busy, cartError, onAddToCart, onBuyNow, onClose, onDelete }: ListingPriceCardProps) => {
+export const ListingPriceCard = ({ listing, busy, cartError, onAddToCart, onBuyNow, onWriteSeller, onClose, onDelete }: ListingPriceCardProps) => {
     const negotiable = listing.is_negotiable && !listing.is_free;
 
     return (
@@ -56,6 +57,9 @@ export const ListingPriceCard = ({ listing, busy, cartError, onAddToCart, onBuyN
                         )}
                     {cartError && <p class="listing-price-card__error" role="alert">{cartError}</p>}
                 </div>
+            )}
+            {!listing.is_owner && listing.status === 'active' && onWriteSeller && (
+                <Button text="Написать продавцу" variant="secondary" block onClick={onWriteSeller} />
             )}
         </ListingCard>
     );

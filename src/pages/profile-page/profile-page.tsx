@@ -29,6 +29,7 @@ export function ProfilePage({ profile, count, sales }: Awaited<ReturnType<typeof
             </div>
             <nav class="profile-page__menu" aria-label="Разделы профиля">
                 <a class="profile-page__link" href="/profile/listings" data-link>Мои объявления <span>{count}</span></a>
+                <a class="profile-page__link" href="/profile/messages" data-link>Сообщения</a>
                 <button class="profile-page__link" disabled>Мои заказы</button>
                 <a class="profile-page__link" href="/profile/addresses" data-link>Адреса доставки</a>
                 <a class="profile-page__link" href="/profile/edit" data-link>Редактировать профиль</a>
