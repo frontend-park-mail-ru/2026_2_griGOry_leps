@@ -20,6 +20,8 @@ interface Props {
 interface State {
     inbox: Chat[] | null;
     inboxError: boolean;
+    inboxPageError: boolean;
+    inboxPageLoaded: boolean;
     nextBefore: number;
     chat: Chat | null;
     threadError: string;
@@ -64,12 +66,16 @@ function mergeById<T extends { id: number }>(older: T[], newer: T[]): T[] {
 }
 
 export class ChatPage extends Component<Props, State> {
+    private readonly pathname = location.pathname;
     private draftKey = this.props.target
-        ? `${this.props.profile.id}:${'chatID' in this.props.target ? chatPath(this.props.target.chatID) : listingChatPath(this.props.target.listingID)}`
+        ? ('chatID' in this.props.target
+            ? this.chatDraftKey(this.props.target.chatID)
+            : `${this.props.profile.id}:${listingChatPath(this.props.target.listingID)}`)
         : '';
     private draft: Draft = { ...(drafts.get(this.draftKey) ?? { text: '' }) };
     state: State = {
-        inbox: null, inboxError: false, nextBefore: 0, chat: null, threadError: '',
+        inbox: null, inboxError: false, inboxPageError: false, inboxPageLoaded: false,
+        nextBefore: 0, chat: null, threadError: '',
         messages: [], moreHistory: false, historyError: false,
         draft: this.draft.text, sendError: '', sending: false, loadingOlder: false, loadingInboxPage: false,
     };
@@ -140,7 +146,7 @@ export class ChatPage extends Component<Props, State> {
             this.setState(prev => ({
                 inbox: this.mergeInbox(prev.inbox ?? [], page.items),
                 inboxError: false,
-                nextBefore: prev.inbox && prev.inbox.length > 25 ? prev.nextBefore : page.next_before,
+                nextBefore: prev.inboxPageLoaded || prev.inboxPageError ? prev.nextBefore : page.next_before,
             }));
         } catch {
             if (this.mounted) this.setState({ inboxError: true });
@@ -161,9 +167,14 @@ export class ChatPage extends Component<Props, State> {
         try {
             const page = await listChats(nextBefore);
             if (!this.mounted) return;
-            this.setState(prev => ({ inbox: this.mergeInbox(prev.inbox ?? [], page.items), nextBefore: page.next_before, inboxError: false }));
+            this.setState(prev => ({
+                inbox: this.mergeInbox(prev.inbox ?? [], page.items),
+                nextBefore: page.next_before,
+                inboxPageError: false,
+                inboxPageLoaded: true,
+            }));
         } catch {
-            if (this.mounted) this.setState({ inboxError: true });
+            if (this.mounted) this.setState({ inboxPageError: true });
         } finally {
             this.refreshingInbox = false;
             if (this.mounted) this.setState({ loadingInboxPage: false });
@@ -190,10 +201,12 @@ export class ChatPage extends Component<Props, State> {
             const last = this.syncedThrough;
             const page = await chatHistory(id, { after: last });
             if (!this.mounted) return;
+            this.bindDraftToChat(page.chat.id);
             this.syncedThrough = page.items.at(-1)?.id ?? last;
             if (!last || this.nearEnd()) this.scrollToEnd = true;
             this.setState(prev => ({
                 chat: page.chat,
+                draft: this.draft.text,
                 threadError: '',
                 messages: mergeById(prev.messages, page.items).sort((a, b) => a.id - b.id),
                 moreHistory: last ? prev.moreHistory : page.has_more,
@@ -201,10 +214,12 @@ export class ChatPage extends Component<Props, State> {
         } catch (error) {
             if (!this.mounted) return;
             const unavailable = error instanceof ApiError && (error.status === 404 || error.status === 409);
-            this.setState({
-                threadError: unavailable ? 'Диалог недоступен' : 'Не удалось загрузить переписку.',
-                ...(unavailable ? { chat: null, messages: [] } : {}),
-            });
+            if (unavailable) {
+                this.syncedThrough = undefined;
+                this.setState({ chat: null, messages: [], moreHistory: false, historyError: false, threadError: 'Диалог недоступен' });
+            } else {
+                this.setState({ threadError: 'Не удалось загрузить переписку.' });
+            }
         } finally {
             this.refreshingThread = false;
         }
@@ -262,6 +277,22 @@ export class ChatPage extends Component<Props, State> {
         }
     };
 
+    private chatDraftKey(id: number) {
+        return `${this.props.profile.id}:${chatPath(id)}`;
+    }
+
+    private bindDraftToChat(id: number) {
+        const key = this.chatDraftKey(id);
+        if (key === this.draftKey) return;
+
+        const previous = drafts.get(this.draftKey);
+        const saved = drafts.get(key) ?? previous;
+        if (saved) drafts.set(key, saved);
+        drafts.delete(this.draftKey);
+        this.draftKey = key;
+        this.draft = { ...(saved ?? { text: '' }) };
+    }
+
     private onInput = (event: Event) => {
         const value = (event.currentTarget as HTMLTextAreaElement).value;
         this.draft.text = value;
@@ -284,23 +315,29 @@ export class ChatPage extends Component<Props, State> {
         this.setState({ sending: true, sendError: '' });
         const attempt = this.draft.attempt?.text === text ? this.draft.attempt : { key: newIdempotencyKey(), text };
         this.draft.attempt = attempt;
-        drafts.set(this.draftKey, this.draft);
+        const draftKey = this.draftKey;
+        drafts.set(draftKey, this.draft);
         try {
             const result = await sendChat(chat.id ? { chatID: chat.id } : target, attempt.key, text);
-            this.draft = { text: '' };
-            const saved = drafts.get(this.draftKey);
-            if (saved?.attempt === attempt && saved.text.trim() === text) drafts.delete(this.draftKey);
+            const keys = new Set([draftKey, this.chatDraftKey(result.chat_id)]);
+            for (const key of keys) {
+                const saved = drafts.get(key);
+                if (saved?.attempt === attempt && saved.text.trim() === text) drafts.delete(key);
+            }
             if (!this.mounted) return;
-            if (!chat.id || 'listingID' in target) {
+            this.draft = { ...(drafts.get(this.draftKey) ?? { text: '' }) };
+            const onSamePage = location.pathname === this.pathname;
+            if (onSamePage && (!chat.id || 'listingID' in target)) {
                 redirect(chatPath(result.chat_id));
                 return;
             }
+
             this.scrollToEnd = true;
             this.setState(prev => ({
-                draft: '',
+                draft: this.draft.text,
                 messages: mergeById(prev.messages, [result.message]).sort((a, b) => a.id - b.id),
             }));
-            this.refresh();
+            if (onSamePage) this.refresh();
         } catch (error) {
             if (!this.mounted) return;
             if (error instanceof ApiError && error.status === 409) void this.refreshThread();
@@ -312,7 +349,7 @@ export class ChatPage extends Component<Props, State> {
     };
 
     private renderInbox() {
-        const { inbox, inboxError, nextBefore, loadingInboxPage, chat } = this.state;
+        const { inbox, inboxError, inboxPageError, nextBefore, loadingInboxPage, chat } = this.state;
         return <aside class="chat-page__inbox" aria-label="Диалоги">
             <h2 class="chat-page__heading chat-page__inbox-title">Диалоги</h2>
             {inboxError && <div class="chat-page__notice" role="status">
@@ -346,7 +383,9 @@ export class ChatPage extends Component<Props, State> {
                 <p class="chat-page__text">Пока нет сообщений</p>
                 <a class="chat-page__link" href="/" data-link>К объявлениям</a>
             </div>}
-            {nextBefore > 0 && <Button text="Показать ещё" variant="secondary" disabled={loadingInboxPage} onClick={this.loadInboxPage} />}
+            {inboxPageError && <p class="chat-page__text" role="status">Не удалось загрузить другие диалоги.</p>}
+            {nextBefore > 0 && <Button text={inboxPageError ? 'Повторить загрузку' : 'Показать ещё'} variant="secondary"
+                disabled={loadingInboxPage} onClick={this.loadInboxPage} />}
         </aside>;
     }
 
