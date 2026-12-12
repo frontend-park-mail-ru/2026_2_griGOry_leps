@@ -26,6 +26,7 @@ import { checkoutView } from '@/pages/checkout-page/checkout-page';
 import { OrderPage } from '@/pages/order-page/order-page';
 import { MyListingsPage, type MyListingsTab } from '@/pages/my-listings-page/my-listings-page';
 import { ProfileEditPage } from '@/pages/profile-edit-page/profile-edit-page';
+import { ChatPage } from '@/pages/chat-page/chat-page';
 import { ModerationPage } from '@/pages/moderation-page/moderation-page';
 import { AddressesPage } from '@/pages/addresses-page/addresses-page';
 import { SellerPage, type SellerTab } from '@/pages/seller-page/seller-page';
@@ -136,6 +137,18 @@ export function registerRoutes(route: RouteRegistrar): void {
     });
     route('/terms', { name: 'terms', view: () => <TermsPage /> });
     route('/profile', { name: 'profile', layout: 'mobile-content', load: loadProfileOverview, view: data => <ProfilePage {...data} /> });
+    route('/profile/messages', {
+        name: 'messages', layout: 'mobile-content', tone: 'gray', load: loadProfile,
+        view: profile => <ChatPage profile={profile} onLogout={handleLogout} />,
+    }, { requireAuth: true });
+    route('/profile/messages/:id', {
+        name: 'message-thread', layout: 'mobile-content', tone: 'gray', load: loadProfile,
+        view: (profile, { id }) => <ChatPage profile={profile} target={{ chatID: Number(id) }} onLogout={handleLogout} />,
+    }, { requireAuth: true });
+    route('/profile/messages/listing/:id', {
+        name: 'listing-chat', layout: 'mobile-content', tone: 'gray', load: loadProfile,
+        view: (profile, { id }) => <ChatPage profile={profile} target={{ listingID: Number(id) }} onLogout={handleLogout} />,
+    }, { requireAuth: true });
     myListingsRoute('/profile/listings', 'active');
     myListingsRoute('/profile/listings/review', 'review');
     myListingsRoute('/profile/listings/closed', 'closed');
