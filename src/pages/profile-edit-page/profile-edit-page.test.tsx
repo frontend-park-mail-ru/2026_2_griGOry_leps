@@ -11,6 +11,8 @@ const api = vi.hoisted(() => ({
     getMyListingsCount: vi.fn(),
     getAddresses: vi.fn(),
     updateProfile: vi.fn(),
+    getSellerAutoReply: vi.fn(),
+    saveSellerAutoReply: vi.fn(),
     uploadAvatar: vi.fn(),
 }));
 
@@ -69,12 +71,104 @@ function chooseFile(file: File) {
 beforeEach(() => {
     vi.clearAllMocks();
     api.getMyListingsCount.mockResolvedValue(4);
+    api.getSellerAutoReply.mockResolvedValue({ enabled: false, text: '' });
     api.getAddresses.mockResolvedValue([
         { id: 1, city: 'Москва', street: 'ул. Тверская', house: 'д. 12', apartment: '34', comment: '', is_default: true },
     ]);
     root = document.createElement('div');
     document.body.innerHTML = '';
     document.body.appendChild(root);
+});
+
+describe('Автоответ продавца', () => {
+    it('проверяет пустой текст, сохраняет черновик при ошибке и повторяет сохранение', async () => {
+        renderPage();
+        await tick();
+
+        const card = query('form[aria-labelledby="seller-auto-reply-title"]');
+        const save = query<HTMLButtonElement>('form[aria-labelledby="seller-auto-reply-title"] button[type="submit"]');
+        query<HTMLInputElement>('[name="auto_reply_enabled"]').click();
+        await tick();
+        save.click();
+        await tick();
+        expect(card.textContent).toContain('Напишите текст автоответа');
+        expect(api.saveSellerAutoReply).not.toHaveBeenCalled();
+
+        type('#seller-auto-reply-text', '🌙'.repeat(501));
+        await tick();
+        save.click();
+        await tick();
+        expect(card.textContent).toContain('Введите обычный текст до 500 символов');
+        expect(api.saveSellerAutoReply).not.toHaveBeenCalled();
+
+        const text = '🌙'.repeat(500);
+        api.saveSellerAutoReply.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ enabled: true, text });
+        type('#seller-auto-reply-text', text);
+        await tick();
+        expect(card.textContent).toContain('500 / 500');
+        save.click();
+        await tick();
+        expect(card.textContent).toContain('Не удалось сохранить автоответ');
+        expect(query<HTMLTextAreaElement>('#seller-auto-reply-text').value).toBe(text);
+        save.click();
+        await tick();
+        expect(card.textContent).toContain('Автоответ сохранён');
+        expect(api.saveSellerAutoReply).toHaveBeenLastCalledWith({ enabled: true, text });
+        expect(api.updateProfile).not.toHaveBeenCalled();
+    });
+
+    it('повторяет сохранение после таймаута, когда настройки вернулись к исходным', async () => {
+        const original = { enabled: false, text: 'Отвечу вечером' };
+        api.getSellerAutoReply.mockResolvedValueOnce(original);
+        api.saveSellerAutoReply
+            .mockRejectedValueOnce(new Error('timeout'))
+            .mockResolvedValueOnce(original);
+        renderPage();
+        await tick();
+
+        const card = query('form[aria-labelledby="seller-auto-reply-title"]');
+        const save = query<HTMLButtonElement>('form[aria-labelledby="seller-auto-reply-title"] button[type="submit"]');
+        const checkbox = query<HTMLInputElement>('[name="auto_reply_enabled"]');
+        expect(save.disabled).toBe(true);
+
+        checkbox.click();
+        await tick();
+        save.click();
+        await tick();
+        expect(api.saveSellerAutoReply).toHaveBeenNthCalledWith(1, { ...original, enabled: true });
+        expect(card.textContent).toContain('Не удалось сохранить автоответ');
+
+        checkbox.click();
+        await tick();
+        expect(save.disabled).toBe(false);
+        save.click();
+        await tick();
+        expect(api.saveSellerAutoReply).toHaveBeenNthCalledWith(2, original);
+        expect(card.textContent).toContain('Автоответ сохранён');
+        expect(save.disabled).toBe(true);
+    });
+
+    it('повторно загружает настройки и сохраняет текст при выключении', async () => {
+        const text = 'Отвечу вечером';
+        api.getSellerAutoReply.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ enabled: true, text });
+        api.saveSellerAutoReply.mockResolvedValueOnce({ enabled: false, text });
+        renderPage();
+        await tick();
+
+        const selector = 'form[aria-labelledby="seller-auto-reply-title"]';
+        expect(query(selector).textContent).toContain('Не удалось загрузить автоответ');
+        query<HTMLButtonElement>(selector + ' button').click();
+        await tick();
+
+        const checkbox = query<HTMLInputElement>('[name="auto_reply_enabled"]');
+        expect(checkbox.checked).toBe(true);
+        checkbox.click();
+        await tick();
+        query<HTMLButtonElement>(selector + ' button[type="submit"]').click();
+        await tick();
+        expect(api.saveSellerAutoReply).toHaveBeenCalledWith({ enabled: false, text });
+        expect(query<HTMLTextAreaElement>('#seller-auto-reply-text').value).toBe(text);
+    });
 });
 
 describe('ProfileEditPage', () => {
