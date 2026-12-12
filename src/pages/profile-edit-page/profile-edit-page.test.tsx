@@ -117,6 +117,37 @@ describe('Автоответ продавца', () => {
         expect(api.updateProfile).not.toHaveBeenCalled();
     });
 
+    it('повторяет сохранение после таймаута, когда настройки вернулись к исходным', async () => {
+        const original = { enabled: false, text: 'Отвечу вечером' };
+        api.getSellerAutoReply.mockResolvedValueOnce(original);
+        api.saveSellerAutoReply
+            .mockRejectedValueOnce(new Error('timeout'))
+            .mockResolvedValueOnce(original);
+        renderPage();
+        await tick();
+
+        const card = query('form[aria-labelledby="seller-auto-reply-title"]');
+        const save = query<HTMLButtonElement>('form[aria-labelledby="seller-auto-reply-title"] button[type="submit"]');
+        const checkbox = query<HTMLInputElement>('[name="auto_reply_enabled"]');
+        expect(save.disabled).toBe(true);
+
+        checkbox.click();
+        await tick();
+        save.click();
+        await tick();
+        expect(api.saveSellerAutoReply).toHaveBeenNthCalledWith(1, { ...original, enabled: true });
+        expect(card.textContent).toContain('Не удалось сохранить автоответ');
+
+        checkbox.click();
+        await tick();
+        expect(save.disabled).toBe(false);
+        save.click();
+        await tick();
+        expect(api.saveSellerAutoReply).toHaveBeenNthCalledWith(2, original);
+        expect(card.textContent).toContain('Автоответ сохранён');
+        expect(save.disabled).toBe(true);
+    });
+
     it('повторно загружает настройки и сохраняет текст при выключении', async () => {
         const text = 'Отвечу вечером';
         api.getSellerAutoReply.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ enabled: true, text });

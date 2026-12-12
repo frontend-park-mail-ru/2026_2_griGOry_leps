@@ -40,14 +40,21 @@ export class SellerAutoReplyForm extends Component<Record<string, never>, State>
 
     private change(patch: Partial<SellerAutoReply>) {
         this.setState(prev => ({
-            draft: { ...prev.draft, ...patch }, fieldError: '', saveError: '', savedNotice: false,
+            draft: { ...prev.draft, ...patch }, fieldError: '', savedNotice: false,
         }));
+    }
+
+    private canSave() {
+        const { draft, saved, saving, saveError } = this.state;
+        return !saving && saved !== null && (
+            saveError !== '' || draft.enabled !== saved.enabled || draft.text !== saved.text
+        );
     }
 
     private save = async (event: Event) => {
         event.preventDefault();
-        const { draft, saved, saving } = this.state;
-        if (!saved || saving || (draft.enabled === saved.enabled && draft.text === saved.text)) return;
+        if (!this.canSave()) return;
+        const { draft } = this.state;
         const text = draft.text.trim();
         if (draft.enabled && !text) {
             this.setState({ fieldError: 'Напишите текст автоответа' });
@@ -70,7 +77,6 @@ export class SellerAutoReplyForm extends Component<Record<string, never>, State>
 
     render() {
         const { loading, loadError, draft, saved, saving, saveError, fieldError, savedNotice } = this.state;
-        const dirty = saved && (draft.enabled !== saved.enabled || draft.text !== saved.text);
         return (
             <form class="profile-edit__card" novalidate onSubmit={this.save} aria-labelledby="seller-auto-reply-title">
                 <div class="profile-edit__section-text">
@@ -100,7 +106,7 @@ export class SellerAutoReplyForm extends Component<Record<string, never>, State>
                         {saveError && <p class="profile-edit__error" role="alert">{saveError}</p>}
                         {savedNotice && <p class="profile-edit__email-confirmed" role="status">Автоответ сохранён</p>}
                         <div class="profile-edit__actions">
-                            <button type="submit" class="profile-edit__save" disabled={saving || !dirty}>
+                            <button type="submit" class="profile-edit__save" disabled={!this.canSave()}>
                                 {saving ? 'Сохраняем…' : 'Сохранить автоответ'}
                             </button>
                         </div>
