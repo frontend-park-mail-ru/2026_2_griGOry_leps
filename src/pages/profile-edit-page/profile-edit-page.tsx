@@ -21,6 +21,7 @@ import { TextareaField } from '@/components/textarea-field/textarea-field';
 import { Toast } from '@/components/toast/toast';
 import { ChangePasswordModal } from '@/components/change-password-modal/change-password-modal';
 import { AlertBanner } from '@/components/alert-banner/alert-banner';
+import { SellerAutoReplyForm } from './seller-auto-reply-form';
 import './profile-edit-page.scss';
 
 const RULES: Record<string, FieldRule> = {
@@ -351,67 +352,77 @@ export class ProfileEditPage extends Component<ProfileEditPageProps, ProfileEdit
         );
     }
 
+    renderProfileForm() {
+        const { profile, saving } = this.state;
+        return (
+            <form class="profile-edit" novalidate onSubmit={this.handleSubmit}>
+                <h1 class="profile-edit__title">Редактирование профиля</h1>
+
+                <section class="profile-edit__card">
+                    <h2 class="profile-edit__card-title">Личные данные</h2>
+                    <AvatarUploader user={profile} onUploaded={this.handleAvatarUploaded} />
+                    <div class="profile-edit__fields">
+                        <FormField
+                            {...this.fieldProps('first_name')}
+                            id="profile-first-name"
+                            maxLength={LIMITS.nameMax}
+                            label="Имя или никнейм"
+                            placeholder="Например, Иван"
+                            autocomplete="given-name"
+                            hint="Его увидят покупатели и продавцы"
+                        />
+                        <FormField
+                            {...this.fieldProps('phone')}
+                            id="profile-phone"
+                            label="Телефон"
+                            type="tel"
+                            placeholder="+7 900 000-00-00"
+                            autocomplete="tel"
+                            inputmode="tel"
+                            hint="Покупатели смогут вам позвонить"
+                        />
+                        <FormField
+                            {...this.fieldProps('email')}
+                            id="profile-email"
+                            maxLength={LIMITS.emailMax}
+                            label="Email"
+                            type="email"
+                            placeholder="name@mail.ru"
+                            autocomplete="email"
+                            hint={this.emailHint()}
+                        >
+                            {this.renderEmailNotice()}
+                        </FormField>
+                        {this.renderCity()}
+                    </div>
+                    {this.renderAbout()}
+                </section>
+
+                {this.renderPassword()}
+                {this.renderAddresses()}
+
+                <div class="profile-edit__actions">
+                    <button type="submit" class="profile-edit__save" disabled={saving}>
+                        {saving ? 'Сохраняем…' : 'Сохранить изменения'}
+                    </button>
+                    <button type="button" class="profile-edit__cancel" disabled={saving} onClick={this.handleCancel}>
+                        Отмена
+                    </button>
+                </div>
+            </form>
+        );
+    }
+
     render() {
         const { onLogout } = this.props;
-        const { profile, saving, passwordModal, toast } = this.state;
+        const { profile, passwordModal, toast } = this.state;
 
         return (
             <ProfileLayout profile={profile} active="settings" onLogout={onLogout}>
-                <form class="profile-edit" novalidate onSubmit={this.handleSubmit}>
-                    <h1 class="profile-edit__title">Редактирование профиля</h1>
-
-                    <section class="profile-edit__card">
-                        <h2 class="profile-edit__card-title">Личные данные</h2>
-                        <AvatarUploader user={profile} onUploaded={this.handleAvatarUploaded} />
-                        <div class="profile-edit__fields">
-                            <FormField
-                                {...this.fieldProps('first_name')}
-                                id="profile-first-name"
-                                maxLength={LIMITS.nameMax}
-                                label="Имя или никнейм"
-                                placeholder="Например, Иван"
-                                autocomplete="given-name"
-                                hint="Его увидят покупатели и продавцы"
-                            />
-                            <FormField
-                                {...this.fieldProps('phone')}
-                                id="profile-phone"
-                                label="Телефон"
-                                type="tel"
-                                placeholder="+7 900 000-00-00"
-                                autocomplete="tel"
-                                inputmode="tel"
-                                hint="Покупатели смогут вам позвонить"
-                            />
-                            <FormField
-                                {...this.fieldProps('email')}
-                                id="profile-email"
-                                maxLength={LIMITS.emailMax}
-                                label="Email"
-                                type="email"
-                                placeholder="name@mail.ru"
-                                autocomplete="email"
-                                hint={this.emailHint()}
-                            >
-                                {this.renderEmailNotice()}
-                            </FormField>
-                            {this.renderCity()}
-                        </div>
-                        {this.renderAbout()}
-                    </section>
-
-                    {this.renderPassword()}
-                    {this.renderAddresses()}
-
-                    <div class="profile-edit__actions">
-                        <button type="submit" class="profile-edit__save" disabled={saving}>
-                            {saving ? 'Сохраняем…' : 'Сохранить изменения'}
-                        </button>
-                        <button type="button" class="profile-edit__cancel" disabled={saving} onClick={this.handleCancel}>
-                            Отмена
-                        </button>
-                    </div>
-                </form>
+                <div class="profile-edit">
+                    {this.renderProfileForm()}
+                    <SellerAutoReplyForm />
+                </div>
                 {passwordModal && (
                     <ChangePasswordModal
                         email={profile.email}
