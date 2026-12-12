@@ -133,6 +133,57 @@ npm start
 
 Express раздаёт собранный фронт из `dist/` на `http://localhost:8001` (порт меняется переменной `PORT`). В этом режиме в `.env` бэкенда должно быть `FRONTEND_ORIGIN=http://localhost:8001`. Адрес API вшивается в сборку, поэтому после изменения `.env` нужно пересобрать проект.
 
+### Раздача через Nginx
+
+На сервере нужен Nginx и include `/etc/nginx/goget/goget-api.conf`
+из [инструкции бэкенда](https://github.com/go-park-mail-ru/2026_2_griGOry_leps/blob/main/deploy/backend/README.md#api-и-файлы-через-nginx).
+Он направляет API и загруженные файлы в gateway.
+
+Из чистого checkout проверенного коммита соберите и разместите фронтенд.
+Переменная сборки задаёт относительный API для сайта и OnlineConf.
+
+```bash
+(
+  set -e
+  npm ci
+  VITE_API_URL=/api npm run build
+  test -s dist/index.html
+  test -s dist/admin/index.html
+  test -s dist/serv_work.js
+
+  release=$(git rev-parse --short=12 HEAD)
+  base=/opt/goget/frontend
+  sudo install -d -m 0755 "$base/releases"
+  if ! sudo test -d "$base/releases/$release"; then
+    stage=$(sudo mktemp -d "$base/releases/.stage.XXXXXX")
+    sudo cp -a dist/. "$stage/"
+    sudo chown -R root:root "$stage"
+    sudo chmod 0755 "$stage"
+    sudo mv -T "$stage" "$base/releases/$release"
+  fi
+  sudo ln -sfn "$base/releases/$release" "$base/current.next"
+  sudo mv -Tf "$base/current.next" "$base/current"
+)
+```
+
+В Ubuntu/Debian при первом подключении сайта установите конфиг:
+
+```bash
+sudo install -m 0644 deploy/nginx/goget.conf /etc/nginx/sites-available/goget.conf
+sudo ln -sfn /etc/nginx/sites-available/goget.conf /etc/nginx/sites-enabled/goget.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Если этот домен уже обслуживает действующий `server`, перенесите в него
+`root`, `include` и правила `location`. Блок из репозитория слушает порт
+80 и подходит для проверки раздачи до подключения HTTPS.
+
+Проверьте главную, прямую ссылку на объявление и её обновление,
+`/admin/`, `/serv_work.js`, `/api/health` и доступность загруженных фото.
+Отсутствующие JS, CSS и картинки должны возвращать 404.
+Для отката переключите `current` теми же двумя командами на каталог
+предыдущего релиза из `/opt/goget/frontend/releases`.
+
 ### Скрипты
 
 | Команда | Что делает |
