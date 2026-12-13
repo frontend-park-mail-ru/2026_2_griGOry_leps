@@ -14,7 +14,7 @@ const AVATAR_TYPE_ERROR = 'Можно загрузить только JPG или
 const AVATAR_SIZE_ERROR = 'Файл больше 5 МБ. Выберите фото поменьше';
 
 const CameraIcon = () => (
-    <svg viewBox="0 0 20 20" width="20" height="20" fill="none"
+    <svg class="avatar-uploader__icon" viewBox="0 0 20 20" width="20" height="20" fill="none"
         stroke="currentColor" stroke-width="1.5"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.33 6.67c0-.92.75-1.67 1.67-1.67h1.67l1.25-1.67h4.16l1.25 1.67H15c.92 0 1.67.75 1.67 1.67v8.33c0 .92-.75 1.67-1.67 1.67H5c-.92 0-1.67-.75-1.67-1.67V6.67Z" />
