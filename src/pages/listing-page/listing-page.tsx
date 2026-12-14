@@ -362,7 +362,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         <h2 class="listing-page__similar-title">Похожие объявления</h2>
                         <div class="listing-page__similar-grid">
                             {similar.map((item) => (
-                                <ProductCard key={item.id} {...item} href={`/listing/${item.id}`} />
+                                <ProductCard key={item.id} {...item} href={`/listing/${item.id}`} source="listing" />
                             ))}
                         </div>
                     </section>
