@@ -5,6 +5,7 @@ import type { Category, Promo } from '@/lib/catalog';
 import { logWarn } from '@/lib/core';
 import { appendListingPage } from '@/lib/listings';
 import './home-page.scss';
+import { getUser, subscribe } from '@/lib/user';
 
 import { CategoryCard } from '@/components/category-card/category-card';
 import { PromoCard } from '@/components/promo-card/promo-card';
@@ -116,8 +117,18 @@ interface FeedState {
     complete: boolean;
 }
 
-const MAX_CACHED_FEEDS = 3;
+const MAX_CACHED_FEEDS = 5;
 const feedsByEntry = new Map<number, FeedState>();
+
+let feedUserId = getUser()?.id ?? null;
+
+subscribe(user => {
+    const nextUserId = user?.id ?? null;
+    if (nextUserId === feedUserId) return;
+
+    feedUserId = nextUserId;
+    feedsByEntry.clear();
+});
 
 function saveFeed(position: number, state: FeedState) {
     feedsByEntry.delete(position);
@@ -188,7 +199,7 @@ class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedSta
                 loading: false,
                 error: false,
             };
-            feedsByEntry.set(this.entryPosition, state);
+            saveFeed(this.entryPosition, state);
             this.setState(state);
         } catch (err) {
             if (this.disposed) return;
@@ -287,7 +298,7 @@ export const HomePage = ({ categories, promos, products, productsTotal, nextCurs
                 </section>
             )}
 
-            <ProductsSection categories={categories} promos={promos} products={products} productsTotal={productsTotal}
+            <ProductsSection key={user?.id ?? 'guest'} categories={categories} promos={promos} products={products} productsTotal={productsTotal}
                 nextCursor={nextCursor} productsError={productsError} isGuest={isGuest} />
         </div>
     );

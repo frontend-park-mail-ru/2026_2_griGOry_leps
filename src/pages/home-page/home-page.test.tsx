@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import type { AdCard } from '@/lib/api';
 import { HomePage } from './home-page';
+import { clearUser, setUser } from '@/lib/user';
 
 const api = vi.hoisted(() => ({ getListings: vi.fn() }));
 vi.mock('@/lib/api', async (importOriginal) => ({
@@ -59,7 +60,7 @@ describe('HomePage', () => {
         expect(root.querySelector('.home-products[data-scroll-key]')).toBeNull();
     });
 
-    it('сохраняет три последние ленты с учётом возвратов', () => {
+    it('сохраняет пять последних лент с учётом возвратов', () => {
         function visit(position: number, id: number, back = false) {
             render(root, null);
             const state = back ? { routerPosition: position, scrollY: 500 } : { routerPosition: position };
@@ -71,10 +72,28 @@ describe('HomePage', () => {
         visit(1, 11);
         visit(2, 22);
         visit(3, 33);
-        expect(visit(1, 99, true)).toBe('/listing/11');
         visit(4, 44);
+        visit(5, 55);
+        expect(visit(1, 99, true)).toBe('/listing/11');
+        visit(6, 66);
         expect(visit(1, 99, true)).toBe('/listing/11');
         expect(visit(2, 99, true)).toBe('/listing/99');
+    });
+
+    it('после выхода из аккаунта не восстанавливает прежнюю ленту', () => {
+        const user = { id: 7, email: 'a@example.com', first_name: 'Алиса', phone: '', email_verified: true };
+        setUser(user);
+        try {
+            history.replaceState({ routerPosition: 7 }, '', '/');
+            render(root, <HomePage categories={categories} promos={[]} products={[product(11)]} user={user} />);
+            render(root, null);
+        } finally {
+            clearUser();
+        }
+
+        history.replaceState({ routerPosition: 7, scrollY: 500 }, '', '/');
+        render(root, <HomePage categories={categories} promos={[]} products={[product(22)]} user={null} />);
+        expect(root.querySelector('.home-products a[data-link]')?.getAttribute('href')).toBe('/listing/22');
     });
 
     it('догружает страницу по курсору без повторных карточек', async () => {
