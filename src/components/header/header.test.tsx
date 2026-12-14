@@ -139,3 +139,53 @@ it('показывает подсказки с трёх символов и ищ
         vi.useRealTimers();
     }
 });
+
+it('учитывает текущий лимит при показе и выборе подсказок', async () => {
+    vi.useFakeTimers();
+    try {
+        const title = 'Велосипед🚲';
+        vi.mocked(getSearchSuggestions).mockResolvedValueOnce([title, 'Велосипед горный']);
+        renderHeader(null);
+        type('вел');
+        await vi.advanceTimersByTimeAsync(250);
+        expect(root.querySelectorAll('.search__suggestion')).toHaveLength(2);
+
+        renderHeader(10);
+        const buttons = root.querySelectorAll<HTMLButtonElement>('.search__suggestion');
+        expect(buttons).toHaveLength(1);
+        expect(buttons[0].textContent).toBe(title);
+        buttons[0].click();
+        expect(navigate).toHaveBeenCalledWith(`/search?${new URLSearchParams({ q: title })}`);
+    } finally {
+        vi.useRealTimers();
+    }
+});
+
+it('запрашивает последний ввод и перехватывает Escape только при открытом списке', async () => {
+    vi.useFakeTimers();
+    try {
+        const suggest = vi.mocked(getSearchSuggestions);
+        suggest.mockClear();
+        suggest.mockResolvedValueOnce(['Велосипед']);
+        renderHeader(null);
+        type('вел');
+        await vi.advanceTimersByTimeAsync(100);
+        type('вело');
+        await vi.advanceTimersByTimeAsync(250);
+        expect(suggest).toHaveBeenCalledTimes(1);
+        expect(suggest).toHaveBeenCalledWith('вело');
+
+        const escape = () => new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+        const first = escape();
+        input().dispatchEvent(first);
+        expect(first.defaultPrevented).toBe(true);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(root.querySelector('.search__suggestions')).toBeNull();
+
+        const second = escape();
+        input().dispatchEvent(second);
+        expect(second.defaultPrevented).toBe(false);
+    } finally {
+        vi.useRealTimers();
+    }
+});

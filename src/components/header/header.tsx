@@ -5,6 +5,7 @@ import { getSearchSuggestions, type SearchButtonColor, type User } from '@/lib/a
 import { queryLength } from '@/lib/search';
 import { ProfileMenu } from '@/components/profile-menu/profile-menu';
 import './header.scss';
+import { debounce } from 'goget-debounce';
 
 export interface HeaderProps {
     home?: boolean;
@@ -27,7 +28,6 @@ function readSearchQuery(): string | null {
 
 export class Header extends Component<HeaderProps, HeaderState> {
     private lastUrlQuery = readSearchQuery();
-    private suggestionTimer?: number;
     private suggestionVersion = 0;
 
     state: HeaderState = {
@@ -36,7 +36,7 @@ export class Header extends Component<HeaderProps, HeaderState> {
     };
 
     private cancelSuggestions() {
-        window.clearTimeout(this.suggestionTimer);
+        this.scheduleSuggestions.cancel();
         this.suggestionVersion++;
     }
 
@@ -79,8 +79,11 @@ export class Header extends Component<HeaderProps, HeaderState> {
         if (!input || event.isComposing) return;
 
         if (event.key === 'Escape') {
-            event.preventDefault();
+            const list = form.querySelector('.search__suggestions');
             this.closeSuggestions();
+            if (!list) return;
+
+            event.preventDefault();
             input.focus();
             return;
         }
@@ -116,18 +119,19 @@ export class Header extends Component<HeaderProps, HeaderState> {
         if (length < 3 || length > 200) return;
         if (maxQueryLength !== null && length > maxQueryLength) return;
 
-        const version = this.suggestionVersion;
-        this.suggestionTimer = window.setTimeout(async () => {
-            try {
-                const suggestions = await getSearchSuggestions(query);
-                if (version === this.suggestionVersion) {
-                    this.setState({ suggestions });
-                }
-            } catch {
-                // при ошибке подсказок пользователь может отправить обычный поиск
-            }
-        }, 250);
+        this.scheduleSuggestions(query, this.suggestionVersion);
     };
+
+    private scheduleSuggestions = debounce(async (query: string, version: number) => {
+        try {
+            const suggestions = await getSearchSuggestions(query);
+            if (version === this.suggestionVersion) {
+                this.setState({ suggestions });
+            }
+        } catch {
+            // При ошибке подсказок остаётся доступен обычный поиск.
+        }
+    }, 250);
 
     private openSearch(text: string) {
         const q = text.trim();
@@ -150,6 +154,9 @@ export class Header extends Component<HeaderProps, HeaderState> {
     render() {
         const { user, maxQueryLength, searchButtonColor } = this.props;
         const tooLong = maxQueryLength !== null && queryLength(this.state.searchText) > maxQueryLength;
+        const suggestions = this.state.suggestions.filter(
+            title => maxQueryLength === null || queryLength(title) <= maxQueryLength,
+        );
         const searchButtonClass = searchButtonColor === 'orange' ? 'search__btn search__btn--orange' : 'search__btn';
 
         return (
@@ -197,9 +204,9 @@ export class Header extends Component<HeaderProps, HeaderState> {
                                 aria-hidden="true"
                             />
                         </button>
-                        {!tooLong && this.state.suggestions.length > 0 && (
+                        {!tooLong && suggestions.length > 0 && (
                             <ul class="search__suggestions" aria-label="Подсказки поиска">
-                                {this.state.suggestions.map(title => (
+                                {suggestions.map(title => (
                                     <li key={title}>
                                         <button
                                             type="button"
