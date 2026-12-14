@@ -44,6 +44,15 @@ describe('CategoryPage', () => {
         expect(root.querySelector('h1')?.textContent).toBe(bikes.name);
     });
 
+    it('помечает карточки ленты источником «category»', async () => {
+        api.getListings.mockResolvedValue(page([2, 3]));
+        render(root, <CategoryPage slug={bikes.slug} />);
+
+        await vi.waitFor(() => expect(listings()).toEqual(['2', '3']));
+        const sources = [...root.querySelectorAll<HTMLElement>('.product-card')].map((card) => card.dataset.cardSource);
+        expect(sources).toEqual(['category', 'category']);
+    });
+
     it('показывает ошибку подгрузки и повторяет запрос с тем же курсором и категорией', async () => {
         api.getListings.mockResolvedValueOnce(page([1], 2, 'next'))
             .mockRejectedValueOnce(new Error('offline'))
