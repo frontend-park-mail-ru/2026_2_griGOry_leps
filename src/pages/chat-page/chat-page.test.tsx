@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import { redirect } from 'goget-router';
 import { ApiError, chatHistory, listChats, previewChat, sendChat, type Chat, type ChatMessage, type ChatTarget, type Profile } from '@/lib/api';
-import { ChatPage, chatPath, listingChatPath } from './chat-page';
+import { ChatPage, chatListPath, chatPath, listingChatPath } from './chat-page';
 
 vi.mock('goget-router', async importOriginal => ({
     ...await importOriginal<typeof import('goget-router')>(),
@@ -91,6 +91,62 @@ it('подгружает входящее сообщение, пришедшее
     const bubbles = [...root.querySelectorAll('.chat-page__message')];
     expect(bubbles.map(bubble => bubble.textContent?.includes('Автоответ'))).toEqual([false, true, false]);
     expect(chatHistory).toHaveBeenCalledWith(7, { after: 11 });
+});
+
+it('оставляет выход к списку, пока загружается первый диалог', async () => {
+    const preview = makeChat(0, 0);
+    vi.mocked(listChats).mockResolvedValue({ items: [], next_before: 0 });
+    vi.mocked(previewChat).mockResolvedValue(preview);
+    mount({ listingID: 10 });
+
+    const back = () => root.querySelector<HTMLAnchorElement>('.chat-page__thread [aria-label="К списку сообщений"]');
+    expect(back()?.getAttribute('href')).toBe(chatListPath);
+    await vi.waitFor(() => expect(root.querySelector('[role="log"]')?.textContent).toContain('Начните переписку'));
+    expect(back()?.parentElement?.querySelector('h2')?.textContent).toBe('Анна');
+});
+
+it.each([
+    { status: 'closed', canSend: true, label: 'Снято с продажи' },
+    { status: 'unavailable', canSend: false, label: 'Объявление недоступно' },
+] as const)('показывает статус $status и сохраняет историю', async ({ status, canSend, label }) => {
+    const room = makeChat(6, initial.id);
+    room.listing.status = status;
+    room.can_send = canSend;
+    vi.mocked(listChats).mockResolvedValue({ items: [room], next_before: 0 });
+    vi.mocked(chatHistory).mockResolvedValue({ chat: room, items: [initial], has_more: false });
+    mount({ chatID: room.id });
+
+    await vi.waitFor(() => expect(root.querySelector('.chat-page__listing-status')?.textContent).toContain(label));
+    expect(root.querySelector('[role="log"]')?.textContent).toContain(initial.text);
+    expect(Boolean(root.querySelector('.chat-page__listing-link'))).toBe(canSend);
+    expect(Boolean(root.querySelector('textarea'))).toBe(canSend);
+});
+
+it('пересчитывает видимую высоту и смещение чата при открытии клавиатуры', async () => {
+    const viewport = Object.assign(new EventTarget(), { height: 760, offsetTop: 0, scale: 1 });
+    vi.stubGlobal('visualViewport', viewport);
+    try {
+        const room = makeChat(5, initial.id);
+        vi.mocked(chatHistory).mockResolvedValue({ chat: room, items: [initial], has_more: false });
+        await open(room);
+        const thread = root.querySelector<HTMLElement>('.chat-page__thread')!;
+        expect(thread.style.getPropertyValue('--chat-height')).toBe('760px');
+
+        viewport.height = 430;
+        viewport.dispatchEvent(new Event('resize'));
+        viewport.offsetTop = 16;
+        viewport.dispatchEvent(new Event('scroll'));
+        expect(thread.style.getPropertyValue('--chat-height')).toBe('430px');
+        expect(thread.style.getPropertyValue('--chat-viewport-top')).toBe('16px');
+
+        viewport.scale = 1.5;
+        viewport.dispatchEvent(new Event('resize'));
+        expect(thread.style.getPropertyValue('--chat-height')).toBe('');
+        expect(thread.style.getPropertyValue('--chat-viewport-top')).toBe('');
+    } finally {
+        render(root, null);
+        vi.unstubAllGlobals();
+    }
 });
 
 it('сохраняет сообщение после ошибки и повторяет запрос с тем же ключом', async () => {
