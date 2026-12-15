@@ -401,7 +401,7 @@ export class ProfileEditPage extends Component<ProfileEditPageProps, ProfileEdit
                 {this.renderPassword()}
                 {this.renderAddresses()}
 
-                <div class="profile-edit__actions profile-edit__actions--profile">
+                <div class="profile-edit__actions">
                     <button type="submit" class="profile-edit__save" disabled={saving}>
                         {saving ? 'Сохраняем…' : 'Сохранить изменения'}
                     </button>

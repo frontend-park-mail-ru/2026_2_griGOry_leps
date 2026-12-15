@@ -172,11 +172,9 @@
         align-items: flex-start;
         gap: 12px;
 
-        &--profile {
-            @include mobile {
-                flex-flow: column nowrap;
-                align-items: stretch;
-            }
+        @include mobile {
+            flex-direction: column;
+            align-items: stretch;
         }
     }
 
@@ -186,5 +184,15 @@
 
     &__cancel {
         @include button-gray;
+    }
+
+    &__section-action,
+    &__save,
+    &__cancel {
+        @include mobile {
+            min-height: 52px;
+            font-size: 16px;
+            line-height: 22px;
+        }
     }
 }

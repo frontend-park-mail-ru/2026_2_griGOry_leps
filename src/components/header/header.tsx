@@ -1,10 +1,11 @@
 import { CartLink } from '@/components/cart-link/cart-link';
 import { Component } from 'goget-vdom';
 import { navigate } from 'goget-router';
-import type { SearchButtonColor, User } from '@/lib/api';
+import { getSearchSuggestions, type SearchButtonColor, type User } from '@/lib/api';
 import { queryLength } from '@/lib/search';
 import { ProfileMenu } from '@/components/profile-menu/profile-menu';
 import './header.scss';
+import { debounce } from 'goget-debounce';
 
 export interface HeaderProps {
     home?: boolean;
@@ -18,6 +19,7 @@ export interface HeaderProps {
 
 export interface HeaderState {
     searchText: string;
+    suggestions: string[];
 }
 
 function readSearchQuery(): string | null {
@@ -27,40 +29,135 @@ function readSearchQuery(): string | null {
 
 export class Header extends Component<HeaderProps, HeaderState> {
     private lastUrlQuery = readSearchQuery();
+    private suggestionVersion = 0;
 
     state: HeaderState = {
         searchText: this.lastUrlQuery ?? '',
+        suggestions: [],
     };
+
+    private cancelSuggestions() {
+        this.scheduleSuggestions.cancel();
+        this.suggestionVersion++;
+    }
 
     componentDidUpdate() {
         const urlQuery = readSearchQuery();
         if (urlQuery === this.lastUrlQuery) return;
 
         this.lastUrlQuery = urlQuery;
-        this.setState({ searchText: urlQuery ?? '' });
+        this.cancelSuggestions();
+        this.setState({ searchText: urlQuery ?? '', suggestions: [] });
     }
 
-    handleSearchInput = (event: Event) => {
-        const input = event.currentTarget as HTMLInputElement;
-        this.setState({ searchText: input.value });
+    componentDidMount() {
+        document.addEventListener('pointerdown', this.handleOutsideSearch);
+        document.addEventListener('focusin', this.handleOutsideSearch);
+    }
+
+    componentWillUnmount() {
+        document.removeEventListener('pointerdown', this.handleOutsideSearch);
+        document.removeEventListener('focusin', this.handleOutsideSearch);
+        this.cancelSuggestions();
+    }
+
+    private closeSuggestions() {
+        this.cancelSuggestions();
+        if (this.state.suggestions.length > 0) {
+            this.setState({ suggestions: [] });
+        }
+    }
+
+    private handleOutsideSearch = (event: Event) => {
+        const target = event.target;
+        if (target instanceof Element && target.closest('.header__search')) return;
+        this.closeSuggestions();
     };
+
+    private handleSearchKeys = (event: KeyboardEvent) => {
+        const form = event.currentTarget as HTMLFormElement;
+        const input = form.querySelector<HTMLInputElement>('input[name="q"]');
+        if (!input || event.isComposing) return;
+
+        if (event.key === 'Escape') {
+            const list = form.querySelector('.search__suggestions');
+            this.closeSuggestions();
+            if (!list) return;
+
+            event.preventDefault();
+            input.focus();
+            return;
+        }
+
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+
+        const buttons = Array.from(
+            form.querySelectorAll<HTMLButtonElement>('.search__suggestion'),
+        );
+        if (buttons.length === 0) return;
+
+        const current = buttons.findIndex(button => button === event.target);
+        if (current === -1 && event.target !== input) return;
+
+        event.preventDefault();
+        if (event.key === 'ArrowDown') {
+            buttons[(current + 1) % buttons.length].focus();
+        } else {
+            const previous = current <= 0 ? buttons.length - 1 : current - 1;
+            buttons[previous].focus();
+        }
+    };
+
+    handleSearchInput = (event: Event) => {
+        const text = (event.currentTarget as HTMLInputElement).value;
+        const query = text.trim();
+
+        this.cancelSuggestions();
+        this.setState({ searchText: text, suggestions: [] });
+
+        const length = queryLength(query);
+        const { maxQueryLength } = this.props;
+        if (length < 3 || length > 200) return;
+        if (maxQueryLength !== null && length > maxQueryLength) return;
+
+        this.scheduleSuggestions(query, this.suggestionVersion);
+    };
+
+    private scheduleSuggestions = debounce(async (query: string, version: number) => {
+        try {
+            const suggestions = await getSearchSuggestions(query);
+            if (version === this.suggestionVersion) {
+                this.setState({ suggestions });
+            }
+        } catch {
+            // При ошибке подсказок остаётся доступен обычный поиск.
+        }
+    }, 250);
+
+    private openSearch(text: string) {
+        const q = text.trim();
+        this.cancelSuggestions();
+        this.setState({ searchText: q, suggestions: [] });
+
+        const { maxQueryLength } = this.props;
+        if (maxQueryLength !== null && queryLength(q) > maxQueryLength) return;
+
+        const params = new URLSearchParams({ q });
+        navigate(q ? `/search?${params}` : '/search');
+    }
 
     handleSearch = (event: Event) => {
         event.preventDefault();
-
-        const { maxQueryLength } = this.props;
-        if (maxQueryLength !== null && queryLength(this.state.searchText) > maxQueryLength) return;
-
         const form = event.currentTarget as HTMLFormElement;
-        const q = String(new FormData(form).get('q') ?? '').trim();
-        const params = new URLSearchParams({ q });
-
-        navigate(q ? `/search?${params}` : '/search');
+        this.openSearch(String(new FormData(form).get('q') ?? ''));
     };
 
     render() {
         const { home, compact, user, maxQueryLength, searchButtonColor } = this.props;
         const tooLong = maxQueryLength !== null && queryLength(this.state.searchText) > maxQueryLength;
+        const suggestions = this.state.suggestions.filter(
+            title => maxQueryLength === null || queryLength(title) <= maxQueryLength,
+        );
         const searchButtonClass = searchButtonColor === 'orange' ? 'search__btn search__btn--orange' : 'search__btn';
 
         const headerClass = home ? 'header header--home' : compact ? 'header header--compact' : 'header';
@@ -88,6 +185,7 @@ export class Header extends Component<HeaderProps, HeaderState> {
                         action="/search"
                         method="get"
                         onSubmit={this.handleSearch}
+                        onKeyDown={this.handleSearchKeys}
                     >
                         <input
                             type="search"
@@ -109,6 +207,22 @@ export class Header extends Component<HeaderProps, HeaderState> {
                                 aria-hidden="true"
                             />
                         </button>
+                        {!tooLong && suggestions.length > 0 && (
+                            <ul class="search__suggestions" aria-label="Подсказки поиска">
+                                {suggestions.map(title => (
+                                    <li key={title}>
+                                        <button
+                                            type="button"
+                                            class="search__suggestion"
+                                            onClick={() => this.openSearch(title)}
+                                        >
+                                            {title}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
                         {tooLong && (
                             <p class="search__error" id="header-search-error" role="alert">
                                 {`Сократите запрос до ${maxQueryLength} символов`}
