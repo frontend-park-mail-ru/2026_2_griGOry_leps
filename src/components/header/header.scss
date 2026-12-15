@@ -55,6 +55,48 @@
         }
     }
 
+    &--compact {
+        @include mobile {
+            .header__inner {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr) auto auto;
+                gap: 6px;
+                padding: 8px 12px;
+            }
+
+            .header__logo { margin: 0; }
+            .header__brand { width: clamp(64px, 20vw, 104px); }
+            .header__category, .header__city, .header__post { display: none; }
+
+            .header__search {
+                order: 0;
+                height: 44px;
+                gap: 2px;
+                padding-inline: 4px;
+            }
+
+            .search__input::-webkit-search-decoration,
+            .search__input::-webkit-search-cancel-button { display: none; }
+
+            .search__error {
+                right: 0;
+                left: 0;
+                width: max-content;
+                max-width: min(220px, 55vw);
+                padding: 4px 8px;
+                white-space: normal;
+                background: $surface-0;
+                border-radius: $radius-sm;
+            }
+
+            .cart-link { border-radius: $radius-lg; }
+            .profile-menu__avatar {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    }
+
     &__inner {
         display: flex;
         align-items: center;

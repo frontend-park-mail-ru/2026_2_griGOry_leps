@@ -8,6 +8,7 @@ import './header.scss';
 
 export interface HeaderProps {
     home?: boolean;
+    compact?: boolean;
     user: User | null;
     cartCount: number;
     onLogout: () => Promise<void>;
@@ -58,12 +59,14 @@ export class Header extends Component<HeaderProps, HeaderState> {
     };
 
     render() {
-        const { user, maxQueryLength, searchButtonColor } = this.props;
+        const { home, compact, user, maxQueryLength, searchButtonColor } = this.props;
         const tooLong = maxQueryLength !== null && queryLength(this.state.searchText) > maxQueryLength;
         const searchButtonClass = searchButtonColor === 'orange' ? 'search__btn search__btn--orange' : 'search__btn';
 
+        const headerClass = home ? 'header header--home' : compact ? 'header header--compact' : 'header';
+
         return (
-            <header class={this.props.home ? 'header header--home' : 'header'}>
+            <header class={headerClass}>
                 <div class="header__inner">
                     <a href="/" data-link class="header__logo" aria-label="GoGet — на главную">
                         <img class="header__brand" src="/img/goget.svg" alt="GoGet" />
@@ -89,7 +92,7 @@ export class Header extends Component<HeaderProps, HeaderState> {
                         <input
                             type="search"
                             name="q"
-                            placeholder="Поиск по объявлениям"
+                            placeholder={compact ? 'Поиск' : 'Поиск по объявлениям'}
                             aria-label="Поиск по объявлениям"
                             aria-invalid={tooLong ? 'true' : undefined}
                             aria-describedby={tooLong ? 'header-search-error' : undefined}

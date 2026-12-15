@@ -171,6 +171,13 @@
         flex-wrap: wrap;
         align-items: flex-start;
         gap: 12px;
+
+        &--profile {
+            @include mobile {
+                flex-flow: column nowrap;
+                align-items: stretch;
+            }
+        }
     }
 
     &__save {
