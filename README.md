@@ -133,11 +133,55 @@ npm start
 
 Express раздаёт собранный фронт из `dist/` на `http://localhost:8001` (порт меняется переменной `PORT`). В этом режиме в `.env` бэкенда должно быть `FRONTEND_ORIGIN=http://localhost:8001`. Адрес API вшивается в сборку, поэтому после изменения `.env` нужно пересобрать проект.
 
+### Автовыкатка фронтенда
+
+После пуша в `main` GitHub Actions запускает линтеры, тесты и сборку.
+Задача `deploy` передаёт ту же сборку на прод по SSH после успешных проверок.
+Выкатки идут последовательно. Перед загрузкой workflow сверяет коммит с текущим `main`.
+
+На сервере Express раздаёт `/home/ubuntu/frontend/dist`. Этот путь должен
+быть ссылкой на `/opt/goget/frontend/current`, которая указывает на уже
+проверенную сборку в `/opt/goget/frontend/releases/<SHA>`. Установите
+приёмник релизов из проверенного коммита:
+
+```bash
+sudo install -D -o root -g root -m 0755 deploy/frontend/install-release.py \
+    /opt/goget/frontend/bin/install-release.py
+```
+
+Используйте отдельного пользователя и SSH-ключ для автовыкатки фронта.
+Для пользователя `goget-frontend-deploy` выдайте через `visudo` доступ к
+установленному скрипту:
+
+```sudoers
+goget-frontend-deploy ALL=(root) NOPASSWD: /opt/goget/frontend/bin/install-release.py
+```
+
+В окружении GitHub Actions `production` ограничьте выкладки веткой `main`.
+Задайте `DEPLOY_HOST`, `DEPLOY_USER` и `DEPLOY_KNOWN_HOSTS` в переменных
+окружения, а `DEPLOY_SSH_KEY` сохраните как секрет окружения. В
+`DEPLOY_KNOWN_HOSTS` укажите проверенный SSH-ключ хоста. При необходимости
+укажите URL API в переменной репозитория `PRODUCTION_API_URL`. Значение
+сборки по умолчанию соответствует текущему проду `http://goget.pw:8000/api`.
+
+Приёмник сохраняет сборку в каталоге её коммита и атомарно переключает
+`current`. Затем через локальный Express проверяет главную, прямую ссылку,
+OnlineConf, service worker и JS-бандлы магазина и админки. Если проверка
+не проходит, приёмник возвращает предыдущую ссылку и завершает выкладку
+с ошибкой.
+
 ### Раздача через Nginx
 
 На сервере нужен Nginx и include `/etc/nginx/goget/goget-api.conf`
 из [инструкции бэкенда](https://github.com/go-park-mail-ru/2026_2_griGOry_leps/blob/main/deploy/backend/README.md#api-и-файлы-через-nginx).
 Он направляет API и загруженные файлы в gateway.
+
+Перед переводом сайта на HTTPS задайте переменную репозитория GitHub
+Actions `PRODUCTION_API_URL=/api` и пересоберите фронтенд. Шаг сборки
+берёт значение из **Settings → Secrets and variables → Actions → Variables**.
+Тогда сайт и OnlineConf обращаются к API по HTTPS на том же домене. Со
+старым адресом `http://goget.pw:8000/api` браузер заблокирует запросы
+как mixed content.
 
 Из чистого checkout проверенного коммита соберите и разместите фронтенд.
 Переменная сборки задаёт относительный API для сайта и OnlineConf.
