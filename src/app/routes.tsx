@@ -138,7 +138,7 @@ export function registerRoutes(route: RouteRegistrar): void {
     route('/terms', { name: 'terms', view: () => <TermsPage /> });
     route('/profile', { name: 'profile', layout: 'mobile-content', load: loadProfileOverview, view: data => <ProfilePage {...data} /> });
     route('/profile/messages', {
-        name: 'messages', layout: 'mobile-content', tone: 'gray', load: loadProfile,
+        name: 'messages', tone: 'gray', load: loadProfile,
         view: profile => <ChatPage profile={profile} onLogout={handleLogout} />,
     }, { requireAuth: true });
     route('/profile/messages/:id', {
@@ -160,7 +160,6 @@ export function registerRoutes(route: RouteRegistrar): void {
     }, { requireAuth: true });
     route('/profile/edit', {
         name: 'profile-edit',
-        layout: 'mobile-content',
         load: loadProfile,
         view: (profile) => <ProfileEditPage profile={profile} onLogout={handleLogout} />,
     }, { requireAuth: true });

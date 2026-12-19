@@ -53,6 +53,11 @@ export const listingChatPath = (id: number) => `${chatListPath}/listing/${id}`;
 
 const peerName = (chat: Chat) => chat.peer.first_name || 'Пользователь GoGet';
 const title = (chat: Chat) => chat.listing.title || 'Объявление';
+const listingStatusText: Record<Exclude<Chat['listing']['status'], 'active'>, string> = {
+    closed: 'Снято с продажи',
+    sold: 'Продано',
+    unavailable: 'Объявление недоступно',
+};
 
 function chatTime(value: string) {
     const date = new Date(value);
@@ -89,6 +94,7 @@ export class ChatPage extends Component<Props, State> {
     private readPending = false;
     private timer: ReturnType<typeof setInterval> | undefined;
     private log: HTMLElement | null = null;
+    private thread: HTMLElement | null = null;
     private scrollToEnd = false;
     private restoreScroll: { top: number; height: number } | null = null;
 
@@ -98,6 +104,8 @@ export class ChatPage extends Component<Props, State> {
         this.timer = setInterval(this.refresh, pollMS);
         document.addEventListener('visibilitychange', this.onVisibility);
         window.visualViewport?.addEventListener('resize', this.updateViewport);
+        window.visualViewport?.addEventListener('scroll', this.updateViewport);
+        this.updateViewport();
     }
 
     componentWillUnmount() {
@@ -105,11 +113,12 @@ export class ChatPage extends Component<Props, State> {
         clearInterval(this.timer);
         document.removeEventListener('visibilitychange', this.onVisibility);
         window.visualViewport?.removeEventListener('resize', this.updateViewport);
+        window.visualViewport?.removeEventListener('scroll', this.updateViewport);
     }
 
     componentDidUpdate() {
-        if (!this.log) return;
         this.updateViewport();
+        if (!this.log) return;
         if (this.restoreScroll) {
             this.log.scrollTop = this.restoreScroll.top + this.log.scrollHeight - this.restoreScroll.height;
             this.restoreScroll = null;
@@ -122,9 +131,20 @@ export class ChatPage extends Component<Props, State> {
     }
 
     private updateViewport = () => {
-        if (!window.visualViewport) return;
-        this.log?.closest<HTMLElement>('.chat-page__thread')?.style
-            .setProperty('--chat-height', `${Math.floor(window.visualViewport.height)}px`);
+        const { visualViewport } = window;
+        const thread = this.thread;
+        if (!visualViewport || !thread || !this.props.target) return;
+
+        // При зуме браузер сам перемещает видимую область.
+        const height = visualViewport.scale === 1 ? `${Math.floor(visualViewport.height)}px` : '';
+        const top = visualViewport.scale === 1 ? `${Math.floor(visualViewport.offsetTop)}px` : '';
+        if (thread.style.getPropertyValue('--chat-height') === height &&
+            thread.style.getPropertyValue('--chat-viewport-top') === top) return;
+
+        const atEnd = this.nearEnd();
+        thread.style.setProperty('--chat-height', height);
+        thread.style.setProperty('--chat-viewport-top', top);
+        if (atEnd && this.log) this.log.scrollTop = this.log.scrollHeight;
     };
 
     private onVisibility = () => {
@@ -389,39 +409,51 @@ export class ChatPage extends Component<Props, State> {
         </aside>;
     }
 
+    private setThreadRef = (element: HTMLElement | null) => {
+        this.thread = element;
+    };
+
     private renderThread() {
         const { chat, messages, draft, sending, sendError, threadError, loadingOlder, moreHistory, historyError } = this.state;
-        const mobileBack = <a class="chat-page__back" href={chatListPath} data-link>Назад</a>;
+        const { target } = this.props;
+        const mobileBack = <a class="chat-page__back" href={chatListPath} data-link aria-label="К списку сообщений">
+            <img class="chat-page__back-icon" src="/img/chevron.svg" alt="" width="24" height="24" />
+        </a>;
         if (!chat) {
-            return <section class="chat-page__thread chat-page__thread--empty">
-                {mobileBack}
-                {threadError ? <>
-                    <h2 class="chat-page__heading">{threadError}</h2>
-                    {threadError !== 'Диалог недоступен' && <Button text="Повторить" variant="secondary" onClick={this.refreshThread} />}
-                    <a class="chat-page__link" href={chatListPath} data-link>К сообщениям</a>
-                </> : this.props.target ? <p class="chat-page__text" role="status">Загружаем переписку…</p> : this.state.inbox?.length === 0
-                    ? <><h2 class="chat-page__heading">Пока нет сообщений</h2><p class="chat-page__text">Откройте объявление, чтобы написать продавцу.</p><a class="chat-page__link" href="/" data-link>К объявлениям</a></>
-                    : <h2 class="chat-page__heading">Выберите диалог</h2>}
+            return <section class="chat-page__thread chat-page__thread--empty" ref={this.setThreadRef}>
+                {target && <header class="chat-page__mobile-header">{mobileBack}</header>}
+                <div class="chat-page__empty-state">
+                    {threadError ? <>
+                        <h2 class="chat-page__heading">{threadError}</h2>
+                        {threadError !== 'Диалог недоступен' && <Button text="Повторить" variant="secondary" onClick={this.refreshThread} />}
+                        <a class="chat-page__link chat-page__desktop-back" href={chatListPath} data-link>К сообщениям</a>
+                    </> : target ? <p class="chat-page__text" role="status">Загружаем переписку…</p> : this.state.inbox?.length === 0
+                        ? <><h2 class="chat-page__heading">Пока нет сообщений</h2><p class="chat-page__text">Откройте объявление, чтобы написать продавцу.</p><a class="chat-page__link" href="/" data-link>К объявлениям</a></>
+                        : <h2 class="chat-page__heading">Выберите диалог</h2>}
+                </div>
             </section>;
         }
         const image = assetUrl(chat.listing.image_url);
         const length = [...draft.trim()].length;
-        return <section class="chat-page__thread">
+        const { listing } = chat;
+        return <section class="chat-page__thread" ref={this.setThreadRef}>
             <header class="chat-page__header">
                 {mobileBack}
-                <UserAvatar user={{ ...chat.peer, first_name: peerName(chat), email: '' }} class="chat-page__avatar" />
-                <h2 class="chat-page__heading chat-page__peer-name">{peerName(chat)}</h2>
+                <div class="chat-page__peer">
+                    <UserAvatar user={{ ...chat.peer, first_name: peerName(chat), email: '' }} class="chat-page__avatar" />
+                    <h2 class="chat-page__heading chat-page__peer-name">{peerName(chat)}</h2>
+                </div>
             </header>
             <div class="chat-page__listing">
                 {image && <img class="chat-page__listing-image" src={image} alt="" width="48" height="48" />}
                 <div class="chat-page__listing-info">
                     <strong class="chat-page__listing-title">{title(chat)}</strong>
-                    <span class="chat-page__listing-status">{chat.listing.status === 'unavailable' ? 'Объявление недоступно'
-                        : chat.listing.status === 'closed' ? 'Снято с продажи'
-                            : chat.listing.status === 'sold' ? 'Продано'
-                                : priceText(chat.listing)}</span>
+                    <span class="chat-page__listing-status">
+                        {listing.status === 'active' ? priceText(listing) : listingStatusText[listing.status]}
+                    </span>
                 </div>
-                {chat.listing.id && <a class="chat-page__link chat-page__listing-link" href={`/listing/${chat.listing.id}`} data-link>К объявлению</a>}
+                {listing.id && listing.status !== 'unavailable' && <a class="chat-page__link chat-page__listing-link"
+                    href={`/listing/${listing.id}`} data-link>Смотреть</a>}
             </div>
             {threadError && <div class="chat-page__notice" role="status">
                 {threadError} <Button text="Повторить" variant="secondary" onClick={this.refreshThread} />
@@ -455,17 +487,20 @@ export class ChatPage extends Component<Props, State> {
                 </p>}
                 <div class="chat-page__compose-row">
                     <textarea class="chat-page__field" aria-label="Сообщение" placeholder="Написать сообщение…" rows={2}
-                        value={draft} onInput={this.onInput} disabled={sending} />
+                        value={draft} onInput={this.onInput} readonly={sending} />
                     <Button type="submit" text={sending ? 'Отправляем…' : sendError ? 'Повторить' : 'Отправить'}
                         disabled={sending || length === 0 || length > maxLength} />
                 </div>
-            </form> : <p class="chat-page__notice">Объявление недоступно. История переписки сохранена.</p>}
+            </form> : <p class="chat-page__notice chat-page__read-only">
+                Отправка сообщений недоступна. История переписки сохранена.
+            </p>}
         </section>;
     }
 
     render() {
         return <ProfileLayout profile={this.props.profile} active="messages" onLogout={this.props.onLogout}>
             <div class={this.props.target ? 'chat-page chat-page--open' : 'chat-page'}>
+                {!this.props.target && <a class="chat-page__profile-link" href="/profile" data-link>К профилю</a>}
                 <h1 class="chat-page__title">Сообщения</h1>
                 <div class="chat-page__grid">
                     {this.renderInbox()}

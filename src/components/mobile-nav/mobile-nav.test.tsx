@@ -6,7 +6,12 @@ it('отмечает текущую вкладку и показывает пя�
     const root = document.createElement('div');
     render(root, <MobileNav active="/favorites" user={null} />);
 
-    expect(root.querySelectorAll('a')).toHaveLength(5);
+    const links = Array.from(root.querySelectorAll('a'));
+    expect(links.map(link => link.textContent?.trim())).toEqual([
+        'Главная', 'Поиск', 'Разместить', 'Избранное', 'Профиль',
+    ]);
+    expect(links[2].getAttribute('aria-label')).toBe('Разместить объявление');
+    expect(links[4].querySelector('svg')).not.toBeNull();
     const current = root.querySelectorAll('[aria-current="page"]');
     expect(current).toHaveLength(1);
     expect(current[0].getAttribute('href')).toBe('/favorites');
@@ -16,5 +21,7 @@ it('показывает аватар вместо иконки профиля �
     const root = document.createElement('div');
     render(root, <MobileNav active="/" user={{ id: 1, first_name: 'Анна', email: 'a@b.c' }} />);
 
-    expect(root.querySelector('a[href="/profile"] .user-avatar')).not.toBeNull();
+    const profile = root.querySelector('a[href="/profile"]');
+    expect(profile?.querySelector('[aria-hidden="true"] .user-avatar')).not.toBeNull();
+    expect(profile?.querySelector('.mobile-nav__label')?.textContent).toBe('Профиль');
 });

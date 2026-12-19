@@ -48,6 +48,7 @@ function renderApp() {
 
     const settings = searchSettings();
     const path = location.pathname;
+    const user = getUser();
     const sellerPage = currentPage?.name.startsWith('seller:');
     const categoryFeed = path.startsWith('/category/');
     const catalog = path === '/categories' || categoryFeed;
@@ -57,7 +58,8 @@ function renderApp() {
     render(app, [
         <Header
             home={path === '/' || categoryFeed}
-            user={getUser()}
+            compact={Boolean(user) && (path === '/profile/messages' || path === '/profile/edit')}
+            user={user}
             cartCount={getCartCount()}
             onLogout={handleLogout}
             maxQueryLength={settings?.max_query_length ?? null}
@@ -68,7 +70,7 @@ function renderApp() {
             {page}
         </main>,
         <Footer />,
-        showMobileNav ? <MobileNav active={activeTab} user={getUser()} /> : null,
+        showMobileNav ? <MobileNav active={activeTab} user={user} /> : null,
         toastView(),
     ]);
 }
