@@ -368,6 +368,28 @@
                 border-radius: 0;
             }
         }
+
+        @media (orientation: landscape) {
+            &__header, &__mobile-header, &__listing {
+                padding-block: 2px;
+            }
+
+            &__listing-image {
+                flex-basis: 28px;
+                width: 28px;
+                height: 28px;
+            }
+
+            &__history {
+                min-height: 96px;
+                padding-block: 6px;
+            }
+
+            &__compose {
+                padding-top: 4px;
+                padding-bottom: max(4px, env(safe-area-inset-bottom));
+            }
+        }
     }
 }
 
