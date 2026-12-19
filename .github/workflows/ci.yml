@@ -59,7 +59,7 @@ jobs:
     environment: production
     concurrency:
       group: goget-frontend-production
-      cancel-in-progress: false
+      queue: max
     timeout-minutes: 10
 
     steps:

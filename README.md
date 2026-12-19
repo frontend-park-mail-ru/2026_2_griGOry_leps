@@ -165,15 +165,23 @@ goget-frontend-deploy ALL=(root) NOPASSWD: /opt/goget/frontend/bin/install-relea
 сборки по умолчанию соответствует текущему проду `http://goget.pw:8000/api`.
 
 Приёмник сохраняет сборку в каталоге её коммита и атомарно переключает
-`current`. Затем проверяет главную, прямую ссылку, OnlineConf, service worker
-и JS-файл через локальный Express. Если проверка не проходит, приёмник
-возвращает предыдущую ссылку и завершает выкладку с ошибкой.
+`current`. Затем через локальный Express проверяет главную, прямую ссылку,
+OnlineConf, service worker и JS-бандлы магазина и админки. Если проверка
+не проходит, приёмник возвращает предыдущую ссылку и завершает выкладку
+с ошибкой.
 
 ### Раздача через Nginx
 
 На сервере нужен Nginx и include `/etc/nginx/goget/goget-api.conf`
 из [инструкции бэкенда](https://github.com/go-park-mail-ru/2026_2_griGOry_leps/blob/main/deploy/backend/README.md#api-и-файлы-через-nginx).
 Он направляет API и загруженные файлы в gateway.
+
+Перед переводом сайта на HTTPS задайте переменную репозитория GitHub
+Actions `PRODUCTION_API_URL=/api` и пересоберите фронтенд. Шаг сборки
+берёт значение из **Settings → Secrets and variables → Actions → Variables**.
+Тогда сайт и OnlineConf обращаются к API по HTTPS на том же домене. Со
+старым адресом `http://goget.pw:8000/api` браузер заблокирует запросы
+как mixed content.
 
 Из чистого checkout проверенного коммита соберите и разместите фронтенд.
 Переменная сборки задаёт относительный API для сайта и OnlineConf.

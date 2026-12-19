@@ -24,6 +24,17 @@ MAX_RELEASE_SIZE = 150 * 1024 * 1024
 MAX_RELEASE_ENTRIES = 5000
 
 
+def entrypoints(release):
+    assets = release / "assets"
+    bundles = []
+    for name in ("shop", "onlineconf"):
+        matches = list(assets.glob(f"{name}-*.js"))
+        if len(matches) != 1 or not matches[0].is_file() or not matches[0].stat().st_size:
+            raise ValueError(f"Expected one non-empty {name} entry point")
+        bundles.append(matches[0].relative_to(release))
+    return bundles
+
+
 def unpack_release(source, directory):
     size = 0
     with tarfile.open(fileobj=source, mode="r|gz") as archive:
@@ -48,8 +59,7 @@ def unpack_release(source, directory):
     for name in {*CHECKS.values(), "offline.html"}:
         if not (directory / name).is_file() or not (directory / name).stat().st_size:
             raise ValueError(f"Release is missing {name}")
-    if not any((directory / "assets").glob("shop-*.js")):
-        raise ValueError("Release is missing the shop entry point")
+    return entrypoints(directory)
 
 
 def same_release(candidate, target):
@@ -62,9 +72,9 @@ def same_release(candidate, target):
     )
 
 
-def check_release(release):
-    shop = next((release / "assets").glob("shop-*.js")).relative_to(release)
-    for route, name in {**CHECKS, f"/{shop}": shop}.items():
+def check_release(release, bundles):
+    bundle_routes = {f"/{bundle.as_posix()}": bundle for bundle in bundles}
+    for route, name in {**CHECKS, **bundle_routes}.items():
         expected = (release / name).read_bytes()
         with urlopen(ORIGIN + route, timeout=8) as response:
             if response.read(len(expected) + 1) != expected:
@@ -81,7 +91,7 @@ def install_release(root, sha, archive):
             staging = Path(work)
             candidate = staging / "site"
             candidate.mkdir()
-            unpack_release(archive, candidate)
+            bundles = unpack_release(archive, candidate)
 
             target = releases / sha
             if target.is_symlink() or (target.exists() and not target.is_dir()):
@@ -99,7 +109,7 @@ def install_release(root, sha, archive):
 
             try:
                 switch_to(target)
-                check_release(target)
+                check_release(target, bundles)
             except BaseException:
                 switch_to(previous)
                 print(f"Restored frontend release {previous}", file=sys.stderr)
