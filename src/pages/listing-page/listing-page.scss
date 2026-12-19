@@ -198,6 +198,10 @@
         flex-direction: column;
         gap: 16px;
 
+        &:has(.modal) {
+            z-index: 100;
+        }
+
         @media (max-width: 960px) {
             position: static;
             order: -1;

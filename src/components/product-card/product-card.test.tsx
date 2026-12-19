@@ -17,6 +17,13 @@ const ad: AdCard = {
 };
 
 describe('ProductCard', () => {
+    it('отмечает только продвигаемые объявления', () => {
+        render(root, <ProductCard {...ad} promoted />);
+        expect(root.textContent).toContain('Продвигается');
+        render(root, <ProductCard {...ad} />);
+        expect(root.textContent).not.toContain('Продвигается');
+    });
+
     it('у бесплатного объявления пишет «Даром»', () => {
         render(root, <ProductCard {...ad} />);
         expect(root.querySelector('.product-card__price')?.textContent).toBe('Даром');
