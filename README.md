@@ -7,7 +7,7 @@ Frontend-репозиторий проекта «Go&Get» команды «griGO
 - [Доска задач (YouGile)](https://ru.yougile.com/team/82999ec3673c/GOSH4LEEPS)
 - [Репозиторий бэкенда](https://github.com/go-park-mail-ru/2026_2_griGOry_leps)
 - [Макеты в Figma](https://www.figma.com/design/azXAN6gTvGAovlElu3VP3b/GoGET-%25E2%2580%2594-Team-Workspace?node-id=0-1&p=f&t=7sQMYz0HqS3QT7iN-0)
-- [Deploy](http://161.104.107.201:8001)
+- [GoGet](https://goget.pw)
 
 ## Участники команды
 
@@ -133,56 +133,110 @@ npm start
 
 Express раздаёт собранный фронт из `dist/` на `http://localhost:8001` (порт меняется переменной `PORT`). В этом режиме в `.env` бэкенда должно быть `FRONTEND_ORIGIN=http://localhost:8001`. Адрес API вшивается в сборку, поэтому после изменения `.env` нужно пересобрать проект.
 
-### Раздача через Nginx
+### Автовыкатка фронтенда
 
-На сервере нужен Nginx и include `/etc/nginx/goget/goget-api.conf`
+После пуша в `main` GitHub Actions запускает линтеры, тесты и сборку.
+Задача `deploy` передаёт ту же сборку на прод по SSH после успешных проверок.
+Выкатки идут последовательно. Перед загрузкой workflow сверяет коммит с текущим `main`.
+
+Nginx раздаёт сборку из `/opt/goget/frontend/current`. Эта ссылка указывает
+на проверенный релиз в `/opt/goget/frontend/releases/<SHA>`.
+После настройки локального порта Nginx установите приёмник из проверенного
+коммита:
+
+```bash
+sudo install -D -o root -g root -m 0755 deploy/frontend/install-release.py \
+    /opt/goget/frontend/bin/install-release.py
+```
+
+Используйте отдельного пользователя и SSH-ключ для автовыкатки фронта.
+Для пользователя `goget-frontend-deploy` выдайте через `visudo` доступ к
+установленному скрипту:
+
+```sudoers
+goget-frontend-deploy ALL=(root) NOPASSWD: /opt/goget/frontend/bin/install-release.py
+```
+
+В окружении GitHub Actions `production` ограничьте выкладки веткой `main`.
+Задайте `DEPLOY_HOST`, `DEPLOY_USER` и `DEPLOY_KNOWN_HOSTS` в переменных
+окружения, а `DEPLOY_SSH_KEY` сохраните как секрет окружения. В
+`DEPLOY_KNOWN_HOSTS` укажите проверенный SSH-ключ хоста.
+Продакшен-сборка обращается к API по `/api` на том же домене.
+
+Приёмник сохраняет сборку в каталоге её коммита и атомарно переключает
+`current`. Затем через `http://127.0.0.1:8089` проверяет главную, прямую ссылку,
+OnlineConf, service worker и JS-бандлы магазина и админки. Если проверка
+не проходит, приёмник возвращает предыдущую ссылку и завершает выкладку
+с ошибкой.
+
+### HTTPS и раздача через Nginx
+
+Установите Nginx версии 1.25.1 или новее с модулем HTTP/2 и Certbot.
+Домен `goget.pw` должен указывать на сервер, снаружи должны быть доступны
+порты 80 и 443. Подготовьте include `/etc/nginx/goget/goget-api.conf`
 из [инструкции бэкенда](https://github.com/go-park-mail-ru/2026_2_griGOry_leps/blob/main/deploy/backend/README.md#api-и-файлы-через-nginx).
 Он направляет API и загруженные файлы в gateway.
 
-Из чистого checkout проверенного коммита соберите и разместите фронтенд.
-Переменная сборки задаёт относительный API для сайта и OnlineConf.
+При первом выпуске сертификата включите временный сайт для ACME.
+Укажите контактный адрес администратора при запросе Certbot.
 
 ```bash
-(
-  set -e
-  npm ci
-  VITE_API_URL=/api npm run build
-  test -s dist/index.html
-  test -s dist/admin/index.html
-  test -s dist/serv_work.js
-
-  release=$(git rev-parse --short=12 HEAD)
-  base=/opt/goget/frontend
-  sudo install -d -m 0755 "$base/releases"
-  if ! sudo test -d "$base/releases/$release"; then
-    stage=$(sudo mktemp -d "$base/releases/.stage.XXXXXX")
-    sudo cp -a dist/. "$stage/"
-    sudo chown -R root:root "$stage"
-    sudo chmod 0755 "$stage"
-    sudo mv -T "$stage" "$base/releases/$release"
-  fi
-  sudo ln -sfn "$base/releases/$release" "$base/current.next"
-  sudo mv -Tf "$base/current.next" "$base/current"
-)
+sudo install -d -m 0755 /var/www/letsencrypt/.well-known/acme-challenge
+sudo install -m 0644 deploy/nginx/goget-acme.conf /etc/nginx/sites-available/goget-acme.conf
+sudo ln -sfn /etc/nginx/sites-available/goget-acme.conf /etc/nginx/sites-enabled/goget.conf
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/letsencrypt --cert-name goget.pw -d goget.pw
 ```
 
-В Ubuntu/Debian при первом подключении сайта установите конфиг:
+Включите HTTPS. Используйте один включённый файл для `goget.pw`, переключив
+ссылку с временного сайта на окончательный конфиг.
 
 ```bash
 sudo install -m 0644 deploy/nginx/goget.conf /etc/nginx/sites-available/goget.conf
 sudo ln -sfn /etc/nginx/sites-available/goget.conf /etc/nginx/sites-enabled/goget.conf
 sudo nginx -t && sudo systemctl reload nginx
+sudo install -m 0755 deploy/nginx/reload-after-renewal.sh \
+    /etc/letsencrypt/renewal-hooks/deploy/goget-reload-nginx
+sudo systemctl enable --now certbot.timer
+sudo certbot renew --cert-name goget.pw --dry-run --run-deploy-hooks
 ```
 
-Если этот домен уже обслуживает действующий `server`, перенесите в него
-`root`, `include` и правила `location`. Блок из репозитория слушает порт
-80 и подходит для проверки раздачи до подключения HTTPS.
+При ручной выкатке соберите чистый checkout с `VITE_API_URL=/api` и
+передайте архив в установленный приёмник. Для повторной сборки уже
+выложенного коммита используйте следующий коммит, чтобы не подменять
+содержимое существующего каталога релиза.
 
-Проверьте главную, прямую ссылку на объявление и её обновление,
-`/admin/`, `/serv_work.js`, `/api/health` и доступность загруженных фото.
-Отсутствующие JS, CSS и картинки должны возвращать 404.
-Для отката переключите `current` теми же двумя командами на каталог
-предыдущего релиза из `/opt/goget/frontend/releases`.
+```bash
+set -euo pipefail
+npm ci
+VITE_API_URL=/api npm run build
+tar -C dist -czf - . | sudo /opt/goget/frontend/bin/install-release.py "$(git rev-parse HEAD)"
+```
+
+Сохраните копию настроек бэкенда и ссылку на текущий релиз перед сменой
+публичного адреса. Для входа и оплаты выставьте на бэкенде `FRONTEND_ORIGIN=https://goget.pw`,
+`PUBLIC_URL=https://goget.pw`, `COOKIE_SECURE=true` по [инструкции бэкенда](https://github.com/go-park-mail-ru/2026_2_griGOry_leps/blob/main/deploy/backend/README.md#api-и-файлы-через-nginx).
+После проверки нового сайта остановите и отключите прежнюю службу Express.
+Только после освобождения порта 8001 включите редирект старых адресов:
+
+```bash
+sudo systemctl disable --now gogetfrontend.service
+sudo install -m 0644 deploy/nginx/goget-legacy.conf /etc/nginx/sites-available/goget-legacy.conf
+sudo ln -sfn /etc/nginx/sites-available/goget-legacy.conf /etc/nginx/sites-enabled/goget-legacy.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Проверьте, что `curl --http2 -I https://goget.pw/` получает HTTP/2, а
+`curl -fsS https://goget.pw/api/health` получает ответ API. Старый URL
+`http://goget.pw:8001/listing/<id>?from=demo` должен вернуть 308 на тот же
+путь и параметры через HTTPS. HTML и `/serv_work.js` должны отдавать
+`Cache-Control: no-cache`, файлы с хешем в `/assets/` — `immutable`.
+Отсутствующая статика должна отдавать 404.
+
+Если нужен откат перехода, восстановите предыдущие настройки бэкенда,
+переключите `/opt/goget/frontend/current` на прежний каталог релиза и
+перезапустите службы бэкенда. Отключите конфиг `goget-legacy.conf`,
+проверьте и перезагрузите Nginx, затем снова включите `gogetfrontend.service`.
 
 ### Скрипты
 

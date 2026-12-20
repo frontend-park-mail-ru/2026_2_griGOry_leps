@@ -6,6 +6,7 @@
     min-width: 0;
 
     &__title { margin: 0 0 24px; }
+    &__profile-link, &__mobile-header, &__back { display: none; }
     &__heading, &__subtitle, &__text { margin: 0; }
 
     &__grid {
@@ -29,7 +30,6 @@
         height: clamp(480px, 73dvh, 760px);
         padding: 12px;
         overflow: auto;
-
     }
 
     &__inbox-title {
@@ -92,24 +92,35 @@
     &__thread {
         height: clamp(480px, 73dvh, 760px);
         overflow: hidden;
+    }
 
-        &--empty {
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 20px;
-            text-align: center;
+    &__empty-state {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 20px;
+        text-align: center;
 
-            .chat-page__text { color: $color-text-secondary; }
-        }
+        .chat-page__text { color: $color-text-secondary; }
     }
 
     &__header, &__listing {
         display: flex;
+        flex-shrink: 0;
         gap: 12px;
         align-items: center;
         padding: 12px 20px;
         border-bottom: 1px solid $color-border;
+    }
+
+    &__peer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
     }
 
     &__peer-name {
@@ -143,14 +154,14 @@
 
     &__listing-link { flex-shrink: 0; }
 
-    &__link, &__back {
+    &__link {
         color: $goget-primary;
         text-decoration: none;
 
         &:hover { text-decoration: underline; }
     }
 
-    &__back { display: none; }
+    &__back-icon { transform: rotate(180deg); }
 
     &__history {
         flex: 1;
@@ -223,8 +234,11 @@
         color: $color-text-secondary;
     }
 
+    &__compose, &__read-only { flex-shrink: 0; }
+
     &__compose {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 6px;
         padding: 10px 16px;
         border-top: 1px solid $color-border;
@@ -254,6 +268,8 @@
     }
 
     &__error {
+        margin: 0;
+        overflow-wrap: anywhere;
         font-size: 0.8125rem;
         color: $color-status-error;
     }
@@ -262,29 +278,117 @@
         &__grid { grid-template-columns: minmax(170px, 0.9fr) minmax(0, 2fr); }
     }
 
-    @media (max-width: 760px) {
-        &__title { margin-bottom: 12px; }
+    @media (max-width: 760px), (max-width: 960px) and (pointer: coarse) {
+        &__profile-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            color: $goget-primary;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        &__title {
+            margin: 0 0 16px;
+            font-size: $mobile-title-size;
+            line-height: $mobile-title-leading;
+        }
 
         &__grid { display: block; }
 
         &__inbox {
             height: auto;
             min-height: 220px;
+            padding: 8px;
         }
 
-        &__header, &__listing, &__history { padding-inline: 12px; }
+        &__inbox-title, &__desktop-back { display: none; }
+        &__header, &__listing, &__history { padding-inline: 16px; }
+        &__header, &__listing { padding-block: 8px; }
+        &__listing-link {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        &__mobile-header {
+            display: flex;
+            padding: 8px 16px;
+            border-bottom: 1px solid $color-border;
+        }
+
+        &__peer {
+            gap: 8px;
+            margin-inline-start: auto;
+
+            .chat-page__avatar {
+                flex-basis: 36px;
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        &__peer-name {
+            overflow: hidden;
+            font-size: 1.125rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
 
         &__back {
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
+            display: grid;
+            flex: 0 0 44px;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: $radius-lg;
+
+            &:hover { background: $surface-1; }
+            &:focus-visible { outline: 2px solid $goget-primary; }
         }
 
         &__thread { display: none; }
 
+        &__compose {
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+
+            .chat-page__field { resize: none; }
+            .button { padding-inline: 12px; }
+        }
+
         &--open {
             .chat-page__title, .chat-page__inbox { display: none; }
-            .chat-page__thread { display: flex; }
+            .chat-page__thread {
+                position: fixed;
+                inset: var(--chat-viewport-top, 0) 0 auto;
+                display: flex;
+                height: var(--chat-height, 100dvh);
+                padding-top: env(safe-area-inset-top);
+                overflow: auto;
+                border: 0;
+                border-radius: 0;
+            }
+        }
+
+        @media (orientation: landscape) {
+            &__header, &__mobile-header, &__listing {
+                padding-block: 2px;
+            }
+
+            &__listing-image {
+                flex-basis: 28px;
+                width: 28px;
+                height: 28px;
+            }
+
+            &__history {
+                min-height: 96px;
+                padding-block: 6px;
+            }
+
+            &__compose {
+                padding-top: 4px;
+                padding-bottom: max(4px, env(safe-area-inset-bottom));
+            }
         }
     }
 }
@@ -293,14 +397,20 @@
     .profile-layout__inner:has(> .chat-page) > .profile-sidebar { display: none; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 960px) and (pointer: coarse) {
+    html:has(.chat-page--open) { overflow: hidden; }
+
+    .profile-layout:has(.chat-page) {
+        padding-top: 12px;
+        background: $surface-1;
+
+        .profile-layout__back { display: none; }
+    }
+
+    [data-layout]:has(.chat-page) > .footer { display: none; }
+
     [data-layout]:has(.chat-page--open) {
-        > .header, > .footer, .profile-layout__back { display: none; }
+        > .header { display: none; }
         .profile-layout { padding: 0; }
-        .profile-layout__inner { gap: 0; }
-        .chat-page__thread {
-            height: var(--chat-height, 100dvh);
-            border-radius: 0;
-        }
     }
 }
