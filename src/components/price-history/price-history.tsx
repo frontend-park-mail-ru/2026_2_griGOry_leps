@@ -159,18 +159,21 @@ export class PriceHistory extends Component<Props, State> {
             </div>
         );
 
+        const hasPrice = listing.is_free || listing.price !== null;
         const more = !full && points.length > 4;
         const total = points.length ? points[points.length - 1].kopecks - points[0].kopecks : 0;
         const rows = points.slice(more ? -3 : 0).reverse();
         return (
             <div>
-                {full && (
+                {full && hasPrice && (
                     <p class="price-history__summary">
                         Сейчас {priceText(listing)}
                         {total !== 0 && ` · ${total < 0 ? 'дешевле' : 'дороже'} на ${money(total)}`}
                     </p>
                 )}
-                {points.length < 2 && <p class="price-history__summary">Цена пока не менялась</p>}
+                {points.length < 2 && hasPrice && (
+                    <p class="price-history__summary">Цена пока не менялась</p>
+                )}
                 {!full && points.length > 1 && <PriceChart points={points.slice(-4)} />}
                 {rows.map(({ kopecks, date, delta }, index) => {
                     const i = points.length - index - 1;
@@ -211,7 +214,8 @@ export class PriceHistory extends Component<Props, State> {
                 </button>
                 {open && (
                     <dialog class={`price-history__panel price-history__panel--${view}`}
-                        aria-label="История цены" ref={el => { this.dialog = el as HTMLDialogElement | null; }}>
+                        aria-label="История цены" onCancel={this.close}
+                        ref={el => { this.dialog = el as HTMLDialogElement | null; }}>
                         <div class="price-history__body">
                             <header class="price-history__header">
                                 <h2 class="price-history__title">История цены</h2>

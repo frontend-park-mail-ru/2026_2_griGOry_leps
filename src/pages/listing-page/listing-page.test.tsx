@@ -59,6 +59,34 @@ function cleanup(root: HTMLElement) {
     root.remove();
 }
 
+it('показывает историю черновика без текущей цены и не сравнивает её с начальной', async () => {
+    const root = await openHistory({
+        status: 'draft', is_owner: true, price: null,
+        price_history: historyPoints('900', '800', '700', '600', '500'),
+    });
+    try {
+        expect(root.querySelector('.listing-price-card__price')?.textContent).toBe('Цена не указана');
+        expect(root.textContent).not.toContain('Цена снижена');
+        expect(root.querySelector('.price-history__row strong')?.textContent).toBe('500 ₽');
+        root.querySelector<HTMLButtonElement>('dialog .price-history__link')!.click();
+        await vi.waitFor(() => expect(root.querySelectorAll('.price-history__row')).toHaveLength(5));
+        expect(root.querySelector('.price-history__summary')).toBeNull();
+    } finally {
+        cleanup(root);
+    }
+});
+
+it('скрывает ссылку у черновика без цены и истории', () => {
+    const root = document.createElement('div');
+    const listing = makeListing({ status: 'draft', is_owner: true, price: null, price_history: [] });
+    render(root, <ListingPage listing={listing} similar={[]} user={null} />);
+    try {
+        expect(root.querySelector('.price-history__link')).toBeNull();
+    } finally {
+        cleanup(root);
+    }
+});
+
 it('показывает изменение до нуля, копейки и дату публикации', async () => {
     const root = await openHistory({ price: '0.00', is_free: true, price_history: historyPoints('100', '150.25', '0') });
     try {
@@ -71,6 +99,23 @@ it('показывает изменение до нуля, копейки и д�
         expect(root.textContent).toContain('Цена снижена');
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         await vi.waitFor(() => expect(root.querySelector('dialog')).toBeNull());
+    } finally {
+        cleanup(root);
+    }
+});
+
+it('после закрытия истории кнопкой «Назад» изменение размера окна не открывает её снова', async () => {
+    const root = await openHistory({ price_history: historyPoints('1700', '1500') });
+    try {
+        const trigger = root.querySelector<HTMLButtonElement>('.price-history__link')!;
+        root.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+        await vi.waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'));
+        window.dispatchEvent(new Event('resize'));
+        expect(root.querySelector('dialog')).toBeNull();
+        expect(document.activeElement).toBe(trigger);
+
+        trigger.click();
+        await vi.waitFor(() => expect(root.querySelector('dialog[open]')).toBeTruthy());
     } finally {
         cleanup(root);
     }
