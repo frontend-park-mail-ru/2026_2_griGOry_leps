@@ -115,6 +115,16 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         window.removeEventListener('focus', this.refreshStats);
     }
 
+    retryHistory = async () => {
+        const { id } = this.state.listing;
+        const { price, price_history, is_free, is_negotiable } = await getListing(id);
+        if (this.state.listing.id === id && Array.isArray(price_history)) {
+            this.setState(({ listing }) => ({
+                listing: { ...listing, price, price_history, is_free, is_negotiable },
+            }));
+        }
+    };
+
     refreshStats = async () => {
         if (document.hidden || this.refreshingStats) return;
         this.refreshingStats = true;
@@ -315,6 +325,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                     <aside class="listing-page__aside">
                         <ListingPriceCard
                             listing={listing}
+                            onRetryHistory={this.retryHistory}
                             busy={busy}
                             cartError={cartError}
                             onAddToCart={this.handleAddToCart}

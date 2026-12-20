@@ -19,7 +19,7 @@ const expires = '2099-12-17T12:00:00Z';
 function open(overrides: Partial<Listing> = {}) {
     const listing = { id: 7, title: 'Велосипед', price: '125.00', status: 'active', is_owner: true, ...overrides } as Listing;
     render(root, <ListingPriceCard listing={listing} busy={false} cartError=""
-        onAddToCart={vi.fn()} onBuyNow={vi.fn()} onClose={vi.fn()} onDelete={vi.fn()} />);
+        onAddToCart={vi.fn()} onBuyNow={vi.fn()} onClose={vi.fn()} onDelete={vi.fn()} onRetryHistory={vi.fn()} />);
 }
 
 function click(label: string) {

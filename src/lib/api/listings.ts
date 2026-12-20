@@ -14,6 +14,11 @@ export interface ListingPhoto extends UploadedPhoto {
     is_main: boolean;
 }
 
+export interface ListingPricePoint {
+    price: Price;
+    changed_at: string;
+}
+
 /** Объявление целиком (страница объявления) */
 export interface Listing {
     promoted_until?: string;
@@ -26,6 +31,7 @@ export interface Listing {
     description: string;
     photos: ListingPhoto[];
     price: Price | null;
+    price_history?: ListingPricePoint[];
     is_free: boolean;
     is_negotiable: boolean;
     condition: Condition | null;
