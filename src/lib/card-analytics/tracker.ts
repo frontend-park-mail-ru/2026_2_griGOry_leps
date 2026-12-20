@@ -111,6 +111,7 @@ export function startCardAnalytics(): () => void {
 
     const pauseAndFlush = () => {
         Array.from(impressionTimers.keys()).forEach(stopImpression);
+        Array.from(hoverTimers.keys()).forEach(stopHover);
         queue.flush(true);
     };
 

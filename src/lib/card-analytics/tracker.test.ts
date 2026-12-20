@@ -294,6 +294,19 @@ describe('наведения на карточки', () => {
         expect(sent()).toEqual([]);
     });
 
+    it('скрытие вкладки сбрасывает отсчёт наведения', async () => {
+        start();
+        const el = await mount(7);
+
+        pointer('pointerover', el, document.body);
+        vi.advanceTimersByTime(100);
+        setVisibility('hidden');
+        setVisibility('visible');
+        vi.advanceTimersByTime(300);
+
+        expect(sent()).toEqual([]);
+    });
+
     it('на устройстве без мыши наведений нет', async () => {
         mouse(false);
         start();
