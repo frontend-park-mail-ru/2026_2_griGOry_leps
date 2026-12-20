@@ -69,11 +69,16 @@
         }
     }
 
+    &__owner-actions,
     &__actions {
         display: flex;
         flex-direction: column;
         gap: 8px;
         margin-top: 4px;
+    }
+
+    &__owner-actions > &__actions {
+        margin-top: 0;
     }
 
     &__link {
@@ -132,6 +137,21 @@
         margin: 0;
         font-size: 0.8125rem;
         color: $color-status-error;
+    }
+
+    @include mobile {
+        &__owner-actions {
+            display: contents;
+        }
+
+        &__actions,
+        &__link {
+            display: none;
+        }
+
+        &__promotion {
+            order: 0;
+        }
     }
 }
 

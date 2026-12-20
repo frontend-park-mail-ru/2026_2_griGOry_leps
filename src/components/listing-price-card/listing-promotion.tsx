@@ -6,6 +6,7 @@ import {
     type Listing, type PromotionPayment, type PromotionPlan,
 } from '@/lib/api';
 import { plural } from '@/lib/core';
+import { invalidateHomeFeed } from '@/lib/listings';
 
 interface Props {
     listing: Listing;
@@ -88,8 +89,13 @@ export class ListingPromotion extends Component<Props, State> {
             if (!result.paid_at || !result.expires_at || !(Date.parse(result.expires_at) > Date.now())) {
                 throw new Error('Invalid promotion confirmation');
             }
+            invalidateHomeFeed();
             this.setState({ expiresAt: result.expires_at, success: true, payment: null, plans: [] });
-        } catch {
+        } catch (err) {
+            if (err instanceof ApiError && (err.status === 404 || err.status === 409)) {
+                this.setState({ payment: null, error: 'Платёж больше недоступен. Выберите тариф и перейдите к оплате заново.' });
+                return;
+            }
             this.setState({ error: 'Не удалось подтвердить оплату. Повторите попытку или обновите страницу.' });
         } finally {
             this.setState({ pending: false });
@@ -153,7 +159,8 @@ export class ListingPromotion extends Component<Props, State> {
         const { listing, disabled } = this.props;
         const { days, plans, pending, error, success } = this.state;
         const plan = plans.find(item => item.days === days);
-        const until = this.state.expiresAt ?? listing.promoted_until;
+        const until = listing.promoted_until && Date.parse(listing.promoted_until) > Date.now()
+            ? listing.promoted_until : this.state.expiresAt;
         if (until && Date.parse(until) > Date.now()) {
             const date = new Date(until).toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' });
             return <div class="listing-price-card__active-promotion">

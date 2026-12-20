@@ -3,7 +3,7 @@ import type { AdCard, User } from '@/lib/api';
 import { getListings } from '@/lib/api';
 import type { Category, Promo } from '@/lib/catalog';
 import { logWarn } from '@/lib/core';
-import { appendListingPage } from '@/lib/listings';
+import { appendListingPage, getSavedFeed, invalidateHomeFeed, saveFeed, type FeedState } from '@/lib/listings';
 import './home-page.scss';
 import { getUser, subscribe } from '@/lib/user';
 
@@ -108,18 +108,6 @@ export interface HomeData {
     productsError?: boolean;
 }
 
-interface FeedState {
-    items: AdCard[];
-    total: number;
-    cursor: string | null;
-    loading: boolean;
-    error: boolean;
-    complete: boolean;
-}
-
-const MAX_CACHED_FEEDS = 5;
-const feedsByEntry = new Map<number, FeedState>();
-
 let feedUserId = getUser()?.id ?? null;
 
 subscribe(user => {
@@ -127,24 +115,14 @@ subscribe(user => {
     if (nextUserId === feedUserId) return;
 
     feedUserId = nextUserId;
-    feedsByEntry.clear();
+    invalidateHomeFeed();
 });
-
-function saveFeed(position: number, state: FeedState) {
-    feedsByEntry.delete(position);
-    feedsByEntry.set(position, state);
-
-    if (feedsByEntry.size > MAX_CACHED_FEEDS) {
-        const oldest = feedsByEntry.keys().next();
-        if (!oldest.done) feedsByEntry.delete(oldest.value);
-    }
-}
 
 class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedState> {
     private readonly entryPosition: number = history.state?.routerPosition ?? 0;
     constructor(props: HomeData & { isGuest: boolean }) {
         super(props);
-        const saved = feedsByEntry.get(this.entryPosition);
+        const saved = getSavedFeed(this.entryPosition);
         if (typeof history.state?.scrollY === 'number' && saved && !saved.error) {
             this.state = { ...saved, loading: false };
             return;

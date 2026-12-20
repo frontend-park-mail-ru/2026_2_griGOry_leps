@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import { request, type Listing } from '@/lib/api';
+import { HomePage } from '@/pages/home-page/home-page';
+import { getSavedFeed, invalidateHomeFeed } from '@/lib/listings';
 import { ListingPriceCard } from './listing-price-card';
 
 vi.mock('@/lib/api/request', () => ({ request: vi.fn() }));
@@ -28,7 +30,48 @@ function click(label: string) {
 
 afterEach(() => {
     render(root, null);
+    invalidateHomeFeed();
+    history.replaceState({}, '', '/');
     vi.resetAllMocks();
+});
+
+it('при возврате на главную после оплаты показывает свежий порядок и отметку продвижения', async () => {
+    const user = { id: 1, email: 'user@example.com', first_name: 'Иван', phone: '', email_verified: true };
+    const card = { id: 7, title: 'Велосипед', price: '125.00', image_url: null, city: 'Москва',
+        has_delivery: false, created_at: '2026-11-01T10:00:00Z' };
+    const other = { ...card, id: 8 };
+    history.replaceState({ routerPosition: 3 }, '', '/');
+    render(root, <HomePage categories={[]} promos={[]} products={[other, card]} user={user} />);
+    render(root, null);
+    history.replaceState({ routerPosition: 4 }, '', '/listing/7');
+    vi.mocked(request).mockResolvedValueOnce(Response.json(plans))
+        .mockResolvedValueOnce(Response.json(payment))
+        .mockResolvedValueOnce(Response.json({}, { status: 500 }))
+        .mockResolvedValueOnce(Response.json({ ...payment, paid_at: '2099-12-10T12:00:00Z', expires_at: expires }));
+    open();
+    click('Продвинуть');
+    await vi.waitFor(() => expect(root.textContent).toContain('Перейти к оплате'));
+    click('Перейти к оплате');
+    await vi.waitFor(() => expect(root.textContent).toContain('Оплатить 199 ₽'));
+    click('Оплатить 199 ₽');
+    await vi.waitFor(() => expect(root.textContent).toContain('Повторить оплату'));
+    expect(getSavedFeed(3)?.items[0].id).toBe(8);
+    click('Повторить оплату');
+    await vi.waitFor(() => expect(root.textContent).toContain('Продвижение подключено'));
+    render(root, null);
+    history.replaceState({ routerPosition: 3, scrollY: 500 }, '', '/');
+    render(root, <HomePage categories={[]} promos={[]} products={[{ ...card, promoted: true }, other]} user={user} />);
+    const first = root.querySelector('.home-products .product-card');
+    expect(first?.getAttribute('data-ad-id')).toBe('7');
+    expect(first?.textContent).toContain('Продвигается');
+});
+
+it('оставляет кнопку и срок продвижения вне скрытых на телефоне действий', () => {
+    open();
+    const actions = root.querySelector('.listing-price-card__owner-actions')!;
+    expect(actions.querySelector(':scope > .promotion .listing-price-card__promote')).toBeTruthy();
+    open({ promoted_until: expires });
+    expect(actions.querySelector(':scope > .listing-price-card__active-promotion [role=status]')).toBeTruthy();
 });
 
 it('показывает условия, позволяет повторить оплату и восстанавливает дату после перезагрузки', async () => {
@@ -93,6 +136,34 @@ it('отклоняет карту 0002 без подтверждения, зат
     } finally {
         root.remove();
     }
+});
+
+it.each([404, 409])('после ошибки %i возвращает к тарифам и подтверждает новый платёж', async status => {
+    const next = { ...payment, payment_id: 13 };
+    vi.mocked(request)
+        .mockResolvedValueOnce(Response.json(plans))
+        .mockResolvedValueOnce(Response.json(payment))
+        .mockResolvedValueOnce(Response.json({}, { status }))
+        .mockResolvedValueOnce(Response.json(next))
+        .mockResolvedValueOnce(Response.json({ ...next, paid_at: '2099-12-10T12:00:00Z', expires_at: expires }));
+    open();
+    click('Продвинуть');
+    await vi.waitFor(() => expect(root.textContent).toContain('Перейти к оплате'));
+    click('Перейти к оплате');
+    await vi.waitFor(() => expect(root.textContent).toContain('Оплатить 199 ₽'));
+    click('Оплатить 199 ₽');
+    await vi.waitFor(() => expect(root.querySelector('[role=alert]')?.textContent).toContain('Платёж больше недоступен'));
+    expect(root.textContent).not.toContain('Повторить оплату');
+    expect(root.querySelectorAll('[name=promotion-plan]')).toHaveLength(3);
+    click('Перейти к оплате');
+    await vi.waitFor(() => expect(root.textContent).toContain('Оплатить 199 ₽'));
+    click('Оплатить 199 ₽');
+    await vi.waitFor(() => expect(root.textContent).toContain('Продвижение подключено'));
+    expect(vi.mocked(request).mock.calls.slice(2).map(([url]) => url)).toEqual([
+        '/listings/7/promotion/payments/12/confirm',
+        '/listings/7/promotion/payments?days=7',
+        '/listings/7/promotion/payments/13/confirm',
+    ]);
 });
 
 it.each(plans)('передаёт на оплату выбранный срок $days дн.', async ({ days, price_kopecks }) => {

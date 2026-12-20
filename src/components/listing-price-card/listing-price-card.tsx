@@ -37,17 +37,19 @@ export const ListingPriceCard = ({ listing, busy, cartError, onAddToCart, onBuyN
             )}
 
             {listing.is_owner ? (
-                <div class="listing-price-card__actions">
+                <div class="listing-price-card__owner-actions">
                     {listing.status !== 'sold' && (
                         <a href={`/listing/${listing.id}/edit`} data-link class="listing-price-card__link">Редактировать</a>
                     )}
                     {listing.status === 'active' && (
                         <ListingPromotion key={listing.id} listing={listing} disabled={busy} />
                     )}
-                    {listing.status === 'active' && (
-                        <Button text="Снять с продажи" variant="secondary" block disabled={busy} onClick={onClose} />
-                    )}
-                    <Button text="Удалить" variant="secondary" block disabled={busy} onClick={onDelete} />
+                    <div class="listing-price-card__actions">
+                        {listing.status === 'active' && (
+                            <Button text="Снять с продажи" variant="secondary" block disabled={busy} onClick={onClose} />
+                        )}
+                        <Button text="Удалить" variant="secondary" block disabled={busy} onClick={onDelete} />
+                    </div>
                 </div>
             ) : listing.status === 'active' && (
                 <div class="listing-price-card__actions">
