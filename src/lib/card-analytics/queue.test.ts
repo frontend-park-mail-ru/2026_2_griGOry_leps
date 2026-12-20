@@ -112,7 +112,7 @@ describe('очередь событий карточек', () => {
         expect(send.mock.calls.map(([batch]) => batch.events)).toEqual([[event(1)], [event(2)]]);
     });
 
-    it.each([0, 429, 500, 503])('при ответе %i события остаются в очереди и уходят повторно', async (status) => {
+    it.each([0, 429, 500, 503])('при ответе %i повторяет ту же пачку через 5 секунд', async (status) => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
         send.mockRejectedValueOnce(new ApiError(status));
         queue.push(event(1));
@@ -120,9 +120,72 @@ describe('очередь событий карточек', () => {
         await vi.advanceTimersByTimeAsync(0);
         queue.push(event(2));
 
-        await vi.advanceTimersByTimeAsync(5000);
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(send).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(send.mock.calls[1][0].events).toEqual([event(1)]);
 
-        expect(send.mock.calls.map(([batch]) => batch.events)).toEqual([[event(1)], [event(1), event(2)]]);
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(send.mock.calls.map(([batch]) => batch.events)).toEqual([[event(1)], [event(1)], [event(2)]]);
+    });
+
+    it('повторяет через 5, 10 и 20 секунд, а после третьего сбоя отбрасывает пачку', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        send.mockRejectedValue(new ApiError(500));
+        queue.push(event(1));
+        queue.flush();
+        await vi.advanceTimersByTimeAsync(0);
+
+        for (const [delay, calls] of [[5000, 2], [10000, 3], [20000, 4]]) {
+            await vi.advanceTimersByTimeAsync(delay - 1);
+            expect(send).toHaveBeenCalledTimes(calls - 1);
+            await vi.advanceTimersByTimeAsync(1);
+            expect(send).toHaveBeenCalledTimes(calls);
+        }
+        await vi.advanceTimersByTimeAsync(60000);
+        expect(send).toHaveBeenCalledTimes(4);
+
+        send.mockResolvedValue(undefined);
+        queue.push(event(2));
+        queue.flush();
+        expect(send.mock.calls[4][0].events).toEqual([event(2)]);
+    });
+
+    it('пока пачка ждёт повтора, новые запросы не уходят, даже если набралась полная пачка', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        send.mockRejectedValueOnce(new ApiError(503));
+        queue.push(event(1));
+        queue.flush();
+        await vi.advanceTimersByTimeAsync(0);
+
+        for (let i = 2; i <= 26; i++) queue.push(event(i));
+        queue.flush();
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(send).toHaveBeenCalledTimes(1);
+
+        await vi.advanceTimersByTimeAsync(1);
+        expect(send.mock.calls.map(([batch]) => batch.events.map((e) => e.listing_id))).toEqual([
+            [1],
+            [1],
+            Array.from({ length: 20 }, (_, i) => i + 2),
+        ]);
+    });
+
+    it('при уходе со страницы отправляет и пачку, которая ждёт повтора', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        send.mockRejectedValueOnce(new ApiError(0));
+        queue.push(event(1));
+        queue.flush();
+        await vi.advanceTimersByTimeAsync(0);
+        queue.push(event(2));
+
+        queue.flush(true);
+        await vi.advanceTimersByTimeAsync(60000);
+
+        expect(send.mock.calls.slice(1).map(([batch, options]) => [batch.events, options])).toEqual([
+            [[event(1)], { keepalive: true }],
+            [[event(2)], { keepalive: true }],
+        ]);
     });
 
     it('пачку, которую бэкенд отверг как неверную, не повторяет', async () => {
@@ -178,6 +241,19 @@ describe('очередь событий карточек', () => {
             [5, { keepalive: true }],
         ]);
         confirm();
+    });
+
+    it('если отправка при скрытии вкладки не удалась, события уходят через 5 секунд', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        send.mockRejectedValueOnce(new ApiError(0));
+        queue.push(event(1));
+        queue.flush(true);
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(send).toHaveBeenCalledTimes(1);
+
+        await vi.advanceTimersByTimeAsync(1);
+
+        expect(send.mock.calls[1]).toEqual([expect.objectContaining({ events: [event(1)] }), { keepalive: false }]);
     });
 
     it('ошибка отправки не выбрасывается', async () => {
