@@ -11,14 +11,11 @@ vi.mock('@/lib/api', async (original) => ({
 afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.clearAllMocks();
 });
 
-it.each([
-    [0, '0 просмотров'],
-    [12, '12 просмотров'],
-    [undefined, null],
-])('показывает на карточке покупателя только доступное число просмотров (%s)', (viewsCount, text) => {
-    const listing: Listing = {
+function makeListing(overrides: Partial<Listing>): Listing {
+    return {
         id: 7,
         title: 'Велосипед',
         category: null,
@@ -40,8 +37,37 @@ it.each([
         published_at: null,
         created_at: '2026-10-01T10:00:00Z',
         updated_at: '2026-10-01T10:00:00Z',
-        ...(viewsCount === undefined ? {} : { views_count: viewsCount }),
+        ...overrides,
     };
+}
+
+it('при возврате во вкладку обновляет срок продвижения и возвращает кнопку после окончания', async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const listing = makeListing({ is_owner: true });
+    vi.mocked(getListing)
+        .mockResolvedValueOnce({ ...listing, promoted_until: '2099-12-17T12:00:00Z' })
+        .mockResolvedValueOnce(listing);
+    const root = document.createElement('div');
+    render(root, <ListingPage listing={listing} similar={[]} user={null} />);
+    try {
+        expect(root.textContent).toContain('Продвинуть');
+        window.dispatchEvent(new Event('focus'));
+        await vi.waitFor(() => expect(root.querySelector('.listing-price-card__promotion')?.textContent).toContain('2099'));
+        expect(root.textContent).not.toContain('Продвинуть');
+        document.dispatchEvent(new Event('visibilitychange'));
+        await vi.waitFor(() => expect(root.textContent).toContain('Продвинуть'));
+        expect(root.querySelector('.listing-price-card__promotion')).toBeNull();
+    } finally {
+        render(root, null);
+    }
+});
+
+it.each([
+    [0, '0 просмотров'],
+    [12, '12 просмотров'],
+    [undefined, null],
+])('показывает на карточке покупателя только доступное число просмотров (%s)', (viewsCount, text) => {
+    const listing = makeListing(viewsCount === undefined ? {} : { views_count: viewsCount });
     const root = document.createElement('div');
     render(root, <ListingPage listing={listing} similar={[]} user={null} />);
 

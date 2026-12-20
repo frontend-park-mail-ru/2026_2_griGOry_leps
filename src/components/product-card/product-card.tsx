@@ -28,6 +28,7 @@ export const ProductCard = (props: ProductCardProps) => {
         <article class="product-card" data-ad-id={id} data-card-source={source}>
             <div class="product-card__img">
                 {src && <img class="product-card__photo" src={src} alt={title} loading="lazy" />}
+                {props.promoted && <span class="product-card__promotion">Продвигается</span>}
                 {href && <FavoriteButton card={props} compact />}
             </div>
             <div class="product-card__body">

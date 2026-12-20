@@ -2,6 +2,7 @@ import { Button } from '@/components/button/button';
 import { ListingCard } from '@/components/listing-card/listing-card';
 import type { Listing } from '@/lib/api';
 import { STATUS_LABELS, priceText } from '@/lib/listings';
+import { ListingPromotion } from './listing-promotion';
 import './listing-price-card.scss';
 
 export interface ListingPriceCardProps {
@@ -36,14 +37,19 @@ export const ListingPriceCard = ({ listing, busy, cartError, onAddToCart, onBuyN
             )}
 
             {listing.is_owner ? (
-                <div class="listing-price-card__actions">
+                <div class="listing-price-card__owner-actions">
                     {listing.status !== 'sold' && (
                         <a href={`/listing/${listing.id}/edit`} data-link class="listing-price-card__link">Редактировать</a>
                     )}
                     {listing.status === 'active' && (
-                        <Button text="Снять с продажи" variant="secondary" block disabled={busy} onClick={onClose} />
+                        <ListingPromotion key={listing.id} listing={listing} disabled={busy} />
                     )}
-                    <Button text="Удалить" variant="secondary" block disabled={busy} onClick={onDelete} />
+                    <div class="listing-price-card__actions">
+                        {listing.status === 'active' && (
+                            <Button text="Снять с продажи" variant="secondary" block disabled={busy} onClick={onClose} />
+                        )}
+                        <Button text="Удалить" variant="secondary" block disabled={busy} onClick={onDelete} />
+                    </div>
                 </div>
             ) : listing.status === 'active' && (
                 <div class="listing-price-card__actions">

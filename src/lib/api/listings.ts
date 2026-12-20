@@ -16,6 +16,7 @@ export interface ListingPhoto extends UploadedPhoto {
 
 /** Объявление целиком (страница объявления) */
 export interface Listing {
+    promoted_until?: string;
     activity?: { favorites: number; contacts: number; carts: number };
     views_count?: number;
     views_by_day?: { date: string; count: number }[];
@@ -96,6 +97,32 @@ export async function getProducts(): Promise<AdCard[]> {
 
 export async function getListing(id: number, recordView = false): Promise<Listing> {
     return json(await request(`/listings/${id}${recordView ? '?view=true' : ''}`));
+}
+
+export interface PromotionPayment {
+    payment_id: number;
+    listing_id: number;
+    price_kopecks: number;
+    duration_hours: number;
+    paid_at: string | null;
+    expires_at: string | null;
+}
+
+export interface PromotionPlan {
+    days: number;
+    price_kopecks: number;
+}
+
+export async function getPromotionPlans(): Promise<PromotionPlan[]> {
+    return json(await request('/listings/promotion/plans'));
+}
+
+export async function startPromotionPayment(id: number, days: number): Promise<PromotionPayment> {
+    return json(await request(`/listings/${id}/promotion/payments${query({ days })}`, { method: 'POST' }));
+}
+
+export async function confirmPromotionPayment(id: number, paymentId: number): Promise<PromotionPayment> {
+    return json(await request(`/listings/${id}/promotion/payments/${paymentId}/confirm`, { method: 'POST' }));
 }
 
 export type SearchFilters = Pick<
