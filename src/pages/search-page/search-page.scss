@@ -169,6 +169,15 @@
         }
     }
 
+    .product-card__promotion {
+        @include mobile {
+            inset: auto 4px 4px;
+            padding: 4px 2px;
+            font-size: 0.6875rem;
+            text-align: center;
+        }
+    }
+
     .product-card__delivery {
         @include mobile {
             display: none;

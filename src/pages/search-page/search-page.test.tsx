@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
-import { ApiError, getCategoryTree, searchListings } from '@/lib/api';
+import { ApiError, getCategoryTree, getListings, searchListings } from '@/lib/api';
 import { searchSettings, refreshSearchSettings } from '@/lib/search';
 import { SearchPage } from './search-page';
 import { closeFilters, filtersAreOpen, openFilters } from './filter-navigation';
@@ -10,6 +10,7 @@ vi.mock('@/lib/api', async (importOriginal) => {
     return {
         ...api,
         searchListings: vi.fn(),
+        getListings: vi.fn(),
         getCategoryTree: vi.fn().mockResolvedValue([]),
     };
 });
@@ -26,6 +27,7 @@ let root: HTMLElement;
 
 beforeEach(() => {
     search.mockReset();
+    vi.mocked(getListings).mockReset().mockResolvedValue({ items: [], total: 0, limit: 1, offset: 0 });
     vi.mocked(getCategoryTree).mockResolvedValue([]);
     settings.mockReturnValue({ max_query_length: null, price_sort_enabled: true });
     vi.mocked(refreshSearchSettings).mockReset().mockResolvedValue();
@@ -67,6 +69,39 @@ it('показывает загрузку, затем карточку со сс
         offset: 0,
         filters: {},
     });
+});
+
+const bike = {
+    id: 7,
+    title: 'Горный велосипед',
+    price: '15000.00',
+    is_free: false,
+    image_url: null,
+    city: 'Москва',
+    has_delivery: false,
+    created_at: '2026-11-01T10:00:00Z',
+};
+
+it('помечает карточки выдачи источником «search»', async () => {
+    search.mockResolvedValueOnce({ items: [bike, { ...bike, id: 8 }], total: 2, limit: 24, offset: 0 });
+
+    history.replaceState(null, '', '/search?q=велосипед');
+    render(root, <SearchPage />);
+
+    await vi.waitFor(() => expect(root.querySelectorAll('.product-card')).toHaveLength(2));
+    const sources = [...root.querySelectorAll<HTMLElement>('.product-card')].map((card) => card.dataset.cardSource);
+    expect(sources).toEqual(['search', 'search']);
+});
+
+it('помечает карточку-подсказку источником «search»', async () => {
+    search.mockResolvedValueOnce({ items: [], total: 0, limit: 24, offset: 0 });
+    vi.mocked(getListings).mockResolvedValueOnce({ items: [bike], total: 1, limit: 1, offset: 0 });
+
+    history.replaceState(null, '', '/search?q=горный+велосипед');
+    render(root, <SearchPage />);
+
+    await vi.waitFor(() => expect(root.querySelector('.search-page__suggestions .product-card')).not.toBeNull());
+    expect(root.querySelector<HTMLElement>('.search-page__suggestions .product-card')?.dataset.cardSource).toBe('search');
 });
 
 it('показывает сообщение, когда совпадений нет', async () => {

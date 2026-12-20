@@ -540,7 +540,7 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                     aria-busy={refreshingListings ? 'true' : undefined}
                 >
                     {listings.map((ad) => (
-                        <ProductCard key={ad.id} {...ad} href={`/listing/${ad.id}`} rating={sellerRating} />
+                        <ProductCard key={ad.id} {...ad} href={`/listing/${ad.id}`} rating={sellerRating} source="seller" />
                     ))}
                 </div>
                 {this.renderListingsTail()}
