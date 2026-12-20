@@ -1,5 +1,6 @@
 import { Component } from 'goget-vdom';
 import { navigate } from 'goget-router';
+import { clearFeedCache } from '@/lib/listings';
 import { ProductCard } from '@/components/product-card/product-card';
 import { ApiError, getListings, searchListings, type AdCard, type SearchFilters, type SearchSettings } from '@/lib/api';
 import { searchSettings, refreshSearchSettings, isPriceSort, queryLength, resetPriceSort, wasPriceSortReset } from '@/lib/search';
@@ -155,6 +156,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
             });
 
             if (id === this.requestId && searchResultsUrl() === url) {
+                if (query && page === 1) clearFeedCache();
                 this.setState({
                     status: 'ready',
                     items: result.items,

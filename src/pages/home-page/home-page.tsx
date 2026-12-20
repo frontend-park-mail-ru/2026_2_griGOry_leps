@@ -1,9 +1,9 @@
 import { Component, type Child, type VNode } from 'goget-vdom';
-import type { AdCard, User } from '@/lib/api';
+import type { AdCard } from '@/lib/api';
 import { getListings } from '@/lib/api';
 import type { Category, Promo } from '@/lib/catalog';
 import { logWarn } from '@/lib/core';
-import { appendListingPage } from '@/lib/listings';
+import { appendListingPage, clearFeedCache, getSavedFeed, saveFeed, type FeedState } from '@/lib/listings';
 import './home-page.scss';
 import { getUser, subscribe } from '@/lib/user';
 
@@ -99,26 +99,18 @@ class ScrollSection extends Component<ScrollSectionProps, { canPrev: boolean; ca
     }
 }
 
-export interface HomeData {
-    categories: Category[];
-    promos: Promo[];
+interface ProductsProps {
     products: AdCard[];
     productsTotal?: number;
     nextCursor?: string | null;
     productsError?: boolean;
 }
 
-interface FeedState {
-    items: AdCard[];
-    total: number;
-    cursor: string | null;
-    loading: boolean;
-    error: boolean;
-    complete: boolean;
+export interface HomeData extends ProductsProps {
+    categories: Category[];
+    promos: Promo[];
+    viewerId?: number;
 }
-
-const MAX_CACHED_FEEDS = 5;
-const feedsByEntry = new Map<number, FeedState>();
 
 let feedUserId = getUser()?.id ?? null;
 
@@ -127,24 +119,14 @@ subscribe(user => {
     if (nextUserId === feedUserId) return;
 
     feedUserId = nextUserId;
-    feedsByEntry.clear();
+    clearFeedCache();
 });
 
-function saveFeed(position: number, state: FeedState) {
-    feedsByEntry.delete(position);
-    feedsByEntry.set(position, state);
-
-    if (feedsByEntry.size > MAX_CACHED_FEEDS) {
-        const oldest = feedsByEntry.keys().next();
-        if (!oldest.done) feedsByEntry.delete(oldest.value);
-    }
-}
-
-class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedState> {
+class ProductsSection extends Component<ProductsProps, FeedState> {
     private readonly entryPosition: number = history.state?.routerPosition ?? 0;
-    constructor(props: HomeData & { isGuest: boolean }) {
+    constructor(props: ProductsProps) {
         super(props);
-        const saved = feedsByEntry.get(this.entryPosition);
+        const saved = getSavedFeed(this.entryPosition);
         if (typeof history.state?.scrollY === 'number' && saved && !saved.error) {
             this.state = { ...saved, loading: false };
             return;
@@ -191,7 +173,8 @@ class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedSta
 
         this.setState({ loading: true, error: false });
         try {
-            const page = await getListings(cursor ? { cursor } : { offset: items.length });
+            const params = cursor ? { cursor } : { offset: items.length };
+            const page = await getListings(items.length ? params : undefined);
             if (this.disposed) return;
 
             const state = {
@@ -216,9 +199,7 @@ class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedSta
             <div class="home-feed">
                 <section class="home-section">
                     <div class="home-section__head">
-                        <h2 class="home-section__title">
-                            {this.props.isGuest ? 'Популярное сейчас' : 'Рекомендуем для вас'}
-                        </h2>
+                        <h2 class="home-section__title">Для вас</h2>
                     </div>
 
                     <div
@@ -259,9 +240,7 @@ class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedSta
     }
 }
 
-export const HomePage = ({ categories, promos, products, productsTotal, nextCursor, productsError, user }: HomeData & { user: User | null }) => {
-    const isGuest = user === null;
-
+export const HomePage = ({ categories, promos, viewerId, ...feed }: HomeData) => {
     return (
         <div class="home">
             {categories.length > 0 ? (
@@ -288,18 +267,9 @@ export const HomePage = ({ categories, promos, products, productsTotal, nextCurs
                 {promos.map((promo) => <PromoCard key={promo.title} {...promo} />)}
             </section>
 
-            {isGuest && (
-                <section class="home-empty">
-                    <EmptyState
-                        title="Пока нет рекомендаций для вас"
-                        text="Разместите первое объявление или загляните позже — мы подберём то, что вам может понравиться"
-                        action={{ label: 'Разместить объявление', href: '/listing/new' }}
-                    />
-                </section>
+            {viewerId === getUser()?.id && (
+                <ProductsSection key={viewerId ?? 'guest'} {...feed} />
             )}
-
-            <ProductsSection key={user?.id ?? 'guest'} categories={categories} promos={promos} products={products} productsTotal={productsTotal}
-                nextCursor={nextCursor} productsError={productsError} isGuest={isGuest} />
         </div>
     );
 };

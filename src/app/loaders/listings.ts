@@ -4,10 +4,12 @@ import {
 } from '@/lib/api';
 import type { Category } from '@/lib/catalog';
 import { logWarn } from '@/lib/core';
+import { getUser } from '@/lib/user';
 import type { RouteParams } from 'goget-router';
 import type { HomeData } from '@/pages/home-page/home-page';
 
 export async function loadHome(): Promise<HomeData> {
+    const viewerId = getUser()?.id;
     const [categories, promos, productPage] = await Promise.all([
         getCategories().catch((err: unknown) => {
             logWarn('Не удалось загрузить категории:', err);
@@ -20,7 +22,7 @@ export async function loadHome(): Promise<HomeData> {
         }),
     ]);
     return {
-        categories, promos,
+        categories, promos, viewerId,
         products: productPage?.items ?? [],
         productsTotal: productPage?.total ?? 0,
         nextCursor: productPage?.next_cursor ?? null,

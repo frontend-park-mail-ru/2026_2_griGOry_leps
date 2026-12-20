@@ -33,28 +33,28 @@ const categories = [
 
 describe('HomePage', () => {
     it('оборачивает каждую карточку карусели в элемент home-section__item', () => {
-        render(root, <HomePage categories={categories} promos={[]} products={[]} user={null} />);
+        render(root, <HomePage categories={categories} promos={[]} products={[]} />);
 
         expect(root.querySelectorAll('.home-categories > .home-section__item > .category-card')).toHaveLength(2);
         expect(root.querySelectorAll('.home-products--empty > .empty-state')).toHaveLength(1);
     });
 
     it('размечает заголовки секций и иконки стрелок элементами блоков', () => {
-        render(root, <HomePage categories={categories} promos={[]} products={[]} user={null} />);
+        render(root, <HomePage categories={categories} promos={[]} products={[]} />);
 
         expect(root.querySelector('.home-section__title')?.textContent).toBe('Выберите категорию');
         expect(root.querySelectorAll('.arrow__icon')).toHaveLength(2);
     });
 
     it('ведёт каждую карточку ленты на страницу объявления', () => {
-        render(root, <HomePage categories={categories} promos={[]} products={[product(7), product(9)]} user={null} />);
+        render(root, <HomePage categories={categories} promos={[]} products={[product(7), product(9)]} />);
 
         const hrefs = [...root.querySelectorAll('.home-products a[data-link]')].map((a) => a.getAttribute('href'));
         expect(hrefs).toEqual(['/listing/7', '/listing/9']);
     });
 
     it('помечает карусели ключами прокрутки', () => {
-        render(root, <HomePage categories={categories} promos={[]} products={[product(7)]} user={null} />);
+        render(root, <HomePage categories={categories} promos={[]} products={[product(7)]} />);
 
         expect(root.querySelector<HTMLElement>('.home-categories')?.dataset.scrollKey).toBe('categories');
         expect(root.querySelector('.home-products[data-scroll-key]')).toBeNull();
@@ -65,7 +65,7 @@ describe('HomePage', () => {
             render(root, null);
             const state = back ? { routerPosition: position, scrollY: 500 } : { routerPosition: position };
             history.replaceState(state, '', '/');
-            render(root, <HomePage categories={categories} promos={[]} products={[product(id)]} user={null} />);
+            render(root, <HomePage categories={categories} promos={[]} products={[product(id)]} />);
             return root.querySelector('.home-products a[data-link]')?.getAttribute('href');
         }
 
@@ -85,14 +85,14 @@ describe('HomePage', () => {
         setUser(user);
         try {
             history.replaceState({ routerPosition: 7 }, '', '/');
-            render(root, <HomePage categories={categories} promos={[]} products={[product(11)]} user={user} />);
+            render(root, <HomePage categories={categories} promos={[]} products={[product(11)]} viewerId={user.id} />);
             render(root, null);
         } finally {
             clearUser();
         }
 
         history.replaceState({ routerPosition: 7, scrollY: 500 }, '', '/');
-        render(root, <HomePage categories={categories} promos={[]} products={[product(22)]} user={null} />);
+        render(root, <HomePage categories={categories} promos={[]} products={[product(22)]} />);
         expect(root.querySelector('.home-products a[data-link]')?.getAttribute('href')).toBe('/listing/22');
     });
 
@@ -101,7 +101,7 @@ describe('HomePage', () => {
             items: [product(2), product(3)], total: 3, limit: 24, offset: 0,
         });
         render(root, <HomePage categories={categories} promos={[]} products={[product(1), product(2)]}
-            productsTotal={3} nextCursor="cursor-1" user={null} />);
+            productsTotal={3} nextCursor="cursor-1" />);
 
         root.querySelector<HTMLButtonElement>('.home-feed-tail button')!.click();
         await tick();
@@ -114,7 +114,7 @@ describe('HomePage', () => {
         render(root, <div />);
         history.replaceState({ routerPosition: 0, scrollY: 500 }, '', '/');
         render(root, <HomePage categories={categories} promos={[]} products={[product(1)]}
-            productsTotal={3} nextCursor="cursor-1" user={null} />);
+            productsTotal={3} nextCursor="cursor-1" />);
         expect(root.querySelectorAll('.home-products a[data-link]')).toHaveLength(3);
     });
 
@@ -138,7 +138,7 @@ describe('HomePage', () => {
                 items: [product(1), product(2)], total: 2, limit: 24, offset: 0,
             });
             render(root, <HomePage categories={categories} promos={[]} products={[product(1)]}
-                productsTotal={2} nextCursor="cursor-1" user={null} />);
+                productsTotal={2} nextCursor="cursor-1" />);
 
             expect(observe).toHaveBeenCalledWith(root.querySelector('.home-feed-tail'));
             reachEnd();
@@ -161,7 +161,7 @@ describe('HomePage', () => {
             items: [product(2)], total: 2, limit: 24, offset: 0,
         });
         render(root, <HomePage categories={categories} promos={[]} products={[product(1)]}
-            productsTotal={2} nextCursor="cursor-1" user={null} />);
+            productsTotal={2} nextCursor="cursor-1" />);
 
         root.querySelector<HTMLButtonElement>('.home-feed-tail button')!.click();
         await tick();

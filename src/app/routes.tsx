@@ -54,7 +54,7 @@ export function registerRoutes(route: RouteRegistrar): void {
     route('/', {
         name: 'home',
         load: loadHome,
-        view: (data) => <HomePage {...data} user={getUser()} />,
+        view: (data) => <HomePage {...data} />,
     });
     
     route('/search', {
