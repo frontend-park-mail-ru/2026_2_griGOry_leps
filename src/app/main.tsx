@@ -151,7 +151,7 @@ async function start() {
 if (app) void start();
 
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/serv_work.js').catch((error) => {
+    navigator.serviceWorker.register('/serv_work.js', { updateViaCache: 'none' }).catch((error) => {
         logWarn('Не удалось зарегистрировать service worker:', error);
     });
 }

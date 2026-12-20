@@ -13,7 +13,7 @@ from urllib.request import urlopen
 
 
 ROOT = Path("/opt/goget/frontend")
-ORIGIN = "http://127.0.0.1:8001"
+ORIGIN = "http://127.0.0.1:8089"
 CHECKS = {
     "/": "index.html",
     "/profile/messages": "index.html",

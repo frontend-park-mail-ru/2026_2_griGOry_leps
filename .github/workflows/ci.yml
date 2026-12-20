@@ -38,7 +38,7 @@ jobs:
       - name: build
         run: npm run build
         env:
-          VITE_API_URL: ${{ vars.PRODUCTION_API_URL || 'http://goget.pw:8000/api' }}
+          VITE_API_URL: /api
 
       - name: Package frontend
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
