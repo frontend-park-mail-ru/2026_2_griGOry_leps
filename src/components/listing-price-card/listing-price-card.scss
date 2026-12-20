@@ -74,11 +74,16 @@
         }
     }
 
+    &__owner-actions,
     &__actions {
         display: flex;
         flex-direction: column;
         gap: 8px;
         margin-top: 4px;
+    }
+
+    &__owner-actions > &__actions {
+        margin-top: 0;
     }
 
     &__link {
@@ -111,9 +116,104 @@
         }
     }
 
+    &__promote {
+        @include button-orange;
+        width: 100%;
+    }
+
+    &__active-promotion {
+        display: contents;
+    }
+
+    &__promotion {
+        order: -1;
+        align-self: flex-start;
+        margin: 0;
+        padding: 5px 10px;
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        color: $goget-blue-hover;
+        background: #eaf2ff;
+        border-radius: $radius-sm;
+    }
+
     &__error {
         margin: 0;
         font-size: 0.8125rem;
+        color: $color-status-error;
+    }
+
+    @include mobile {
+        &__owner-actions {
+            display: contents;
+        }
+
+        &__actions,
+        &__link {
+            display: none;
+        }
+
+        &__promotion {
+            order: 0;
+        }
+    }
+}
+
+.promotion {
+    &__option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 72px;
+        padding: 12px 16px;
+        color: $color-text-strong;
+        font-weight: 600;
+        border: 1px solid $color-border;
+        border-radius: $radius-lg;
+
+        cursor: pointer;
+
+        &:has(.promotion__radio:checked) {
+            border-color: $goget-blue;
+            box-shadow: inset 0 0 0 1px $goget-blue;
+        }
+    }
+
+    &__radio {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: $goget-blue;
+    }
+
+    &__price {
+        margin-left: auto;
+        white-space: nowrap;
+    }
+
+    &__note {
+        display: block;
+        margin-top: 4px;
+        color: $color-text-secondary;
+        font-size: 0.875rem;
+        font-weight: 400;
+    }
+
+    &__total {
+        font-size: 1.125rem;
+    }
+
+    &__actions {
+        display: grid;
+        width: 100%;
+        gap: 12px;
+        text-align: center;
+    }
+
+    &__error {
+        margin: 0;
         color: $color-status-error;
     }
 }

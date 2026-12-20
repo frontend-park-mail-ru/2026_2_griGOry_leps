@@ -21,7 +21,7 @@ import {
 import { formatDay, logWarn, showToast } from '@/lib/core';
 import {
     CONDITION_LABELS, UNPAID_ORDER_TEXT, formatViews, hasUnpaidOrder, pickupLocation,
-    statusNotice,
+    invalidateHomeFeed, statusNotice,
 } from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
 import { canGoBack, goToLogin, navigate } from 'goget-router';
@@ -129,9 +129,12 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         if (document.hidden || this.refreshingStats) return;
         this.refreshingStats = true;
         try {
-            const { activity, views_count, views_by_day, is_owner } = await getListing(this.props.listing.id);
+            const { activity, views_count, views_by_day, is_owner, promoted_until } = await getListing(this.props.listing.id);
             if (this.statsTimer !== undefined && is_owner) {
-                this.setState(({ listing }) => ({ listing: { ...listing, activity, views_count, views_by_day } }));
+                if (promoted_until !== this.state.listing.promoted_until) invalidateHomeFeed();
+                this.setState(({ listing }) => ({
+                    listing: { ...listing, activity, views_count, views_by_day, promoted_until },
+                }));
             }
         } catch (err) {
             logWarn('Не удалось обновить статистику объявления:', err);
@@ -373,7 +376,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                         <h2 class="listing-page__similar-title">Похожие объявления</h2>
                         <div class="listing-page__similar-grid">
                             {similar.map((item) => (
-                                <ProductCard key={item.id} {...item} href={`/listing/${item.id}`} />
+                                <ProductCard key={item.id} {...item} href={`/listing/${item.id}`} source="listing" />
                             ))}
                         </div>
                     </section>

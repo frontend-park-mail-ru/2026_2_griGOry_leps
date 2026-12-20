@@ -28,6 +28,7 @@ export interface PageQuery {
 
 /** Карточка объявления в ленте, на странице продавца и в «Моих объявлениях» */
 export interface AdCard {
+    promoted?: boolean;
     id: number;
     title: string;
     /** Цена в рублях строкой, например "15000.00"; "0.00" при is_free */
