@@ -17,6 +17,13 @@ const ad: AdCard = {
 };
 
 describe('ProductCard', () => {
+    it('отмечает только продвигаемые объявления', () => {
+        render(root, <ProductCard {...ad} promoted />);
+        expect(root.textContent).toContain('Продвигается');
+        render(root, <ProductCard {...ad} />);
+        expect(root.textContent).not.toContain('Продвигается');
+    });
+
     it('у бесплатного объявления пишет «Даром»', () => {
         render(root, <ProductCard {...ad} />);
         expect(root.querySelector('.product-card__price')?.textContent).toBe('Даром');
@@ -38,5 +45,15 @@ describe('ProductCard', () => {
         render(root, <ProductCard {...ad} rating={4.8} />);
         expect(root.querySelector('.product-card__rating')?.textContent).toBe('4,8');
         expect(root.querySelector('.product-card__link')).toBeNull();
+    });
+
+    it('с источником помечает карточку для аналитики', () => {
+        render(root, <ProductCard {...ad} href="/listing/1" source="home" />);
+        expect(root.querySelector<HTMLElement>('.product-card')?.dataset.cardSource).toBe('home');
+    });
+
+    it('без источника карточка не помечена', () => {
+        render(root, <ProductCard {...ad} href="/listing/1" />);
+        expect(root.querySelector('.product-card')?.hasAttribute('data-card-source')).toBe(false);
     });
 });

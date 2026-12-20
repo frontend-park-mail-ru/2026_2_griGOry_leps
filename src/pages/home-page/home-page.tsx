@@ -3,7 +3,7 @@ import type { AdCard } from '@/lib/api';
 import { getListings } from '@/lib/api';
 import type { Category, Promo } from '@/lib/catalog';
 import { logWarn } from '@/lib/core';
-import { appendListingPage, clearFeedCache, getSavedFeed, saveFeed, type FeedState } from '@/lib/listings';
+import { appendListingPage, getSavedFeed, invalidateHomeFeed, saveFeed, type FeedState } from '@/lib/listings';
 import './home-page.scss';
 import { getUser, subscribe } from '@/lib/user';
 
@@ -119,7 +119,7 @@ subscribe(user => {
     if (nextUserId === feedUserId) return;
 
     feedUserId = nextUserId;
-    clearFeedCache();
+    invalidateHomeFeed();
 });
 
 class ProductsSection extends Component<ProductsProps, FeedState> {
@@ -207,7 +207,7 @@ class ProductsSection extends Component<ProductsProps, FeedState> {
                     >
                         {items.length > 0
                             ? items.map(product => (
-                                <ProductCard key={product.id} {...product} href={`/listing/${product.id}`} />
+                                <ProductCard key={product.id} {...product} href={`/listing/${product.id}`} source="home" />
                             ))
                             : error
                                 ? <EmptyState title="Не удалось загрузить объявления" text="Попробуйте ещё раз" />

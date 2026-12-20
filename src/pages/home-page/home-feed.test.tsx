@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import { loadHome, loadListingPage } from '@/app/loaders/listings';
-import { clearFeedCache, getSavedFeed } from '@/lib/listings';
+import { getSavedFeed, invalidateHomeFeed } from '@/lib/listings';
 import { clearUser, setUser } from '@/lib/user';
 import { SearchPage } from '@/pages/search-page/search-page';
 import { HomePage } from './home-page';
@@ -39,7 +39,7 @@ function mockFeed(searchDelay?: Promise<void>) {
 afterEach(() => {
     render(root, null);
     clearUser();
-    clearFeedCache();
+    invalidateHomeFeed();
     history.replaceState({}, '', '/');
     vi.unstubAllGlobals();
 });

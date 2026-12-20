@@ -281,6 +281,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                                         key={item.id}
                                         {...item}
                                         href={`/listing/${item.id}`}
+                                        source="search"
                                     />
                                 ))}
                             </div>
@@ -301,7 +302,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                                 </div>
                                 {state.suggestion && <section class="search-page__suggestions">
                                     <h2 class="search-page__suggestions-title">Возможно, вам понравится</h2>
-                                    <ProductCard {...state.suggestion} href={`/listing/${state.suggestion.id}`} />
+                                    <ProductCard {...state.suggestion} href={`/listing/${state.suggestion.id}`} source="search" />
                                 </section>}
                             </>
                         )}

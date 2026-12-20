@@ -17,3 +17,4 @@ export * from './orders';
 export * from './moderation';
 export * from './favorites';
 export * from './chats';
+export * from './analytics';

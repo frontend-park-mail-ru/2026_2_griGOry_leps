@@ -53,6 +53,13 @@ describe('HomePage', () => {
         expect(hrefs).toEqual(['/listing/7', '/listing/9']);
     });
 
+    it('помечает карточки ленты источником «home»', () => {
+        render(root, <HomePage categories={categories} promos={[]} products={[product(7), product(9)]} />);
+
+        const sources = [...root.querySelectorAll<HTMLElement>('.home-products .product-card')].map((card) => card.dataset.cardSource);
+        expect(sources).toEqual(['home', 'home']);
+    });
+
     it('помечает карусели ключами прокрутки', () => {
         render(root, <HomePage categories={categories} promos={[]} products={[product(7)]} />);
 
