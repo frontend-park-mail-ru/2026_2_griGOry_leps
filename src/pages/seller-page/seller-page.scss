@@ -51,6 +51,12 @@
         }
     }
 
+    &__share {
+        @include mobile-header-control;
+        margin-left: auto;
+        cursor: pointer;
+    }
+
     &__tabs {
         display: flex;
         gap: 32px;

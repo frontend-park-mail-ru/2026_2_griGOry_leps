@@ -106,6 +106,15 @@
         }
     }
 
+    &__share {
+        @include button-gray;
+        width: 100%;
+
+        @include mobile {
+            display: none;
+        }
+    }
+
     &__error {
         margin: 0;
         font-size: 0.8125rem;

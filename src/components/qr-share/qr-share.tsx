@@ -78,6 +78,12 @@ async function buildQr(url: string): Promise<QrImage> {
     return { size: qr.size, path, badge: { start, side } };
 }
 
+export const ShareIcon = () => (
+    <svg class="share-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
+    </svg>
+);
+
 const CloseIcon = () => (
     <svg class="qr-share__close-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" />
@@ -93,9 +99,11 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
     requestId = 0;
     timers: ReturnType<typeof setTimeout>[] = [];
     closeButton: HTMLButtonElement | null = null;
+    opener: HTMLElement | null = null;
 
     componentDidMount() {
         this.mounted = true;
+        this.opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         this.autoplay = !wasSeen(this.props.kind);
         document.addEventListener('keydown', this.handleKeyDown);
         document.body.classList.add('body--modal-open');
@@ -110,6 +118,7 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
         this.timers = [];
         document.removeEventListener('keydown', this.handleKeyDown);
         document.body.classList.remove('body--modal-open');
+        if (this.opener?.isConnected) this.opener.focus();
     }
 
     loadQr = async () => {
@@ -125,6 +134,11 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
             logWarn('Не удалось построить QR-код:', err);
             this.setState({ qr: { status: 'error' } });
         }
+    };
+
+    retry = () => {
+        this.closeButton?.focus();
+        void this.loadQr();
     };
 
     canShowKorobych(): boolean {
@@ -182,7 +196,7 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
             return (
                 <div class="qr-share__error" role="alert">
                     <p class="qr-share__error-text">Не получилось показать код</p>
-                    <button type="button" class="qr-share__retry" onClick={this.loadQr}>Повторить</button>
+                    <button type="button" class="qr-share__retry" onClick={this.retry}>Повторить</button>
                 </div>
             );
         }
@@ -239,7 +253,7 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
                             <button
                                 type="button"
                                 class="qr-share__help"
-                                disabled={!this.canShowKorobych()}
+                                disabled={!this.canShowKorobych() || step !== 0}
                                 onClick={this.showKorobych}
                             >Как отсканировать?</button>
                         )}

@@ -13,9 +13,12 @@ export interface ListingPriceCardProps {
     onWriteSeller?: () => void;
     onClose: () => void;
     onDelete: () => void;
+    onShare?: () => void;
 }
 
-export const ListingPriceCard = ({ listing, busy, cartError, onAddToCart, onBuyNow, onWriteSeller, onClose, onDelete }: ListingPriceCardProps) => {
+export const ListingPriceCard = ({
+    listing, busy, cartError, onAddToCart, onBuyNow, onWriteSeller, onClose, onDelete, onShare,
+}: ListingPriceCardProps) => {
     const negotiable = listing.is_negotiable && !listing.is_free;
 
     return (
@@ -55,6 +58,9 @@ export const ListingPriceCard = ({ listing, busy, cartError, onAddToCart, onBuyN
                                 Добавить в корзину
                             </button>
                         )}
+                    {onShare && (
+                        <button type="button" class="listing-price-card__share" onClick={onShare}>Поделиться объявлением</button>
+                    )}
                     {cartError && <p class="listing-price-card__error" role="alert">{cartError}</p>}
                 </div>
             )}

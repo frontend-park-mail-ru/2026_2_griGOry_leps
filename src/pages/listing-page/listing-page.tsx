@@ -12,6 +12,7 @@ import { ListingCard } from '@/components/listing-card/listing-card';
 import { ListingGallery } from '@/components/listing-gallery/listing-gallery';
 import { ListingViewsCard } from '@/components/listing-views/listing-views';
 import { ListingPriceCard } from '@/components/listing-price-card/listing-price-card';
+import { QrShareModal, ShareIcon } from '@/components/qr-share/qr-share';
 import { ListingSellerCard } from '@/components/listing-seller-card/listing-seller-card';
 import { ProductCard } from '@/components/product-card/product-card';
 import {
@@ -32,7 +33,7 @@ export interface ListingPageProps {
     user: User | null;
 }
 
-type Dialog = 'confirm-close' | 'close' | 'delete' | 'blocked' | 'chat-login' | null;
+type Dialog = 'confirm-close' | 'close' | 'delete' | 'blocked' | 'chat-login' | 'share' | null;
 
 const sellerChat = (id: number) => `/profile/messages/listing/${id}`;
 
@@ -238,6 +239,15 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 );
             case 'blocked':
                 return <DeleteBlockedModal onClose={this.closeDialog} />;
+            case 'share':
+                return (
+                    <QrShareModal
+                        kind="listing"
+                        url={new URL(`/listing/${listing.id}`, window.location.origin).href}
+                        name={listing.title || 'Без названия'}
+                        onClose={this.closeDialog}
+                    />
+                );
             default:
                 return null;
         }
@@ -256,19 +266,24 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: title }]} />
                 <header class="listing-page__mobile-head">
                     <a class="listing-page__back" href={listing.is_owner ? '/profile/listings' : '/'} data-link aria-label="Назад" onClick={backToPreviousPage}>←</a>
-                    <details class="listing-page__menu">
-                        <summary class="listing-page__more" aria-label="Действия с объявлением">⋯</summary>
-                        <div class="listing-page__options" onClick={(event: MouseEvent) => {
-                            (event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
-                        }}>
-                            {listing.is_owner ? <>
-                                {listing.status === 'active' && <button class="listing-page__option" type="button" onClick={() => this.openDialog('confirm-close')}>Снять с продажи</button>}
-                                <button class="listing-page__option" type="button" onClick={() => this.openDialog('delete')}>Удалить объявление</button>
-                            </> : <>
-                                <a class="listing-page__option" href={`/seller/${listing.seller.id}`} data-link>Профиль продавца</a>
-                            </>}
-                        </div>
-                    </details>
+                    <div class="listing-page__head-actions">
+                        <button class="listing-page__share" type="button" aria-label="Поделиться объявлением" onClick={() => this.openDialog('share')}>
+                            <ShareIcon />
+                        </button>
+                        <details class="listing-page__menu">
+                            <summary class="listing-page__more" aria-label="Действия с объявлением">⋯</summary>
+                            <div class="listing-page__options" onClick={(event: MouseEvent) => {
+                                (event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
+                            }}>
+                                {listing.is_owner ? <>
+                                    {listing.status === 'active' && <button class="listing-page__option" type="button" onClick={() => this.openDialog('confirm-close')}>Снять с продажи</button>}
+                                    <button class="listing-page__option" type="button" onClick={() => this.openDialog('delete')}>Удалить объявление</button>
+                                </> : <>
+                                    <a class="listing-page__option" href={`/seller/${listing.seller.id}`} data-link>Профиль продавца</a>
+                                </>}
+                            </div>
+                        </details>
+                    </div>
                 </header>
 
                 {notice && (
@@ -319,6 +334,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             onWriteSeller={this.handleWriteSeller}
                             onClose={() => this.openDialog('close')}
                             onDelete={() => this.openDialog('delete')}
+                            onShare={() => this.openDialog('share')}
                         />
                         {['active', 'sold', 'closed'].includes(listing.status) && (
                             <FavoriteButton

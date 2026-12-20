@@ -24,6 +24,7 @@ import { ProductCard } from '@/components/product-card/product-card';
 import { ReviewCard } from '@/components/review-card/review-card';
 import { RatingSummary } from '@/components/rating-summary/rating-summary';
 import { ReportSellerModal } from '@/components/report-seller-modal/report-seller-modal';
+import { QrShareModal, ShareIcon } from '@/components/qr-share/qr-share';
 import { Select } from '@/components/select/select';
 import { Skeleton } from '@/components/skeleton/skeleton';
 import { PageError } from '@/components/page-error/page-error';
@@ -62,6 +63,7 @@ export interface SellerPageState {
     reportOpen: boolean;
     reportPending: boolean;
     reportError: string;
+    qrOpen: boolean;
 }
 
 const LISTINGS_LIMIT = 60;
@@ -115,6 +117,7 @@ function initialState(): SellerPageState {
         reportOpen: false,
         reportPending: false,
         reportError: '',
+        qrOpen: false,
     };
 }
 
@@ -375,6 +378,14 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
         }
     };
 
+    openQr = () => {
+        this.setState({ qrOpen: true });
+    };
+
+    closeQr = () => {
+        this.setState({ qrOpen: false });
+    };
+
     openReport = () => {
         this.setState({ reportOpen: true, reportPending: false, reportError: '' });
     };
@@ -621,6 +632,7 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                     onShare={this.share}
                     onCopyLink={this.copyLink}
                     onReport={this.props.authorized && !own ? this.openReport : undefined}
+                    onShowQr={this.openQr}
                 />
                 {this.renderTabs()}
                 {tab === 'listings' && this.renderListings()}
@@ -630,7 +642,7 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
     }
 
     render() {
-        const { status, seller, reportOpen, reportPending, reportError } = this.state;
+        const { status, seller, reportOpen, reportPending, reportError, qrOpen } = this.state;
 
         if (status === 'error') {
             return (
@@ -649,6 +661,11 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                         if (canGoBack()) { event.preventDefault(); history.back(); }
                     }}>←</a>
                     Продавец
+                    {seller && (
+                        <button class="seller-page__share" type="button" aria-label="Поделиться профилем" onClick={this.openQr}>
+                            <ShareIcon />
+                        </button>
+                    )}
                 </header>
                 <Breadcrumbs
                     flush
@@ -656,6 +673,9 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                     items={[{ label: 'Главная', href: '/' }, { label: seller ? `Продавец ${seller.first_name}` : 'Продавец' }]}
                 />
                 {this.renderContent()}
+                {qrOpen && seller && (
+                    <QrShareModal kind="seller" url={this.pageUrl()} name={seller.first_name} onClose={this.closeQr} />
+                )}
                 {reportOpen && this.props.authorized && (
                     <ReportSellerModal
                         pending={reportPending}

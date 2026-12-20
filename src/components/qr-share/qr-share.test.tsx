@@ -248,4 +248,39 @@ describe('QrShareModal', () => {
 
         expect(vi.getTimerCount()).toBe(0);
     });
+
+    it('после показа Коробыча кнопка «Как отсканировать?» неактивна', async () => {
+        open();
+        await settle();
+        await korobychLoaded();
+        await vi.advanceTimersByTimeAsync(900);
+
+        expect(helpButton()?.disabled).toBe(true);
+    });
+
+    it('после закрытия возвращает фокус туда, откуда окно открыли', async () => {
+        const opener = document.createElement('button');
+        document.body.appendChild(opener);
+        opener.focus();
+        open();
+        await settle();
+
+        render(root, null);
+
+        expect(document.activeElement).toBe(opener);
+    });
+
+    it('после «Повторить» фокус остаётся в окне на крестике', async () => {
+        loader.mockRejectedValueOnce(new Error('chunk failed'));
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        open();
+        await settle();
+        const retry = [...root.querySelectorAll('button')].find((b) => b.textContent === 'Повторить')!;
+        retry.focus();
+
+        retry.click();
+        await settle();
+
+        expect(document.activeElement).toBe(root.querySelector('.qr-share__close'));
+    });
 });
