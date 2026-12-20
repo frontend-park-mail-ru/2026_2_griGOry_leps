@@ -11,7 +11,8 @@
     "packages/toast",
     "packages/forms",
     "packages/router",
-    "packages/vdom"
+    "packages/vdom",
+    "packages/qr"
   ],
   "scripts": {
     "build:packages": "tsc -b packages/tsconfig.build.json",
@@ -60,6 +61,7 @@
     "goget-toast": "0.1.0",
     "goget-forms": "0.1.0",
     "goget-router": "0.1.0",
-    "goget-vdom": "0.1.0"
+    "goget-vdom": "0.1.0",
+    "goget-qr": "0.1.0"
   }
 }
