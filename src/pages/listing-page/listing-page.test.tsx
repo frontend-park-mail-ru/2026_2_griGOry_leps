@@ -11,14 +11,11 @@ vi.mock('@/lib/api', async (original) => ({
 afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.clearAllMocks();
 });
 
-it.each([
-    [0, '0 просмотров'],
-    [12, '12 просмотров'],
-    [undefined, null],
-])('показывает на карточке покупателя только доступное число просмотров (%s)', (viewsCount, text) => {
-    const listing: Listing = {
+function makeListing(overrides: Partial<Listing>): Listing {
+    return {
         id: 7,
         title: 'Велосипед',
         category: null,
@@ -40,8 +37,111 @@ it.each([
         published_at: null,
         created_at: '2026-10-01T10:00:00Z',
         updated_at: '2026-10-01T10:00:00Z',
-        ...(viewsCount === undefined ? {} : { views_count: viewsCount }),
+        ...overrides,
     };
+}
+
+function historyPoints(...prices: string[]) {
+    return prices.map((price, i) => ({ price, changed_at: `2026-11-${10 + i}T12:00:00Z` }));
+}
+
+async function openHistory(overrides: Partial<Listing>) {
+    const root = document.createElement('div');
+    document.body.append(root);
+    render(root, <ListingPage listing={makeListing(overrides)} similar={[]} user={null} />);
+    root.querySelector<HTMLButtonElement>('.price-history__link')!.click();
+    await vi.waitFor(() => expect(root.querySelector('dialog[open]')).toBeTruthy());
+    return root;
+}
+
+function cleanup(root: HTMLElement) {
+    render(root, null);
+    root.remove();
+}
+
+it('показывает изменение до нуля, копейки и дату публикации', async () => {
+    const root = await openHistory({ price: '0.00', is_free: true, price_history: historyPoints('100', '150.25', '0') });
+    try {
+        expect(root.querySelectorAll('dialog circle')).toHaveLength(3);
+        const rows = root.querySelectorAll('.price-history__row');
+        expect(rows[0].textContent).toContain('Даром');
+        expect(rows[0].textContent).toContain('−150,25');
+        expect(rows[1].textContent).toContain('+50,25');
+        expect(rows[2].textContent).toContain('Размещено 10 ноября');
+        expect(root.textContent).toContain('Цена снижена');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await vi.waitFor(() => expect(root.querySelector('dialog')).toBeNull());
+    } finally {
+        cleanup(root);
+    }
+});
+
+it('показывает три изменения в превью и разницу с первой ценой в полном списке', async () => {
+    const root = await openHistory({ price_history: historyPoints('1000', '1200', '1400', '1300', '1500') });
+    try {
+        expect(root.querySelectorAll('.price-history__row')).toHaveLength(3);
+        expect(root.querySelectorAll('dialog circle')).toHaveLength(4);
+        const more = root.querySelector<HTMLButtonElement>('dialog .price-history__link')!;
+        expect(more.textContent).toContain('Показать все изменения (4)');
+        more.click();
+        await vi.waitFor(() => expect(root.querySelectorAll('.price-history__row')).toHaveLength(5));
+        expect(root.textContent).toContain('дороже на 500');
+        expect(root.textContent).not.toContain('Цена снижена');
+        document.body.click();
+        await vi.waitFor(() => expect(root.querySelector('dialog')).toBeNull());
+    } finally {
+        cleanup(root);
+    }
+});
+
+it('повторно получает историю без просмотра и обновляет цену карточки', async () => {
+    vi.mocked(getListing).mockResolvedValueOnce(makeListing({ price: '500', price_history: historyPoints('500') }));
+    const root = await openHistory({ price_history: [{ price: '500', changed_at: 'invalid' }] });
+    try {
+        expect(root.textContent).toContain('Не удалось загрузить историю цены');
+        root.querySelector<HTMLButtonElement>('dialog .price-history__link')!.click();
+        await vi.waitFor(() => expect(root.textContent).toContain('Цена пока не менялась'));
+        expect(getListing).toHaveBeenCalledWith(7);
+        expect(root.querySelector('.listing-price-card__price')?.textContent).toBe('500 ₽');
+        expect(root.querySelector('dialog svg')).toBeNull();
+    } finally {
+        cleanup(root);
+    }
+});
+
+it.each([historyPoints(), historyPoints('1500', '1500.00')].map(points => ({ points })))(
+    'не рисует график без изменений цены ($points)', async ({ points }) => {
+        const root = await openHistory({ price_history: points });
+        try {
+            expect(root.textContent).toContain('Цена пока не менялась');
+            expect(root.querySelector('dialog svg')).toBeNull();
+            expect(getListing).not.toHaveBeenCalled();
+        } finally {
+            cleanup(root);
+        }
+    },
+);
+
+it('различает изменения за один день и совпадающие метки времени', async () => {
+    const points = historyPoints('1300', '1400', '1500');
+    points[1].changed_at = points[0].changed_at;
+    points[2].changed_at = '2026-11-10T12:01:00Z';
+    const root = await openHistory({ price_history: points });
+    try {
+        expect(root.querySelector('time')?.textContent).toMatch(/\d{2}:01/);
+        const circles = root.querySelectorAll('dialog circle');
+        expect(circles[0].getAttribute('cx')).not.toBe(circles[1].getAttribute('cx'));
+    } finally {
+        cleanup(root);
+    }
+});
+
+it.each([
+    [0, '0 просмотров'],
+    [12, '12 просмотров'],
+    [undefined, null],
+])('показывает на карточке покупателя только доступное число просмотров (%s)', (viewsCount, text) => {
+    const listing = makeListing({ views_count: viewsCount });
     const root = document.createElement('div');
     render(root, <ListingPage listing={listing} similar={[]} user={null} />);
 
