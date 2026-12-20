@@ -139,6 +139,7 @@ describe('SellerPage', () => {
         expect(texts('.seller-page__chip')).toEqual(['Все · 12', 'Спорт и отдых · 10', 'Детские товары · 2']);
         expect(query('#seller-sort').textContent).toBe('Сначала новые');
         expect(root.querySelectorAll('.product-card')).toHaveLength(12);
+        expect([...root.querySelectorAll<HTMLElement>('.product-card')].every((card) => card.dataset.cardSource === 'seller')).toBe(true);
         expect(query('.product-card__meta').textContent).toBe('Москва · размещено сегодня');
         expect(query<HTMLAnchorElement>('.product-card__link').getAttribute('href')).toBe(`/listing/${ad(1).id}`);
         expect(query('.product-card__rating').textContent).toBe('4,8');

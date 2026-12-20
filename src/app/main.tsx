@@ -27,6 +27,7 @@ import type { PageView, Page } from '@/app/page';
 import { handleLogout } from '@/app/auth';
 import { registerRoutes } from '@/app/routes';
 import { setFavoritesUser, subscribeFavorites } from '@/lib/favorites';
+import { startCardAnalytics } from '@/lib/card-analytics';
 
 const app = document.getElementById('app')!;
 
@@ -145,6 +146,7 @@ async function start() {
     });
 
     registerRoutes(route);
+    startCardAnalytics();
     initRouter();
 }
 

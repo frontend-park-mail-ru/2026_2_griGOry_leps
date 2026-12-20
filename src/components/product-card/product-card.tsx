@@ -1,5 +1,5 @@
 import { FavoriteButton } from '@/components/favorite-button/favorite-button';
-import { assetUrl, type AdCard } from '@/lib/api';
+import { assetUrl, type AdCard, type CardSource } from '@/lib/api';
 import { formatPosted, formatPrice, formatRating } from '@/lib/core';
 import './product-card.scss';
 
@@ -13,18 +13,19 @@ export interface ProductCardProps extends AdCard {
     href?: string;
     rating?: number;
     availabilityLabel?: string;
+    source?: CardSource;
 }
 
 export const ProductCard = (props: ProductCardProps) => {
     const {
         id, title, price, is_free: isFree, image_url: imageUrl, has_delivery: hasDelivery, city, created_at: createdAt,
-        href, rating,
+        href, rating, source,
     } = props;
     const src = assetUrl(imageUrl);
     const meta = [city, createdAt ? formatPosted(createdAt) : ''].filter(Boolean).join(' · ');
 
     return (
-        <article class="product-card" data-ad-id={id}>
+        <article class="product-card" data-ad-id={id} data-card-source={source}>
             <div class="product-card__img">
                 {src && <img class="product-card__photo" src={src} alt={title} loading="lazy" />}
                 {href && <FavoriteButton card={props} compact />}

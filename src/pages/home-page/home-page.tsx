@@ -226,7 +226,7 @@ class ProductsSection extends Component<HomeData & { isGuest: boolean }, FeedSta
                     >
                         {items.length > 0
                             ? items.map(product => (
-                                <ProductCard key={product.id} {...product} href={`/listing/${product.id}`} />
+                                <ProductCard key={product.id} {...product} href={`/listing/${product.id}`} source="home" />
                             ))
                             : error
                                 ? <EmptyState title="Не удалось загрузить объявления" text="Попробуйте ещё раз" />

@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
     ApiError, addToCart, assetUrl, checkResetToken, createOrder, deleteListing, getListing, getMe, getSearchSettings, login, logout,
-    newIdempotencyKey, onSessionExpired, requestPasswordReset, resetCsrfToken, resetPassword, uploadListingPhoto,
+    newIdempotencyKey, onSessionExpired, prepareCardEvents, requestPasswordReset, resetCsrfToken, resetPassword, sendCardEvents,
+    uploadListingPhoto,
+    type CardEventsBatch,
 } from '.';
 
 interface Call {
@@ -9,6 +11,7 @@ interface Call {
     method: string;
     headers: Headers;
     body: unknown;
+    keepalive?: boolean;
 }
 
 type Reply = { status?: number; body?: unknown; headers?: Record<string, string> };
@@ -30,6 +33,7 @@ beforeEach(() => {
             method: init.method ?? 'GET',
             headers: new Headers(init.headers),
             body: init.body,
+            keepalive: init.keepalive,
         };
         calls.push(call);
         const reply = replies.shift();
@@ -206,6 +210,59 @@ describe('запросы', () => {
         } finally {
             vi.unstubAllGlobals();
         }
+    });
+});
+
+describe('аналитика карточек', () => {
+    const batch: CardEventsBatch = {
+        session_id: 'session-1',
+        pointer: 'mouse',
+        events: [{ type: 'impression', listing_id: 42, source: 'home', at: '2026-12-15T10:00:00.000Z' }],
+    };
+
+    it('sendCardEvents шлёт пачку событий POST-запросом с keepalive', async () => {
+        replies.push(csrf('t1'), () => ({ status: 204 }));
+
+        await sendCardEvents(batch, { keepalive: true });
+
+        expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['GET /csrf', 'POST /analytics/card-events']);
+        expect(JSON.parse(calls[1].body as string)).toEqual(batch);
+        expect(calls[1].keepalive).toBe(true);
+        expect(calls[1].headers.get('X-CSRF-Token')).toBe('t1');
+    });
+
+    it('prepareCardEvents заранее получает CSRF-токен, и отправка при уходе со страницы обходится без /csrf', async () => {
+        replies.push(csrf('t1'), () => ({ status: 204 }));
+
+        prepareCardEvents();
+        await flush();
+        await sendCardEvents(batch, { keepalive: true });
+
+        expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['GET /csrf', 'POST /analytics/card-events']);
+        expect(calls[1].headers.get('X-CSRF-Token')).toBe('t1');
+    });
+
+    it('ошибка предварительной загрузки токена не выбрасывается', async () => {
+        replies.push(() => {
+            throw new Error('offline');
+        });
+
+        expect(() => prepareCardEvents()).not.toThrow();
+        await flush();
+    });
+
+    it('без keepalive шлёт обычный запрос', async () => {
+        replies.push(csrf('t1'), () => ({ status: 204 }));
+
+        await sendCardEvents(batch);
+
+        expect(calls[1].keepalive).toBe(false);
+    });
+
+    it('ошибка бэка при отправке событий — ApiError', async () => {
+        replies.push(csrf('t1'), () => ({ status: 500, body: { error: 'internal error' } }));
+
+        await expect(sendCardEvents(batch)).rejects.toBeInstanceOf(ApiError);
     });
 });
 

@@ -169,7 +169,7 @@ export class CategoryPage extends Component<{ slug: string }, CategoryState> {
                                 ? 'category-page__grid'
                                 : 'category-page__grid category-page__grid--leaf'}>
                                 {items.map((item) => (
-                                    <ProductCard key={item.id} {...item} href={`/listing/${item.id}`} />
+                                    <ProductCard key={item.id} {...item} href={`/listing/${item.id}`} source="category" />
                                 ))}
                             </div>
                         )}

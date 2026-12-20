@@ -24,7 +24,7 @@ class SuggestedFavorite extends Component<object, { card?: AdCard }> {
         const { card } = this.state;
         return card ? <section>
             <h2 class="favorites-page__subtitle">Возможно, вам понравится</h2>
-            <div class="favorites-page__grid"><ProductCard {...card} href={`/listing/${card.id}`} /></div>
+            <div class="favorites-page__grid"><ProductCard {...card} href={`/listing/${card.id}`} source="favorites" /></div>
         </section> : null;
     }
 }
@@ -67,7 +67,7 @@ export class FavoritesPage extends Component {
                     <div class="favorites-page__grid">
                         {Array.from(cards.values(), card => (
                             <div key={card.id} class={card.status === 'active' ? undefined : 'favorites-page__unavailable'}>
-                                <ProductCard {...card} href={`/listing/${card.id}`}
+                                <ProductCard {...card} href={`/listing/${card.id}`} source="favorites"
                                     availabilityLabel={card.status === 'active' ? undefined : card.status === 'sold' ? 'Продано' : 'Снято с продажи'} />
                             </div>
                         ))}
