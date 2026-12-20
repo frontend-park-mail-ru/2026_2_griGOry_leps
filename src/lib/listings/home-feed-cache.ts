@@ -11,12 +11,25 @@ export interface FeedState {
 
 const MAX_CACHED_FEEDS = 5;
 const feedsByEntry = new Map<number, FeedState>();
+let pendingInterests = 0;
 
 export function invalidateHomeFeed() {
     feedsByEntry.clear();
 }
 
+export async function trackFeedInterest<T>(request: Promise<T>, affectsFeed: (result: T) => boolean = () => true) {
+    pendingInterests++;
+    try {
+        const result = await request;
+        if (affectsFeed(result)) invalidateHomeFeed();
+        return result;
+    } finally {
+        pendingInterests--;
+    }
+}
+
 export function getSavedFeed(position: number) {
+    if (pendingInterests > 0) return undefined;
     return feedsByEntry.get(position);
 }
 

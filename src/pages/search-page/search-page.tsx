@@ -1,5 +1,6 @@
 import { Component } from 'goget-vdom';
 import { navigate } from 'goget-router';
+import { trackFeedInterest } from '@/lib/listings';
 import { ProductCard } from '@/components/product-card/product-card';
 import { ApiError, getListings, searchListings, type AdCard, type SearchFilters, type SearchSettings } from '@/lib/api';
 import { searchSettings, refreshSearchSettings, isPriceSort, queryLength, resetPriceSort, wasPriceSortReset } from '@/lib/search';
@@ -147,12 +148,13 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
         }
 
         try {
-            const result = await searchListings({
+            const request = searchListings({
                 q: query,
                 limit: pageSize,
                 offset: (page - 1) * pageSize,
                 filters,
             });
+            const result = await (query && page === 1 ? trackFeedInterest(request) : request);
 
             if (id === this.requestId && searchResultsUrl() === url) {
                 this.setState({

@@ -14,6 +14,7 @@ import {
     setErrorHandler,
     initRouter,
     recheckGuards,
+    resolveRoute,
     type RouteParams,
     type RouteOptions,
 } from 'goget-router';
@@ -139,7 +140,8 @@ async function start() {
     onSessionExpired(() => {
         if (!getUser()) return;
         clearUser();
-        recheckGuards();
+        if (location.pathname === '/') void resolveRoute();
+        else recheckGuards();
     });
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && getUser()) getMe().catch(() => null);

@@ -4,10 +4,13 @@ import {
 } from '@/lib/api';
 import type { Category } from '@/lib/catalog';
 import { logWarn } from '@/lib/core';
+import { trackFeedInterest } from '@/lib/listings';
+import { getUser } from '@/lib/user';
 import type { RouteParams } from 'goget-router';
 import type { HomeData } from '@/pages/home-page/home-page';
 
 export async function loadHome(): Promise<HomeData> {
+    const viewerId = getUser()?.id;
     const [categories, promos, productPage] = await Promise.all([
         getCategories().catch((err: unknown) => {
             logWarn('Не удалось загрузить категории:', err);
@@ -20,7 +23,7 @@ export async function loadHome(): Promise<HomeData> {
         }),
     ]);
     return {
-        categories, promos,
+        categories, promos, viewerId,
         products: productPage?.items ?? [],
         productsTotal: productPage?.total ?? 0,
         nextCursor: productPage?.next_cursor ?? null,
@@ -35,7 +38,8 @@ export async function loadCategories(): Promise<{ categories: Category[] }> {
 export async function loadListing(id: string, recordView = false): Promise<Listing | null> {
     if (!/^\d+$/.test(id)) return null;
     try {
-        return await getListing(Number(id), recordView);
+        const request = getListing(Number(id), recordView);
+        return await (recordView ? trackFeedInterest(request, listing => !listing.is_owner) : request);
     } catch (err) {
         if (err instanceof ApiError && err.status === 404) return null;
         throw err;

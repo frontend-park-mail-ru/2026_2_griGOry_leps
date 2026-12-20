@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import { request, type Listing } from '@/lib/api';
+import { clearUser, setUser } from '@/lib/user';
 import { HomePage } from '@/pages/home-page/home-page';
 import { getSavedFeed, invalidateHomeFeed } from '@/lib/listings';
 import { ListingPriceCard } from './listing-price-card';
@@ -30,6 +31,7 @@ function click(label: string) {
 
 afterEach(() => {
     render(root, null);
+    clearUser();
     invalidateHomeFeed();
     history.replaceState({}, '', '/');
     vi.resetAllMocks();
@@ -37,11 +39,12 @@ afterEach(() => {
 
 it('при возврате на главную после оплаты показывает свежий порядок и отметку продвижения', async () => {
     const user = { id: 1, email: 'user@example.com', first_name: 'Иван', phone: '', email_verified: true };
+    setUser(user);
     const card = { id: 7, title: 'Велосипед', price: '125.00', image_url: null, city: 'Москва',
         has_delivery: false, created_at: '2026-11-01T10:00:00Z' };
     const other = { ...card, id: 8 };
     history.replaceState({ routerPosition: 3 }, '', '/');
-    render(root, <HomePage categories={[]} promos={[]} products={[other, card]} user={user} />);
+    render(root, <HomePage categories={[]} promos={[]} products={[other, card]} viewerId={user.id} />);
     render(root, null);
     history.replaceState({ routerPosition: 4 }, '', '/listing/7');
     vi.mocked(request).mockResolvedValueOnce(Response.json(plans))
@@ -60,7 +63,7 @@ it('при возврате на главную после оплаты пока
     await vi.waitFor(() => expect(root.textContent).toContain('Продвижение подключено'));
     render(root, null);
     history.replaceState({ routerPosition: 3, scrollY: 500 }, '', '/');
-    render(root, <HomePage categories={[]} promos={[]} products={[{ ...card, promoted: true }, other]} user={user} />);
+    render(root, <HomePage categories={[]} promos={[]} products={[{ ...card, promoted: true }, other]} viewerId={user.id} />);
     const first = root.querySelector('.home-products .product-card');
     expect(first?.getAttribute('data-ad-id')).toBe('7');
     expect(first?.textContent).toContain('Продвигается');
