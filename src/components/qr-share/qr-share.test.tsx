@@ -63,7 +63,7 @@ describe('QrShareModal', () => {
         open();
         await settle();
 
-        expect(root.querySelector('[role="dialog"]')?.getAttribute('aria-labelledby')).toBe('qr-share-title');
+        expect(root.querySelector('dialog')?.getAttribute('aria-labelledby')).toBe('qr-share-title');
         expect(root.querySelector('#qr-share-title')?.textContent).toBe('Поделиться объявлением');
         expect(root.querySelector('.qr-share__name')?.textContent).toBe('Велосипед Stels Navigator 500');
         expect(root.querySelector('.qr-share__code')?.getAttribute('aria-label')).toBe('QR-код со ссылкой на объявление');
@@ -231,12 +231,34 @@ describe('QrShareModal', () => {
         expect(onClose).not.toHaveBeenCalled();
 
         close.click();
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        const dialog = root.querySelector('dialog')!;
+        const cancel = new Event('cancel', { cancelable: true });
+        expect(dialog.open).toBe(true);
+        dialog.dispatchEvent(cancel);
+        expect(cancel.defaultPrevented).toBe(true);
         root.querySelector<HTMLElement>('.qr-share')!.click();
         expect(onClose).toHaveBeenCalledTimes(3);
 
         render(root, null);
         expect(document.body.classList.contains('body--modal-open')).toBe(false);
+    });
+
+    it('зацикливает Tab и Shift+Tab между доступными кнопками окна', async () => {
+        open();
+        await settle();
+        await korobychLoaded();
+        const close = root.querySelector<HTMLButtonElement>('.qr-share__close')!;
+        const help = helpButton()!;
+
+        close.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Tab', shiftKey: true, bubbles: true, cancelable: true,
+        }));
+        expect(document.activeElement).toBe(help);
+
+        help.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Tab', bubbles: true, cancelable: true,
+        }));
+        expect(document.activeElement).toBe(close);
     });
 
     it('если закрыть окно до подсказки, Коробыч не считается показанным', async () => {

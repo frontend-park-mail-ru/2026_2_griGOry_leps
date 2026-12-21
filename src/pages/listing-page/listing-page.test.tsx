@@ -318,12 +318,17 @@ it('кнопка «Поделиться объявлением» под корз
     render(root, null);
 });
 
-it('иконка «Поделиться» в мобильной шапке открывает окно с QR и есть у владельца', async () => {
+it('владелец может открыть QR с десктопа и из мобильной шапки', async () => {
     const root = document.createElement('div');
     document.body.replaceChildren(root);
     render(root, <ListingPage listing={shareListing({ is_owner: true })} similar={[]} user={null} />);
 
-    expect(root.querySelector('.listing-price-card__share')).toBeNull();
+    const desktopShare = root.querySelector<HTMLButtonElement>('.listing-price-card__owner-actions .listing-price-card__share')!;
+    desktopShare.click();
+    await vi.waitFor(() => expect(root.querySelector('.qr-share__code')).not.toBeNull());
+    root.querySelector<HTMLButtonElement>('.qr-share__close')!.click();
+    await vi.waitFor(() => expect(root.querySelector('.qr-share')).toBeNull());
+
     const icon = root.querySelector<HTMLButtonElement>('.listing-page__share')!;
     expect(icon.getAttribute('aria-label')).toBe('Поделиться объявлением');
     expect(icon.nextElementSibling?.classList.contains('listing-page__menu')).toBe(true);

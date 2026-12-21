@@ -98,6 +98,7 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
     mounted = false;
     requestId = 0;
     timers: ReturnType<typeof setTimeout>[] = [];
+    dialog: HTMLDialogElement | null = null;
     closeButton: HTMLButtonElement | null = null;
     opener: HTMLElement | null = null;
 
@@ -105,7 +106,10 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
         this.mounted = true;
         this.opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         this.autoplay = !wasSeen(this.props.kind);
-        document.addEventListener('keydown', this.handleKeyDown);
+        if (this.dialog) {
+            if (typeof this.dialog.showModal === 'function') this.dialog.showModal();
+            else this.dialog.open = true;
+        }
         document.body.classList.add('body--modal-open');
         this.closeButton?.focus();
         void this.loadQr();
@@ -116,7 +120,7 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
         this.requestId++;
         this.timers.forEach((timer) => clearTimeout(timer));
         this.timers = [];
-        document.removeEventListener('keydown', this.handleKeyDown);
+        if (this.dialog?.open && typeof this.dialog.close === 'function') this.dialog.close();
         document.body.classList.remove('body--modal-open');
         if (this.opener?.isConnected) this.opener.focus();
     }
@@ -177,8 +181,22 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
         this.setState({ korobych: 'failed' });
     };
 
-    handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') this.props.onClose();
+    handleCancel = (e: Event) => {
+        e.preventDefault();
+        this.props.onClose();
+    };
+
+    handleTabKey = (e: KeyboardEvent) => {
+        if (e.key !== 'Tab' || !this.dialog) return;
+
+        const buttons = this.dialog.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        const boundary = e.shiftKey ? first : last;
+        if (!boundary || document.activeElement !== boundary) return;
+
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
     };
 
     handleOverlayClick = (e: MouseEvent) => {
@@ -225,8 +243,15 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
         const withKorobych = korobych !== 'failed' && qr.status !== 'error';
 
         return (
-            <div class="qr-share" onClick={this.handleOverlayClick}>
-                <div class="qr-share__dialog" role="dialog" aria-modal="true" aria-labelledby="qr-share-title">
+            <dialog
+                class="qr-share"
+                aria-labelledby="qr-share-title"
+                ref={el => { this.dialog = el as HTMLDialogElement | null; }}
+                onCancel={this.handleCancel}
+                onKeyDown={this.handleTabKey}
+                onClick={this.handleOverlayClick}
+            >
+                <div class="qr-share__dialog">
                     <span class="qr-share__handle" aria-hidden="true" />
                     <h2 class="qr-share__title" id="qr-share-title">{texts.title}</h2>
                     <button type="button" class="qr-share__close" aria-label="Закрыть" ref={this.setCloseButton} onClick={onClose}>
@@ -263,7 +288,7 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
                         )}
                     </div>
                 </div>
-            </div>
+            </dialog>
         );
     }
 }

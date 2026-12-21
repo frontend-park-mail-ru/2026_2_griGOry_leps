@@ -27,6 +27,9 @@ export const ListingPriceCard = ({
     const hasPrice = listing.is_free || listing.price !== null;
     const hasHistory = (points?.length ?? 0) > 0;
     const reduced = hasPrice && (points?.at(-1)?.delta ?? 0) < 0;
+    const shareButton = onShare && (
+        <button type="button" class="listing-price-card__share" onClick={onShare}>Поделиться объявлением</button>
+    );
 
     return (
         <ListingCard class="listing-price-card">
@@ -63,6 +66,7 @@ export const ListingPriceCard = ({
                         )}
                         <Button text="Удалить" variant="secondary" block disabled={busy} onClick={onDelete} />
                     </div>
+                    {shareButton}
                 </div>
             ) : listing.status === 'active' && (
                 <div class="listing-price-card__actions">
@@ -74,9 +78,7 @@ export const ListingPriceCard = ({
                                 Добавить в корзину
                             </button>
                         )}
-                    {onShare && (
-                        <button type="button" class="listing-price-card__share" onClick={onShare}>Поделиться объявлением</button>
-                    )}
+                    {shareButton}
                     {cartError && <p class="listing-price-card__error" role="alert">{cartError}</p>}
                 </div>
             )}
