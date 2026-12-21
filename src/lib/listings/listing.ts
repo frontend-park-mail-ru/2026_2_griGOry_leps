@@ -27,6 +27,11 @@ export function formatViews(count: number): string {
     return `${count.toLocaleString('ru-RU')} ${plural(count, ['просмотр', 'просмотра', 'просмотров'])}`;
 }
 
+export function isPublicListing(listing: Listing): boolean {
+    if (listing.status === 'active' || listing.status === 'sold') return true;
+    return listing.status === 'closed' && listing.published_at !== null;
+}
+
 export function statusNotice(listing: Listing): string {
     if (listing.is_owner) {
         switch (listing.status) {

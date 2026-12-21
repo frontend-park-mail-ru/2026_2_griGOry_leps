@@ -1,11 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
-import { getListing, type Listing } from '@/lib/api';
+import { addToCart, getListing, type Listing, type User } from '@/lib/api';
 import { ListingPage } from './listing-page';
 
 vi.mock('@/lib/api', async (original) => ({
     ...(await original<typeof import('@/lib/api')>()),
     getListing: vi.fn(),
+    addToCart: vi.fn(),
 }));
 
 afterEach(() => {
@@ -329,5 +330,44 @@ it('иконка «Поделиться» в мобильной шапке от�
 
     icon.click();
     await vi.waitFor(() => expect(root.querySelector('#qr-share-title')?.textContent).toBe('Поделиться объявлением'));
+    render(root, null);
+});
+
+it.each([
+    ['черновика', { status: 'draft' }],
+    ['объявления на проверке', { status: 'moderation' }],
+    ['отклонённого объявления', { status: 'rejected', published_at: '2026-10-02T10:00:00Z' }],
+    ['снятого до публикации', { status: 'closed' }],
+] as [string, Partial<Listing>][])('у %s кнопок «Поделиться» нет', (_, overrides) => {
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    render(root, <ListingPage listing={shareListing({ is_owner: true, ...overrides })} similar={[]} user={null} />);
+
+    expect(root.querySelector('.listing-page__share')).toBeNull();
+    expect(root.querySelector('.listing-price-card__share')).toBeNull();
+    render(root, null);
+});
+
+it('снятым после публикации объявлением можно поделиться', () => {
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    render(root, <ListingPage listing={shareListing({ status: 'closed', published_at: '2026-10-02T10:00:00Z' })} similar={[]} user={null} />);
+
+    expect(root.querySelector('.listing-page__share')).not.toBeNull();
+    render(root, null);
+});
+
+it('окно с QR закрывается, пока товар добавляется в корзину', async () => {
+    vi.mocked(addToCart).mockReturnValue(new Promise(() => {}));
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    render(root, <ListingPage listing={shareListing()} similar={[]} user={{ id: 1 } as User} />);
+
+    [...root.querySelectorAll('button')].find((b) => b.textContent === 'Добавить в корзину')!.click();
+    root.querySelector<HTMLButtonElement>('.listing-page__share')!.click();
+    await vi.waitFor(() => expect(root.querySelector('.qr-share')).not.toBeNull());
+
+    root.querySelector<HTMLButtonElement>('.qr-share__close')!.click();
+    await vi.waitFor(() => expect(root.querySelector('.qr-share')).toBeNull());
     render(root, null);
 });

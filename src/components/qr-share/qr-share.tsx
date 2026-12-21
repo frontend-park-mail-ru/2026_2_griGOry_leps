@@ -152,16 +152,20 @@ export class QrShareModal extends Component<QrShareModalProps, QrShareModalState
     showKorobych = () => {
         if (this.started || !this.canShowKorobych()) return;
         this.started = true;
-        markSeen(this.props.kind);
 
         if (prefersReducedMotion()) {
-            this.setState({ step: 2 });
+            this.showHint();
             return;
         }
         this.timers.push(
             setTimeout(() => this.setState({ step: 1 }), PAUSE_MS),
-            setTimeout(() => this.setState({ step: 2 }), PAUSE_MS + STEP_MS + GAP_MS),
+            setTimeout(this.showHint, PAUSE_MS + STEP_MS + GAP_MS),
         );
+    };
+
+    showHint = () => {
+        markSeen(this.props.kind);
+        this.setState({ step: 2 });
     };
 
     handleKorobychLoad = () => {

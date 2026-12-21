@@ -239,6 +239,19 @@ describe('QrShareModal', () => {
         expect(document.body.classList.contains('body--modal-open')).toBe(false);
     });
 
+    it('если закрыть окно до подсказки, Коробыч не считается показанным', async () => {
+        open();
+        await settle();
+        await korobychLoaded();
+        await vi.advanceTimersByTimeAsync(899);
+
+        expect(localStorage.getItem('goget:korobych:listing')).toBeNull();
+        render(root, null);
+        await vi.advanceTimersByTimeAsync(2000);
+
+        expect(localStorage.getItem('goget:korobych:listing')).toBeNull();
+    });
+
     it('закрытие во время анимации не оставляет таймеров', async () => {
         open();
         await settle();

@@ -22,7 +22,7 @@ import {
 import { formatDay, logWarn, showToast } from '@/lib/core';
 import {
     CONDITION_LABELS, UNPAID_ORDER_TEXT, formatViews, hasUnpaidOrder, pickupLocation,
-    invalidateHomeFeed, statusNotice,
+    invalidateHomeFeed, isPublicListing, statusNotice,
 } from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
 import { canGoBack, goToLogin, navigate } from 'goget-router';
@@ -149,7 +149,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
     };
 
     closeDialog = () => {
-        if (this.state.busy) return;
+        if (this.state.busy && this.state.dialog !== 'share') return;
         this.setState({ dialog: null, dialogError: '' });
     };
 
@@ -273,6 +273,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
         const notice = statusNotice(listing);
         const specs = listingSpecs(listing);
         const viewsCount = listing.views_count;
+        const shareable = isPublicListing(listing);
 
         return (
             <div class="listing-page">
@@ -280,9 +281,11 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                 <header class="listing-page__mobile-head">
                     <a class="listing-page__back" href={listing.is_owner ? '/profile/listings' : '/'} data-link aria-label="Назад" onClick={backToPreviousPage}>←</a>
                     <div class="listing-page__head-actions">
-                        <button class="listing-page__share" type="button" aria-label="Поделиться объявлением" onClick={() => this.openDialog('share')}>
-                            <ShareIcon />
-                        </button>
+                        {shareable && (
+                            <button class="listing-page__share" type="button" aria-label="Поделиться объявлением" onClick={() => this.openDialog('share')}>
+                                <ShareIcon />
+                            </button>
+                        )}
                         <details class="listing-page__menu">
                             <summary class="listing-page__more" aria-label="Действия с объявлением">⋯</summary>
                             <div class="listing-page__options" onClick={(event: MouseEvent) => {
@@ -348,7 +351,7 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                             onWriteSeller={this.handleWriteSeller}
                             onClose={() => this.openDialog('close')}
                             onDelete={() => this.openDialog('delete')}
-                            onShare={() => this.openDialog('share')}
+                            onShare={shareable ? () => this.openDialog('share') : undefined}
                         />
                         {['active', 'sold', 'closed'].includes(listing.status) && (
                             <FavoriteButton
