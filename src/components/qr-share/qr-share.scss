@@ -1,0 +1,345 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.share-icon {
+    display: block;
+    fill: none;
+    stroke: $color-text-secondary;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@keyframes qr-share-hint {
+    from {
+        opacity: 0;
+    }
+}
+
+.qr-share {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    overflow: hidden;
+    background-color: rgba(20, 20, 23, 0.5);
+    border: 0;
+
+    &:not([open]) {
+        display: none;
+    }
+
+    &::backdrop {
+        background: transparent;
+    }
+
+    &__dialog {
+        position: relative;
+        width: min(720px, 100%);
+        height: min(528px, calc(100vh - 32px));
+        height: min(528px, calc(100dvh - 32px));
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        background-color: $surface-0;
+        border-radius: $radius-xl;
+
+        &::after {
+            position: absolute;
+            top: 527px;
+            width: 1px;
+            height: 1px;
+            content: '';
+        }
+    }
+
+    &__handle {
+        display: none;
+    }
+
+    &__title {
+        position: absolute;
+        top: 22px;
+        right: 88px;
+        left: 4.44%;
+        margin: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-family: $font-body;
+        font-weight: 700;
+        font-size: 28px;
+        line-height: 32px;
+        color: $color-text-strong;
+    }
+
+    &__close {
+        position: absolute;
+        top: 16px;
+        right: 22px;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 10px;
+        background: none;
+        border: none;
+        border-radius: $radius-lg;
+        cursor: pointer;
+        transition: background-color $timing-animation-short;
+
+        &:hover {
+            background-color: $surface-1;
+        }
+    }
+
+    &__close-icon {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: #1e1e1e;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+    }
+
+    &__hint {
+        position: absolute;
+        top: 72px;
+        left: 4.44%;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: 296px;
+        min-height: 82px;
+        margin: 0;
+        padding: 13px 16px;
+        font-family: $font-body;
+        font-size: 16px;
+        line-height: 22px;
+        color: $white;
+        background-color: $color-text-strong;
+        border-radius: $radius-xl;
+        animation: qr-share-hint 0.3s ease-out;
+    }
+
+    &__hint-lead {
+        font-weight: 500;
+    }
+
+    &__korobych {
+        position: absolute;
+        top: 162px;
+        left: -49.44%;
+        height: 345px;
+        width: 48.89%;
+        pointer-events: none;
+        transition: left 0.3s ease-out;
+
+        &--step-1 {
+            left: -20.83%;
+        }
+
+        &--step-2 {
+            left: 2.22%;
+        }
+    }
+
+    &__korobych-image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: left bottom;
+    }
+
+    &__card {
+        position: absolute;
+        top: 88px;
+        left: 54.51%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 40.98%;
+        aspect-ratio: 1;
+        padding: 4.38%;
+        background-color: $surface-0;
+        border: 1px solid $color-border;
+        border-radius: $radius-xl;
+    }
+
+    &__code {
+        display: block;
+        width: 100%;
+        height: 100%;
+        fill: $color-text-strong;
+    }
+
+    &__badge-plate {
+        fill: $surface-0;
+        stroke: $color-border;
+        stroke-width: 0.15;
+    }
+
+    &__skeleton {
+        @include skeleton;
+        width: 100%;
+        height: 100%;
+    }
+
+    &__error {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+    }
+
+    &__error-text {
+        margin: 0;
+        font-family: $font-body;
+        font-size: 16px;
+        line-height: 22px;
+        color: $color-text-secondary;
+    }
+
+    &__retry {
+        @include button-gray;
+    }
+
+    &__name {
+        position: absolute;
+        top: 400px;
+        left: 54.44%;
+        max-width: 40.98%;
+        margin: 0;
+        overflow: hidden;
+        font-family: $font-body;
+        font-weight: 500;
+        font-size: 16px;
+        line-height: 22px;
+        color: $color-text-strong;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__help {
+        @include button-gray;
+        position: absolute;
+        top: 444px;
+        left: 54.44%;
+        box-sizing: border-box;
+        width: 41.11%;
+        height: 46px;
+    }
+
+    @include mobile {
+        align-items: flex-end;
+        padding: 0;
+
+        &__dialog {
+            width: 100%;
+            height: auto;
+            max-height: 100vh;
+            max-height: 100dvh;
+            padding-bottom: env(safe-area-inset-bottom);
+
+            &::after {
+                display: none;
+            }
+            border-radius: $radius-2xl $radius-2xl 0 0;
+        }
+
+        &__handle {
+            display: block;
+            width: 36px;
+            height: 4px;
+            margin: 16px auto 0;
+            background-color: $color-border;
+            border-radius: 2px;
+        }
+
+        &__title {
+            position: static;
+            white-space: normal;
+            margin: 12px 56px 16px 16px;
+            font-size: 20px;
+            line-height: 26px;
+        }
+
+        &__close {
+            top: 13px;
+            right: 12px;
+        }
+
+        &__stage {
+            position: relative;
+            height: 396px;
+        }
+
+        &__hint {
+            top: 8px;
+            right: 4.1%;
+            left: 4.1%;
+            width: auto;
+        }
+
+        &__korobych {
+            top: 112px;
+            left: -48.21%;
+            width: 47.18%;
+            height: 180px;
+
+            &--step-1 {
+                left: -20%;
+            }
+
+            &--step-2 {
+                left: 2.05%;
+            }
+        }
+
+        &__card {
+            top: 116px;
+            left: 51.15%;
+            width: min(44.62%, 200px);
+            padding: min(3.72%, 16px);
+        }
+
+        &__name {
+            display: none;
+        }
+
+        &__help {
+            top: 332px;
+            right: 16px;
+            left: 16px;
+            width: auto;
+            height: 48px;
+            font-weight: 500;
+            font-size: 16px;
+            line-height: 22px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__korobych {
+            transition: none;
+        }
+
+        &__hint {
+            animation: none;
+        }
+    }
+}

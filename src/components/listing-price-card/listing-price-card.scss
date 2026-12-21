@@ -116,6 +116,15 @@
         }
     }
 
+    &__share {
+        @include button-gray;
+        width: 100%;
+
+        @include mobile {
+            display: none;
+        }
+    }
+
     &__promote {
         @include button-orange;
         width: 100%;

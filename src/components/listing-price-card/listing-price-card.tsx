@@ -15,17 +15,21 @@ export interface ListingPriceCardProps {
     onWriteSeller?: () => void;
     onClose: () => void;
     onDelete: () => void;
+    onShare?: () => void;
     onRetryHistory: () => Promise<void>;
 }
 
 export const ListingPriceCard = ({
-    listing, busy, cartError, onAddToCart, onBuyNow, onWriteSeller, onClose, onDelete, onRetryHistory,
+    listing, busy, cartError, onAddToCart, onBuyNow, onWriteSeller, onClose, onDelete, onShare, onRetryHistory,
 }: ListingPriceCardProps) => {
     const negotiable = listing.is_negotiable && !listing.is_free;
     const points = readHistory(listing.price_history);
     const hasPrice = listing.is_free || listing.price !== null;
     const hasHistory = (points?.length ?? 0) > 0;
     const reduced = hasPrice && (points?.at(-1)?.delta ?? 0) < 0;
+    const shareButton = onShare && (
+        <button type="button" class="listing-price-card__share" onClick={onShare}>Поделиться объявлением</button>
+    );
 
     return (
         <ListingCard class="listing-price-card">
@@ -62,6 +66,7 @@ export const ListingPriceCard = ({
                         )}
                         <Button text="Удалить" variant="secondary" block disabled={busy} onClick={onDelete} />
                     </div>
+                    {shareButton}
                 </div>
             ) : listing.status === 'active' && (
                 <div class="listing-price-card__actions">
@@ -73,6 +78,7 @@ export const ListingPriceCard = ({
                                 Добавить в корзину
                             </button>
                         )}
+                    {shareButton}
                     {cartError && <p class="listing-price-card__error" role="alert">{cartError}</p>}
                 </div>
             )}
