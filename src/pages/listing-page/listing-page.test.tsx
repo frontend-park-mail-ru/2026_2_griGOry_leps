@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import { addToCart, getListing, type Listing, type User } from '@/lib/api';
+import { listingPoint } from '@/components/listing-location/point';
 import { ListingPage } from './listing-page';
 
 vi.mock('@/lib/api', async (original) => ({
@@ -375,4 +376,67 @@ it('окно с QR закрывается, пока товар добавляе�
     root.querySelector<HTMLButtonElement>('.qr-share__close')!.click();
     await vi.waitFor(() => expect(root.querySelector('.qr-share')).toBeNull());
     render(root, null);
+});
+
+it('под характеристиками показывает адрес один раз и точку продавца без пометки о центре города', async () => {
+    const root = document.createElement('div');
+    const listing = makeListing({
+        condition: 'used_good', address: 'Москва, Тверская, 12', location: { lat: 55.765, lon: 37.605 },
+    });
+    render(root, <ListingPage listing={listing} similar={[]} user={null} />);
+    try {
+        const section = root.querySelector('.listing-page__specs + .listing-location')!;
+        expect(section.querySelector('h2')?.textContent).toBe('Местоположение');
+        expect(section.querySelector('.listing-location__address')?.textContent).toBe(listing.address);
+        expect(root.querySelector('.listing-specs')?.textContent).not.toContain('Тверская');
+        expect(section.querySelector('.listing-location__note')).toBeNull();
+        expect(listingPoint(listing)).toEqual({ position: [55.765, 37.605], approximate: false });
+        await vi.waitFor(() => expect(section.querySelectorAll('.listing-location__marker')).toHaveLength(1));
+        expect(section.querySelector('.leaflet-control-zoom-in')).toBeTruthy();
+        expect(section.querySelector('.listing-location__center')).toBeTruthy();
+    } finally {
+        cleanup(root);
+    }
+});
+
+it('показывает примерное местоположение для известного города без точки и адреса', () => {
+    const root = document.createElement('div');
+    const listing = makeListing({ city: 'Королёв' });
+    render(root, <ListingPage listing={listing} similar={[]} user={null} />);
+    expect(root.querySelector('.listing-location__address')?.textContent).toBe('Королёв');
+    expect(root.querySelector('.listing-location__note')?.textContent).toContain('Примерное местоположение');
+    expect(listingPoint(listing)).toEqual({ position: [55.9163, 37.8545], approximate: true });
+    cleanup(root);
+});
+
+it('оставляет город и адрес без карты, если центр города неизвестен, а точка некорректна', () => {
+    const root = document.createElement('div');
+    const listing = makeListing({ city: 'Апрелевка', address: 'ул. Мира, 3', location: { lat: 91, lon: 0 } });
+    render(root, <ListingPage listing={listing} similar={[]} user={null} />);
+    expect(root.querySelector('.listing-location__address')?.textContent).toBe('Апрелевка, ул. Мира, 3');
+    expect(root.querySelector('.listing-location__map')).toBeNull();
+    cleanup(root);
+});
+
+it('скрывает пустой блок местоположения', () => {
+    const root = document.createElement('div');
+    render(root, <ListingPage listing={makeListing({ city: '', address: null })} similar={[]} user={null} />);
+    expect(root.querySelector('.listing-location')).toBeNull();
+    cleanup(root);
+});
+
+it('оставляет адрес видимым при сбое загрузки карты', async () => {
+    const root = document.createElement('div');
+    render(root, <ListingPage listing={makeListing({ address: 'ул. Тверская, 12' })} similar={[]} user={null} />);
+    try {
+        await vi.waitFor(() => expect(root.querySelector('.listing-location .leaflet-tile')).toBeTruthy());
+        root.querySelectorAll('.listing-location .leaflet-tile').forEach(tile => {
+            tile.dispatchEvent(new Event('error'));
+        });
+        await vi.waitFor(() => expect(root.querySelector('.listing-location__map')).toBeNull());
+        expect(root.querySelector('.listing-location__address')?.textContent).toBe('Москва, ул. Тверская, 12');
+        expect(root.querySelector('.listing-location [role="status"]')?.textContent).toContain('Карта временно недоступна');
+    } finally {
+        cleanup(root);
+    }
 });
