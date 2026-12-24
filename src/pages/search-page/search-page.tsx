@@ -10,7 +10,8 @@ import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
 import { Button } from '@/components/button/button';
 import { plural } from '@/lib/core';
 import { validatePrices } from './search-price';
-import { searchResultsUrl } from './filter-navigation';
+import { isMapView, searchResultsUrl } from './filter-navigation';
+import { SearchMap, savedMap } from './search-map';
 
 interface SearchPageProps {
     query: string;
@@ -23,7 +24,7 @@ type SearchPageState =
     | { status: 'loading' }
     | { status: 'error' }
     | { status: 'too-long' }
-    | { status: 'ready'; items: AdCard[]; total: number; suggestion?: AdCard };
+    | { status: 'ready'; map?: boolean; items: AdCard[]; total: number; suggestion?: AdCard };
 
 const pageSize = 24;
 function getEmptyMessage(query: string, page: number, filters: SearchFilters): string {
@@ -101,7 +102,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
 
     private requestId = 0;
     private requestedFilters = '';
-    private requestedPriceSort: boolean | undefined;
+    private requestedPriceSort = true;
     private requestedLimit: number | null = null;
 
     componentDidMount() {
@@ -112,7 +113,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
         const limit = this.props.settings?.max_query_length ?? null;
         if (JSON.stringify(this.props.filters) !== this.requestedFilters
             || (isPriceSort(this.props.filters.sort)
-                && this.props.settings?.price_sort_enabled !== this.requestedPriceSort)
+                && (this.props.settings?.price_sort_enabled ?? true) !== this.requestedPriceSort)
             || (limit !== this.requestedLimit
                 && (this.state.status === 'too-long' || (limit !== null && queryLength(this.props.query) > limit)))) {
             void this.load();
@@ -130,7 +131,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
         const { query, page, filters, settings } = this.props;
 
         this.requestedFilters = JSON.stringify(filters);
-        this.requestedPriceSort = settings?.price_sort_enabled;
+        this.requestedPriceSort = settings?.price_sort_enabled ?? true;
         this.requestedLimit = settings?.max_query_length ?? null;
 
         if (isPriceSort(filters.sort) && settings?.price_sort_enabled === false) {
@@ -140,6 +141,12 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
 
         if (this.requestedLimit !== null && queryLength(query) > this.requestedLimit) {
             this.setState({ status: 'too-long' });
+            return;
+        }
+
+        const saved = id === 1 && isMapView() && savedMap();
+        if (saved) {
+            this.setState({ status: 'ready', map: true, items: saved.items, total: saved.total });
             return;
         }
 
@@ -159,6 +166,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
             if (id === this.requestId && searchResultsUrl() === url) {
                 this.setState({
                     status: 'ready',
+                    map: isMapView(),
                     items: result.items,
                     total: result.total,
                     suggestion: undefined,
@@ -187,6 +195,14 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
         }
     };
 
+    setView = (map: boolean) => {
+        const url = new URL(location.href);
+        if (map) url.searchParams.set('view', 'map');
+        else url.searchParams.delete('view');
+        history.replaceState(history.state, '', url);
+        this.setState({ map });
+    };
+
     pageUrl(page: number) {
         const params = new URLSearchParams(location.search);
 
@@ -207,6 +223,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
             const text = String(value).trim();
             if (text) params.set(name, text);
         });
+        if (isMapView()) params.set('view', 'map');
         navigate(params.size ? `/search?${params}` : '/search');
     };
 
@@ -249,10 +266,21 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                         Сортировка по цене сейчас недоступна — показываем сначала новые.
                     </p>
                 )}
-                <SearchFilterForm
-                    query={query}
-                    filters={this.props.filters}
-                />
+                <div class="search-page__toolbar">
+                    <SearchFilterForm query={query} filters={this.props.filters} />
+                    {state.status === 'ready' && state.items.length > 0 && (
+                        <div class="search-page__view" role="group" aria-label="Вид результатов">
+                            <button type="button" class="search-page__mode" aria-pressed={String(!state.map)} onClick={() => this.setView(false)}>
+                                <svg class="search-page__mode-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.5M3 10h.5M3 15h.5" /></svg>
+                                Список
+                            </button>
+                            <button type="button" class="search-page__mode" aria-pressed={String(!!state.map)} onClick={() => this.setView(true)}>
+                                <svg class="search-page__mode-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m2 5 5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" /></svg>
+                                Карта
+                            </button>
+                        </div>
+                    )}
+                </div>
                 {state.status === 'loading' && (
                     <p role="status">Ищем объявления…</p>
                 )}
@@ -274,7 +302,9 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
 
                 {state.status === 'ready' && (
                     <>
-                        {state.items.length > 0 ? (
+                        {state.items.length > 0 && state.map ? (
+                            <SearchMap items={state.items} total={state.total} />
+                        ) : state.items.length > 0 ? (
                             <div class="search-page__grid">
                                 {state.items.map(item => (
                                     <ProductCard

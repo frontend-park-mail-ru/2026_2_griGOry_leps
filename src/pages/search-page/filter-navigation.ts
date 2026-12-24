@@ -30,3 +30,7 @@ export function closeFilters() {
 
     redirect(searchResultsUrl());
 }
+
+export function isMapView() {
+    return new URLSearchParams(location.search).get('view') === 'map';
+}

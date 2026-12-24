@@ -3,6 +3,7 @@ import { render } from 'goget-vdom';
 import { ApiError, getCategoryTree, getListings, searchListings } from '@/lib/api';
 import { searchSettings, refreshSearchSettings } from '@/lib/search';
 import { SearchPage } from './search-page';
+import { groupPoints } from './search-map';
 import { closeFilters, filtersAreOpen, openFilters } from './filter-navigation';
 
 vi.mock('@/lib/api', async (importOriginal) => {
@@ -568,4 +569,67 @@ it.each([
     await returned;
 
     expect(location.href).toBe(originalUrl);
+});
+
+it('объединяет совпадающие точки, пропускает отсутствующие и некорректные координаты', () => {
+    const first = { ...bike, map_point: { lat: 0, lon: 0, source: 'listing' as const } };
+    const second = { ...first, id: 8 };
+    const third = { ...first, id: 9, map_point: { ...first.map_point, lon: 0.0001 } };
+    const invalid = [NaN, 91, -95].map(lat => ({ ...first, map_point: { ...first.map_point, lat } }));
+    expect(groupPoints([bike, first, third, second, ...invalid])).toEqual([
+        { position: [0, 0], items: [first, second] },
+        { position: [0, 0.0001], items: [third] },
+    ]);
+});
+
+it('сохраняет выдачу, параметры и выбранную карточку группы при возврате на карту', async () => {
+    const map_point = { lat: 55.75, lon: 37.61, source: 'city' as const };
+    const items = [
+        { ...bike, map_point, image_url: '/bike.jpg' },
+        { ...bike, id: 8, title: 'Второй велосипед', is_free: true, map_point: { ...map_point, source: 'listing' as const } },
+    ];
+    search.mockResolvedValueOnce({ items, total: 26, limit: 24, offset: 24 });
+    const url = '/search?q=bike&city=Moscow&price_min=100&sort=price_asc&page=2';
+    history.replaceState({ routerPosition: 2 }, '', url);
+    settings.mockReturnValueOnce(null);
+    render(root, <SearchPage />);
+    await vi.waitFor(() => expect(root.querySelectorAll('.product-card')).toHaveLength(2));
+    render(root, <SearchPage />);
+    root.querySelector<HTMLButtonElement>('.search-page__mode:last-child')!.click();
+    await vi.waitFor(() => expect(root.querySelectorAll('.search-map__marker')).toHaveLength(1));
+    expect(location.pathname + location.search).toBe(url + '&view=map');
+    expect(root.querySelector('.search-page__page-link')?.getAttribute('href')).toContain('view=map');
+    const marker = root.querySelector<HTMLElement>('.search-map__marker')!;
+    expect(marker.textContent).toBe('2');
+    marker.click();
+    await vi.waitFor(() => expect(root.querySelector('.search-map__approx')?.textContent).toContain('центр города'));
+    expect(root.querySelector('.search-map__photo')?.getAttribute('src')).toContain('/bike.jpg');
+    expect(root.querySelector('.search-map__price')?.textContent).toContain('₽');
+    root.querySelector<HTMLButtonElement>('.search-map__step:last-child')!.click();
+    await vi.waitFor(() => expect(root.querySelector('.search-map__link')?.getAttribute('href')).toBe('/listing/8'));
+    expect(root.querySelector('.search-map__approx')).toBeNull();
+    expect(root.querySelector('.search-map__price')?.textContent).toBe('Даром');
+    expect(history.state).toMatchObject({ routerPosition: 2, searchMap: { selected: 8, total: 26 } });
+
+    render(root, null);
+    const searchMap = { ...history.state.searchMap, center: [55.76, 37.62], zoom: 12 };
+    history.replaceState({ ...history.state, searchMap }, '');
+    render(root, <SearchPage />);
+    await vi.waitFor(() => expect(root.querySelector('.search-map__title')?.textContent).toBe('Второй велосипед'));
+    expect(history.state.searchMap).toMatchObject({ center: searchMap.center, zoom: 12 });
+    root.querySelector<HTMLButtonElement>('.search-page__mode:first-child')!.click();
+    await vi.waitFor(() => expect(root.querySelectorAll('.product-card')).toHaveLength(2));
+    expect(location.pathname + location.search).toBe(url);
+    expect(search).toHaveBeenCalledTimes(1);
+});
+
+it('игнорирует сохранённую карту другого поиска и оставляет объявления без координат в списке', async () => {
+    search.mockResolvedValueOnce({ items: [bike], total: 1, limit: 24, offset: 0 });
+    history.replaceState({ searchMap: { url: '/search?q=old&view=map' } }, '', '/search?q=bike&view=map');
+    render(root, <SearchPage />);
+    await vi.waitFor(() => expect(root.querySelector('.search-map__empty')?.textContent).toContain('нет координат'));
+    expect(root.querySelector('.search-map__marker')).toBeNull();
+    root.querySelector<HTMLButtonElement>('.search-page__mode:first-child')!.click();
+    await vi.waitFor(() => expect(root.querySelector('.product-card')?.textContent).toContain(bike.title));
+    expect(search).toHaveBeenCalledTimes(1);
 });

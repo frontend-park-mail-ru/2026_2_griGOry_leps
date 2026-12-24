@@ -1,6 +1,6 @@
 import { Component } from 'goget-vdom';
 import { navigate, redirect } from 'goget-router';
-import { closeFilters, filtersAreOpen, openFilters } from './filter-navigation';
+import { closeFilters, filtersAreOpen, openFilters, isMapView } from './filter-navigation';
 import '@/components/chip-group/chip-group.scss';
 import { getCategoryTree, type CategoryNode, type SearchFilters} from '@/lib/api';
 import { formatPrice } from '@/lib/core';
@@ -67,6 +67,7 @@ export class SearchFilterForm extends Component<FilterFormProps, ToolbarState> {
             if (value !== undefined && value !== '') params.set(name, String(value));
         }
 
+        if (isMapView()) params.set('view', 'map');
         const url = params.size ? `/search?${params}` : '/search';
 
         if (filtersAreOpen()) {
