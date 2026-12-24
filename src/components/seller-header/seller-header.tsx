@@ -10,6 +10,8 @@ export interface SellerHeaderProps {
     onShare: () => void;
     onCopyLink: () => void;
     onReport?: () => void;
+    onMessage?: () => void;
+    messagePending?: boolean;
     onShowQr?: () => void;
     own?: boolean;
 }
@@ -127,7 +129,7 @@ export class SellerHeader extends Component<SellerHeaderProps, SellerHeaderState
     }
 
     render() {
-        const { seller, own, onShowQr } = this.props;
+        const { seller, own, onShowQr, onMessage, messagePending } = this.props;
         const { menuOpen } = this.state;
         const since = formatSinceYear(seller.created_at);
         const details = [since && `На GoGET с ${since}`, seller.location].filter(Boolean).join(' · ');
@@ -144,11 +146,13 @@ export class SellerHeader extends Component<SellerHeaderProps, SellerHeaderState
                 </div>
 
                 <div class="seller-header__actions">
-                    {!own && <button type="button" class="seller-header__message" disabled>Написать продавцу</button>}
+                    {!own && onMessage && (
+                        <button type="button" class="seller-header__message" disabled={messagePending} onClick={onMessage}>
+                            {messagePending ? 'Открываем чат…' : 'Написать продавцу'}
+                        </button>
+                    )}
                     <div class="seller-header__row">
-                        {own
-                            ? <a href="/profile/edit" data-link class="seller-header__follow">Редактировать профиль</a>
-                            : <button type="button" class="seller-header__follow" disabled>Подписаться</button>}
+                        {own && <a href="/profile/edit" data-link class="seller-header__follow">Редактировать профиль</a>}
                         <div
                             class={menuOpen ? 'seller-header__more seller-header__more--open' : 'seller-header__more'}
                             ref={(el) => { this.menu = el as HTMLElement | null; }}

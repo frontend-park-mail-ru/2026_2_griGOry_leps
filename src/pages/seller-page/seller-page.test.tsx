@@ -13,6 +13,12 @@ const api = vi.hoisted(() => ({
 }));
 
 const toast = vi.hoisted(() => ({ showToast: vi.fn() }));
+const router = vi.hoisted(() => ({ navigate: vi.fn() }));
+
+vi.mock('goget-router', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('goget-router')>()),
+    ...router,
+}));
 
 vi.mock('@/lib/core', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/core')>()),
@@ -200,8 +206,31 @@ describe('SellerPage', () => {
         await tick();
 
         expect(query('.seller-page__empty-title').textContent).toBe('У продавца сейчас нет активных объявлений');
-        expect(query<HTMLButtonElement>('.seller-page__empty-action').textContent).toBe('Подписаться на продавца');
+        expect(root.querySelector('.seller-page__empty-action')).toBeNull();
+        expect(root.querySelector('.seller-header__message')).toBeNull();
         expect(texts('.seller-page__tab')[0]).toBe('Объявления · 0');
+    });
+
+    it('со страницы отзывов открывает чат по свежему объявлению продавца', async () => {
+        renderPage('reviews');
+        await tick();
+        expect(root.querySelector('.seller-header__follow')).toBeNull();
+
+        query<HTMLButtonElement>('.seller-header__message').click();
+        await tick();
+
+        expect(api.getSellerListings).toHaveBeenLastCalledWith(5, { limit: 1, sort: 'newest' });
+        expect(router.navigate).toHaveBeenCalledWith('/profile/messages/listing/1');
+    });
+
+    it('возвращает гостя к тому же чату после входа', async () => {
+        renderPage('listings', 5, false);
+        await tick();
+
+        query<HTMLButtonElement>('.seller-header__message').click();
+        await tick();
+
+        expect(router.navigate).toHaveBeenCalledWith('/login?next=%2Fprofile%2Fmessages%2Flisting%2F1');
     });
 
     it('сообщает, что продавец не найден', async () => {
@@ -619,7 +648,7 @@ describe('formatPosted', () => {
 });
 
 describe('SellerPage: поделиться профилем', () => {
-    it('кнопка «Поделиться профилем» под «Подписаться» открывает окно с QR профиля', async () => {
+    it('кнопка «Поделиться профилем» открывает окно с QR профиля', async () => {
         renderPage();
         await tick();
 

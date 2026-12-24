@@ -24,6 +24,9 @@ export function describeApiError(
     if (!(err instanceof ApiError)) return { message: fallback };
 
     if (err.field && fields.includes(err.field)) {
+        if (err.field === 'first_name' && err.reason === 'first name contains profanity') {
+            return { field: err.field, message: 'Имя должно быть без ненормативной лексики' };
+        }
         return {
             field: err.field,
             message: err.status === 409
