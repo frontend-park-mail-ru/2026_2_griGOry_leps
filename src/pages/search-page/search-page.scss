@@ -55,6 +55,61 @@
         color: $color-text-secondary;
     }
 
+    &__toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+
+        @include mobile {
+            display: block;
+        }
+    }
+
+    &__view {
+        display: flex;
+        flex: none;
+        padding: 4px;
+        border-radius: $radius-lg;
+        background: $surface-1;
+
+        @include mobile {
+            margin: 12px 0;
+        }
+    }
+
+    &__mode {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding-inline: 16px;
+        border: 0;
+        border-radius: $radius-sm;
+        font: inherit;
+        font-weight: 500;
+        color: $gray-700;
+        background: transparent;
+
+        &[aria-pressed='true'] {
+            background: $white;
+            color: $goget-blue;
+            box-shadow: 0 1px 5px #14233a1a;
+        }
+    }
+
+    &__mode-icon {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentcolor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
     &__grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
