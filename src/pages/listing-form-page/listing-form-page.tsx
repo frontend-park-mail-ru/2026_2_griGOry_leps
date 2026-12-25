@@ -448,7 +448,7 @@ export class ListingFormPage extends Component<ListingFormPageProps, ListingForm
                         <section class="listing-form__section">
                             <h2 class="listing-form__section-title listing-form__desktop-label">Фотографии</h2>
                             <p class="listing-form__section-hint">
-                                До {PHOTOS_MAX} фото. Первое будет на обложке — перетащите, чтобы поменять порядок
+                                До {PHOTOS_MAX} фото. Первое будет на обложке. Перетащите, чтобы поменять порядок
                             </p>
                             <PhotoUploader
                                 photos={photos}

@@ -38,7 +38,7 @@ export const Footer = () => (
                 <a href="/" data-link class="footer__logo">
                     <img class="footer__logo-image" src="/img/goget-mono.svg" alt="GoGET" width="89" height="40" />
                 </a>
-                <div data-link class="footer__tagline">Покупайте и продавайте рядом с домом — быстро и без посредников</div>
+                <div data-link class="footer__tagline">Покупайте и продавайте рядом с домом, быстро и без посредников</div>
             </div>
 
             <nav class="footer__cols" aria-label="Меню в подвале">

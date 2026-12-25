@@ -147,7 +147,7 @@ export class RegisterPage extends Component<object, RegisterState> {
             <div class="register-page">
                 <AuthHeader />
                 <div class="register-page__content">
-                    <AuthCard title="Регистрация в GoGET" subtitle="Создайте аккаунт — это займёт меньше минуты">
+                    <AuthCard title="Регистрация в GoGET" subtitle="Создайте аккаунт, это займёт меньше минуты">
                         <Tabs items={getAuthTabs('register')} />
                         <AuthForm
                             id="register-form"

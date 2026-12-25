@@ -165,7 +165,7 @@ export class Header extends Component<HeaderProps, HeaderState> {
         return (
             <header class={headerClass}>
                 <div class="header__inner">
-                    <a href="/" data-link class="header__logo" aria-label="GoGet — на главную">
+                    <a href="/" data-link class="header__logo" aria-label="На главную GoGet">
                         <img class="header__brand" src="/img/goget.svg" alt="GoGet" />
                     </a>
 

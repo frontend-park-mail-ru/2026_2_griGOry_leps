@@ -48,7 +48,7 @@ class SecurityTest(unittest.TestCase):
             port = free_port()
             public = root / "public"
             for name in ("index.html", "admin/index.html", "serv_work.js", "offline.html",
-                         "assets/index-Abcd_123.js", "img/photo.png"):
+                         "assets/index-Abcd_123.js", "img/photo.png", "demo/index.html"):
                 path = public / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("test")
@@ -91,6 +91,33 @@ class SecurityTest(unittest.TestCase):
                             self.assertIn("immutable", cache)
                         else:
                             self.assertEqual(cache, "no-cache")
+
+                with self.subTest(path="/demo"):
+                    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+                    conn.request("GET", "/demo")
+                    response = conn.getresponse()
+                    response.read()
+                    conn.close()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.getheader("Content-Type"), "text/html; charset=utf-8")
+                    self.assertEqual(response.getheader("X-Frame-Options"), "DENY")
+                    self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
+                    self.assertEqual(response.getheader("Cache-Control"), "no-cache")
+                    csp = response.getheader("Content-Security-Policy").split("; ")
+                    self.assertIn("default-src 'none'", csp)
+                    self.assertIn("frame-ancestors 'none'", csp)
+                    script = next(item for item in csp if item.startswith("script-src "))
+                    self.assertNotIn("'unsafe-inline'", script)
+
+                for path in ("/demo/", "/demo/index.html"):
+                    with self.subTest(path=path):
+                        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+                        conn.request("GET", path)
+                        response = conn.getresponse()
+                        response.read()
+                        conn.close()
+                        self.assertEqual(response.status, 308)
+                        self.assertEqual(response.getheader("Location"), f"http://127.0.0.1:{port}/demo")
             finally:
                 server.terminate()
                 server.wait(timeout=5)

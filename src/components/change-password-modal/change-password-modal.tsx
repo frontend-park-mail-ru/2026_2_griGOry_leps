@@ -219,7 +219,7 @@ export class ChangePasswordModal extends Component<ChangePasswordModalProps, Cha
         return (
             <Modal
                 title="Проверьте почту"
-                description={`Отправили ссылку для сброса пароля на ${this.props.email}. Не пришло — проверьте папку «Спам».`}
+                description={`Отправили ссылку для сброса пароля на ${this.props.email}. Если не пришло, проверьте папку «Спам».`}
                 onClose={this.props.onClose}
                 actions={<button type="button" class="change-password-modal__confirm" onClick={this.props.onClose}>Понятно</button>}
             />

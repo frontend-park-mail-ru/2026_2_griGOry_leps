@@ -339,7 +339,7 @@ it('ссылка с price_desc при выключенном флаге сбра
         filters: { city: 'Тула' },
     }));
     expect(root.querySelector('.search-page__notice')?.textContent)
-        .toBe('Сортировка по цене сейчас недоступна — показываем сначала новые.');
+        .toBe('Сортировка по цене сейчас недоступна, показываем сначала новые.');
 });
 
 it('при недоступных настройках отправляет выбранную сортировку и сохраняет ссылку', async () => {
@@ -384,7 +384,7 @@ it.each([null, 50])('400 q при неизвестном или устаревш
     history.replaceState(null, '', '/search?q=очень+длинный');
     render(root, <SearchPage />);
     await vi.waitFor(() => expect(root.querySelector('[role="alert"]')?.textContent)
-        .toBe('Запрос слишком длинный — сократите его.'));
+        .toBe('Запрос слишком длинный. Сократите его.'));
     expect(root.querySelector('[role="alert"] button')).toBeNull();
     expect(refreshSearchSettings).toHaveBeenCalled();
 });
@@ -400,7 +400,7 @@ it('после 400 q повторяет поиск, когда лимит выр
     settings.mockReturnValue({ max_query_length: 5, price_sort_enabled: true });
     render(root, <SearchPage />);
     await vi.waitFor(() => expect(root.querySelector('[role="alert"]')?.textContent)
-        .toBe('Запрос слишком длинный — сократите его до 5 символов.'));
+        .toBe('Запрос слишком длинный. Сократите его до 5 символов.'));
     expect(search).toHaveBeenCalledTimes(1);
 
     settings.mockReturnValue({ max_query_length: 50, price_sort_enabled: true });
@@ -446,7 +446,7 @@ it('снижение лимита скрывает текущую выдачу �
     settings.mockReturnValue({ max_query_length: 3, price_sort_enabled: true });
     render(root, <SearchPage />);
     await vi.waitFor(() => expect(root.querySelector('[role="alert"]')?.textContent)
-        .toBe('Запрос слишком длинный — сократите его до 3 символов.'));
+        .toBe('Запрос слишком длинный. Сократите его до 3 символов.'));
     expect(root.querySelector('a[href="/listing/7"]')).toBeNull();
     expect(root.querySelector('.search-page__pages')).toBeNull();
     expect(search).toHaveBeenCalledTimes(1);

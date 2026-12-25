@@ -3,8 +3,8 @@ import { formatPrice, plural } from '@/lib/core';
 
 export const CONDITION_LABELS: Record<Condition, string> = {
     new: 'Новое',
-    used_good: 'Б/у — как новое',
-    used_repair: 'Б/у — есть следы использования',
+    used_good: 'Б/у, как новое',
+    used_repair: 'Б/у, есть следы использования',
 };
 
 export const STATUS_LABELS: Record<ListingStatus, string> = {

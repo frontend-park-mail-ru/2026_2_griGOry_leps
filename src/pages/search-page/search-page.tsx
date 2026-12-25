@@ -246,7 +246,7 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                 )}
                 {wasPriceSortReset() && (
                     <p class="search-page__notice" role="status">
-                        Сортировка по цене сейчас недоступна — показываем сначала новые.
+                        Сортировка по цене сейчас недоступна, показываем сначала новые.
                     </p>
                 )}
                 <SearchFilterForm query={query} filters={this.props.filters} />
@@ -264,8 +264,8 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                 {state.status === 'too-long' && (
                     <p role="alert">
                         {maxQueryLength !== null && queryLength(query) > maxQueryLength
-                            ? `Запрос слишком длинный — сократите его до ${maxQueryLength} символов.`
-                            : 'Запрос слишком длинный — сократите его.'}
+                            ? `Запрос слишком длинный. Сократите его до ${maxQueryLength} символов.`
+                            : 'Запрос слишком длинный. Сократите его.'}
                     </p>
                 )}
 
