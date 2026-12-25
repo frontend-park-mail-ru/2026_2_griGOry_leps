@@ -9,6 +9,7 @@ import { CloseListingModal } from '@/components/close-listing-modal/close-listin
 import { DeleteBlockedModal } from '@/components/delete-blocked-modal/delete-blocked-modal';
 import { DeleteListingModal } from '@/components/delete-listing-modal/delete-listing-modal';
 import { ListingCard } from '@/components/listing-card/listing-card';
+import { ListingLocation } from '@/components/listing-location/listing-location';
 import { ListingGallery } from '@/components/listing-gallery/listing-gallery';
 import { ListingViewsCard } from '@/components/listing-views/listing-views';
 import { ListingPriceCard } from '@/components/listing-price-card/listing-price-card';
@@ -21,7 +22,7 @@ import {
 } from '@/lib/api';
 import { formatDay, logWarn, showToast } from '@/lib/core';
 import {
-    CONDITION_LABELS, UNPAID_ORDER_TEXT, formatViews, hasUnpaidOrder, pickupLocation,
+    CONDITION_LABELS, UNPAID_ORDER_TEXT, formatViews, hasUnpaidOrder,
     invalidateHomeFeed, isPublicListing, statusNotice,
 } from '@/lib/listings';
 import { setCartCount } from '@/lib/cart';
@@ -73,11 +74,9 @@ function actionError(err: unknown, fallback: string): string {
 }
 
 function listingSpecs(listing: Listing) {
-    const location = pickupLocation(listing);
     return [
         ...(listing.condition ? [{ key: 'condition', name: 'Состояние', value: CONDITION_LABELS[listing.condition] }] : []),
         ...listing.attributes,
-        ...(location ? [{ key: 'address', name: 'Где забрать', value: location }] : []),
     ];
 }
 
@@ -331,6 +330,8 @@ export class ListingPage extends Component<ListingPageProps, ListingPageState> {
                                 </dl>
                             </ListingCard>
                         )}
+
+                        <ListingLocation listing={listing} />
 
                         {listing.published_at && (
                             <p class="listing-page__meta">Размещено {formatDay(listing.published_at)}</p>
