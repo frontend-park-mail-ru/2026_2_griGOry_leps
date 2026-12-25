@@ -8,8 +8,9 @@ it('отмечает текущую вкладку и показывает пя�
 
     const links = Array.from(root.querySelectorAll('a'));
     expect(links.map(link => link.textContent?.trim())).toEqual([
-        'Главная', 'Поиск', 'Разместить', 'Избранное', 'Профиль',
+        'Главная', 'Корзина', 'Разместить', 'Избранное', 'Профиль',
     ]);
+    expect(links[1].getAttribute('href')).toBe('/cart');
     expect(links[2].getAttribute('aria-label')).toBe('Разместить объявление');
     expect(links[4].querySelector('svg')).not.toBeNull();
     const current = root.querySelectorAll('[aria-current="page"]');
