@@ -129,7 +129,7 @@ export class SellerHeader extends Component<SellerHeaderProps, SellerHeaderState
     }
 
     render() {
-        const { seller, own, onShowQr, onMessage, messagePending } = this.props;
+        const { seller, own, onMessage, messagePending } = this.props;
         const { menuOpen } = this.state;
         const since = formatSinceYear(seller.created_at);
         const details = [since && `На GoGET с ${since}`, seller.location].filter(Boolean).join(' · ');
@@ -170,9 +170,6 @@ export class SellerHeader extends Component<SellerHeaderProps, SellerHeaderState
                             {menuOpen && this.renderMenu()}
                         </div>
                     </div>
-                    {onShowQr && (
-                        <button type="button" class="seller-header__share" onClick={onShowQr}>Поделиться профилем</button>
-                    )}
                 </div>
             </section>
         );

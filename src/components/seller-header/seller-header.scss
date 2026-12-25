@@ -132,9 +132,10 @@
 
     &__actions {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
         gap: 10px;
-        width: 240px;
+        width: 294px;
 
         @media (max-width: 960px) {
             width: 100%;
@@ -143,12 +144,15 @@
 
     &__message {
         @include button-blue;
-        width: 100%;
+        flex: 1;
+        min-width: 0;
+        height: 44px;
     }
 
     &__row {
         display: flex;
         align-items: center;
+        flex-shrink: 0;
         gap: 8px;
     }
 
@@ -162,16 +166,6 @@
     &__more {
         position: relative;
         margin-left: auto;
-    }
-
-    &__share {
-        @include button-gray;
-        width: 100%;
-        height: 46px;
-
-        @include mobile {
-            display: none;
-        }
     }
 
     &__more-button {
