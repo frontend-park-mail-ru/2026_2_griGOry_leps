@@ -1,7 +1,7 @@
 import type { RouteOptions } from 'goget-router';
 import { ProfilePage, loadProfileOverview } from '@/pages/profile-page/profile-page';
 import { getUser } from '@/lib/user';
-import { loadCheckout, loadOrder } from '@/app/loaders/orders';
+import { loadCheckout, loadOrder, loadOrders } from '@/app/loaders/orders';
 import { loadProfile, loadResetPassword } from '@/app/loaders/user';
 import { loadCategories, loadHome, loadListingEdit, loadListingNew, loadListingPage } from '@/app/loaders/listings';
 import type { Page } from '@/app/page';
@@ -25,7 +25,7 @@ import { ListingFormPage } from '@/pages/listing-form-page/listing-form-page';
 import { CartPage } from '@/pages/cart-page/cart-page';
 import { checkoutView } from '@/pages/checkout-page/checkout-page';
 import { OrderPage } from '@/pages/order-page/order-page';
-import { OrdersPage, loadOrders } from '@/pages/orders-page/orders-page';
+import { OrdersPage } from '@/pages/orders-page/orders-page';
 import { MyListingsPage, type MyListingsTab } from '@/pages/my-listings-page/my-listings-page';
 import { ProfileEditPage } from '@/pages/profile-edit-page/profile-edit-page';
 import { ChatPage } from '@/pages/chat-page/chat-page';
@@ -145,7 +145,7 @@ export function registerRoutes(route: RouteRegistrar): void {
     route('/profile', { name: 'profile', layout: 'mobile-content', load: loadProfileOverview, view: data => <ProfilePage {...data} /> });
     route('/profile/orders', {
         name: 'orders', layout: 'mobile-content', tone: 'gray', load: loadOrders,
-        view: (orders) => <OrdersPage orders={orders} />,
+        view: data => <OrdersPage {...data} onLogout={handleLogout} />,
     }, { requireAuth: true });
     route('/profile/messages', {
         name: 'messages', tone: 'gray', load: loadProfile,

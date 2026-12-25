@@ -1,36 +1,180 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .orders-page {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 24px 16px;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
     overflow-wrap: anywhere;
+
+    &__title {
+        margin-bottom: 24px;
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 44px;
+
+        @include mobile {
+            margin-bottom: 16px;
+            font-size: $mobile-title-size;
+            line-height: $mobile-title-leading;
+        }
+    }
 
     &__list {
         display: grid;
-        gap: 12px;
-        padding: 0;
-        list-style: none;
+        gap: 16px;
     }
 
     &__card {
-        display: grid;
-        gap: 8px;
-        padding: 16px;
-        background: $surface-1;
-        border-radius: $radius-lg;
+        min-width: 0;
+        padding: 0 24px;
+        background: $surface-0;
+        border: 1px solid $color-border;
+        border-radius: $radius-xl;
+
+        @include mobile { padding: 0 16px; }
+    }
+
+    &__header,
+    &__body,
+    &__details,
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+    }
+
+    &__header {
+        justify-content: space-between;
+        padding: 16px 0;
+        border-bottom: 1px solid $color-border;
     }
 
     &__details {
-        margin: 0;
+        flex: 1 1 125px;
+        gap: 2px 12px;
+        color: $color-text-secondary;
+        font-size: 14px;
+
+        @include mobile {
+            flex-direction: column;
+            align-items: flex-start;
+        }
     }
 
-    &__link {
-        width: fit-content;
-        color: $goget-blue;
+    &__number {
+        @include typo-h4;
+    }
 
-        &:hover {
-            text-decoration: underline;
+    &__status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        border-radius: $radius-pill;
+
+        &::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentcolor;
+        }
+
+        &--neutral {
+            color: $color-text-secondary;
+            background: $surface-1;
+        }
+
+        &--paid {
+            color: #13753b;
+            background: #e7f8ed;
+        }
+
+        &--info {
+            color: $goget-primary-hover;
+            background: #eaf2ff;
+        }
+
+        &--waiting {
+            color: #8c5200;
+            background: #fff3d9;
+        }
+
+        &--error {
+            color: #b51c1c;
+            background: #ffeded;
+        }
+    }
+
+    &__body {
+        gap: 16px;
+        padding: 20px 0;
+    }
+
+    &__items {
+        display: flex;
+        align-items: center;
+        flex: 1 1 240px;
+        min-width: 0;
+        gap: 14px;
+    }
+
+    &__icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        color: $goget-primary;
+        background: #eaf2ff;
+        border-radius: $radius-lg;
+    }
+
+    &__products {
+        @include typo-h5;
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+
+    &__actions {
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    &__open {
+        @include button-gray;
+    }
+
+    &__review {
+        @include button-blue;
+    }
+
+    @include mobile {
+        &__actions { width: 100%; }
+        &__open,
+        &__review { flex: 1; }
+    }
+}
+
+@media (max-width: 960px) {
+    .profile-layout__inner:has(> .orders-page) {
+        gap: 8px;
+
+        .profile-sidebar { display: none; }
+
+        .profile-layout__back {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            font-size: 1.5rem;
         }
     }
 }
