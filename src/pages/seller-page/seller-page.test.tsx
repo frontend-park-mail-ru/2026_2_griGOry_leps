@@ -648,21 +648,20 @@ describe('formatPosted', () => {
 });
 
 describe('SellerPage: поделиться профилем', () => {
-    it('кнопка «Поделиться профилем» открывает окно с QR профиля', async () => {
+    it('поделиться профилем можно через выпадающее меню', async () => {
         renderPage();
         await tick();
 
-        const share = query<HTMLButtonElement>('.seller-header__share');
-        expect(share.textContent).toBe('Поделиться профилем');
-        expect(share.previousElementSibling?.classList.contains('seller-header__row')).toBe(true);
+        expect(root.querySelector('.seller-header__share')).toBeNull();
 
-        share.click();
-        await vi.waitFor(() => expect(root.querySelector('.qr-share__code')).not.toBeNull());
-        expect(query('#qr-share-title').textContent).toBe('Поделиться профилем');
-        expect(query('.qr-share__name').textContent).toBe(seller.first_name);
+        query<HTMLButtonElement>('.seller-header__more-button').click();
 
-        query<HTMLButtonElement>('.qr-share__close').click();
-        await vi.waitFor(() => expect(root.querySelector('.qr-share')).toBeNull());
+        await vi.waitFor(() =>
+            expect(root.querySelector('.seller-header__menu')).not.toBeNull()
+        );
+
+        const share = query<HTMLButtonElement>('.seller-header__menu-item');
+        expect(share.textContent?.trim()).toBe('Поделиться профилем');
     });
 
     it('иконка «Поделиться» в мобильной шапке открывает окно с QR профиля', async () => {
