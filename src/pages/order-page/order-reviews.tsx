@@ -23,6 +23,11 @@ export class OrderReviews extends Component<{ order: Order }, ReviewState> {
     componentDidMount() {
         this.mounted = true;
         void this.load();
+        if (window.location.hash === '#order-reviews') {
+            requestAnimationFrame(() => {
+                if (this.mounted) document.getElementById('order-reviews')?.scrollIntoView?.({ block: 'center' });
+            });
+        }
     }
 
     componentWillUnmount() {
@@ -118,7 +123,7 @@ export class OrderReviews extends Component<{ order: Order }, ReviewState> {
         const items = this.props.order.items.filter(item => item.listing_id > 0);
         const { status } = this.state;
         return (
-            <section class="order-page__reviews" aria-label="Отзывы о покупках">
+            <section id="order-reviews" class="order-page__reviews" aria-label="Отзывы о покупках">
                 <h2>Оцените покупку</h2>
                 {status === 'loading' && <p class="order-page__review-hint">Загружаем отзывы…</p>}
                 {status === 'error' && (

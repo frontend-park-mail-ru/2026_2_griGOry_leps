@@ -18,8 +18,25 @@ import {
 import { redirect } from 'goget-router';
 import { setUser } from '@/lib/user';
 
+// Список и нормализация совпадают с checkPublicFirstName на сервере.
+const PROFANE_NAME = /^(бля($|[дт])|пизд|ху[йеёияю]|нахуй|похуй|[её]ба|[её]бл|[её]бн|за[её]б|на[её]б|пид[ао]р|сука$|мудак|гандон|залуп|fuck|shit$|blyat|pizd|khuy|nahui|eblan|suka$)/u;
+const LOOKALIKES: Record<string, string> = {
+    a: 'а', b: 'в', c: 'с', e: 'е', h: 'н', k: 'к', m: 'м', o: 'о', p: 'р', t: 'т', x: 'х', y: 'у',
+};
+const PROFANITY_ERROR = 'Имя должно быть без ненормативной лексики';
+
+function nameProfanityError(value: string): string {
+    return value.toLowerCase().split(/\s+/u).some(part => {
+        let word = part.replace(/[^\p{L}]/gu, '');
+        if (/\p{Script=Cyrillic}/u.test(word)) {
+            word = word.replace(/[abcehkmoptxy]/g, letter => LOOKALIKES[letter]);
+        }
+        return PROFANE_NAME.test(word);
+    }) ? PROFANITY_ERROR : '';
+}
+
 const RULES: Record<string, FieldRule> = {
-    first_name: { validate: validateName, required: 'Введите имя' },
+    first_name: { validate: value => nameProfanityError(value) || validateName(value), required: 'Введите имя' },
     phone: { validate: validatePhone, sanitize: sanitizePhone, required: 'Введите телефон' },
     email: { validate: validateEmail, required: 'Введите email' },
     password: { validate: validatePassword, required: 'Введите пароль' },
@@ -65,6 +82,12 @@ export class RegisterPage extends Component<object, RegisterState> {
     handleInput = (e: Event) => {
         const input = e.target as HTMLInputElement;
         this.validation.input(input.name, input.value);
+        if (input.name === 'first_name') {
+            const error = nameProfanityError(input.value);
+            if (error || this.validation.errors.first_name === PROFANITY_ERROR) {
+                this.validation.setError(input.name, error);
+            }
+        }
     };
 
     handleChange = (e: Event) => {

@@ -316,6 +316,16 @@
         }
     }
 
+    &__review-hint {
+        margin: 0;
+        color: $color-text-secondary;
+    }
+
+    &__review-hint-link {
+        color: $goget-blue;
+        text-decoration: underline;
+    }
+
     &__review-controls {
         display: flex;
         align-items: center;

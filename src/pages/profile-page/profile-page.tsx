@@ -30,7 +30,8 @@ export function ProfilePage({ profile, count, sales }: Awaited<ReturnType<typeof
             <nav class="profile-page__menu" aria-label="Разделы профиля">
                 <a class="profile-page__link" href="/profile/listings" data-link>Мои объявления <span>{count}</span></a>
                 <a class="profile-page__link" href="/profile/messages" data-link>Сообщения</a>
-                <button class="profile-page__link" disabled>Мои заказы</button>
+                <a class="profile-page__link" href="/profile/orders" data-link>Покупки</a>
+                <a class="profile-page__link" href={`/seller/${profile.id}/reviews`} data-link>Отзывы обо мне</a>
                 <a class="profile-page__link" href="/profile/addresses" data-link>Адреса доставки</a>
                 <a class="profile-page__link" href="/profile/edit" data-link>Редактировать профиль</a>
                 {profile.is_moderator && <a class="profile-page__link" href="/profile/moderation" data-link>Модерация</a>}

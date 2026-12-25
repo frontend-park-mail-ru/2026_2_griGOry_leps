@@ -25,6 +25,7 @@ import { ListingFormPage } from '@/pages/listing-form-page/listing-form-page';
 import { CartPage } from '@/pages/cart-page/cart-page';
 import { checkoutView } from '@/pages/checkout-page/checkout-page';
 import { OrderPage } from '@/pages/order-page/order-page';
+import { OrdersPage, loadOrders } from '@/pages/orders-page/orders-page';
 import { MyListingsPage, type MyListingsTab } from '@/pages/my-listings-page/my-listings-page';
 import { ProfileEditPage } from '@/pages/profile-edit-page/profile-edit-page';
 import { ChatPage } from '@/pages/chat-page/chat-page';
@@ -142,6 +143,10 @@ export function registerRoutes(route: RouteRegistrar): void {
         route(topic.path, { name: topic.path.slice(1).replace('/', '-'), view: () => <HelpPage topic={topic} /> });
     }
     route('/profile', { name: 'profile', layout: 'mobile-content', load: loadProfileOverview, view: data => <ProfilePage {...data} /> });
+    route('/profile/orders', {
+        name: 'orders', layout: 'mobile-content', tone: 'gray', load: loadOrders,
+        view: (orders) => <OrdersPage orders={orders} />,
+    }, { requireAuth: true });
     route('/profile/messages', {
         name: 'messages', tone: 'gray', load: loadProfile,
         view: profile => <ChatPage profile={profile} onLogout={handleLogout} />,

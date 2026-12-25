@@ -1,0 +1,36 @@
+@use '@/shared/styles/variables' as *;
+
+.orders-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    overflow-wrap: anywhere;
+
+    &__list {
+        display: grid;
+        gap: 12px;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__card {
+        display: grid;
+        gap: 8px;
+        padding: 16px;
+        background: $surface-1;
+        border-radius: $radius-lg;
+    }
+
+    &__details {
+        margin: 0;
+    }
+
+    &__link {
+        width: fit-content;
+        color: $goget-blue;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}

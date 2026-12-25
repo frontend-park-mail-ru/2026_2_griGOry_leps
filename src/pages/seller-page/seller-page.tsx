@@ -620,6 +620,9 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                         </button>
                     </div>
                     {reviews.length === 0 && <p class="seller-page__empty">Отзывов пока нет</p>}
+                    <p class="seller-page__review-hint">
+                        Оставить отзыв можно после онлайн-оплаты в разделе <a href="/profile/orders" data-link class="seller-page__review-hint-link">«Покупки»</a>.
+                    </p>
                     {reviews.map((review) => <ReviewCard key={review.id} review={review} />)}
                     {reviews.length < reviewsPage.total && (
                         <button

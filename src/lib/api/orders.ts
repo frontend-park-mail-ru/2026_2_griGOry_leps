@@ -87,6 +87,21 @@ export async function createOrder(data: CreateOrderData, idempotencyKey: string 
     }));
 }
 
+export interface OrderSummary {
+    id: number;
+    number: number;
+    status: Order['status'];
+    payment_status: Order['payment']['status'];
+    title: string;
+    created_at: string;
+    can_review: boolean;
+}
+
+export async function getOrders(): Promise<OrderSummary[]> {
+    const { items } = await json<{ items: OrderSummary[] }>(await request('/orders'));
+    return items;
+}
+
 export async function getOrder(id: number): Promise<Order> {
     return json(await request(`/orders/${id}`));
 }

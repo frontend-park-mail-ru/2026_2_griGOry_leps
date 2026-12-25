@@ -88,6 +88,8 @@ export class ProfileMenu extends Component<ProfileMenuProps, ProfileMenuState> {
                             class="profile-menu__item" onClick={this.close}>Избранное</a>
                         <a href="/profile/listings" data-link={clientLink}
                             class="profile-menu__item" onClick={this.close}>Мои объявления</a>
+                        <a href="/profile/orders" data-link={clientLink}
+                            class="profile-menu__item" onClick={this.close}>Покупки</a>
                         <a href="/profile/edit" data-link={clientLink}
                             class="profile-menu__item" onClick={this.close}>Настройки профиля</a>
                         <button type="button" class="profile-menu__item" disabled={loggingOut}

@@ -29,7 +29,11 @@
 
     &__rating {
         font-size: 0.75rem;
-        color: $goget-accent;
+        color: $goget-blue;
+
+        &:hover {
+            text-decoration: underline;
+        }
     }
 
     &__since {
