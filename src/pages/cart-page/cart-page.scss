@@ -112,12 +112,6 @@
         justify-content: space-between;
         gap: 16px;
         padding: 0 4px;
-
-        &:not(.cart-page__toolbar--open) {
-            @include mobile {
-                display: none;
-            }
-        }
     }
 
     &__select-all {
@@ -224,31 +218,6 @@
         }
     }
 
-    &__mobile-head {
-        display: none;
-
-        @include mobile {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-    }
-
-    &__heading {
-        margin: 0;
-        font-size: 20px;
-        line-height: 1.25;
-    }
-
-    &__back,
-    &__menu {
-        @include mobile-header-control;
-    }
-
-    &__menu {
-        margin-left: auto;
-    }
-
     &__shipping {
         display: none;
 
@@ -264,12 +233,5 @@
         @include mobile {
             display: none;
         }
-    }
-}
-
-@media (max-width: 768px) {
-    .cart-page__heading,
-    .cart-page__title {
-        display: none;
     }
 }

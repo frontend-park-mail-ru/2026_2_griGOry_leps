@@ -23,7 +23,6 @@ export interface CartPageState {
     savedAt: string | null;
     busy: boolean;
     selection: number;
-    menuOpen: boolean;
 }
 
 function restoreToast(total: number, skipped: number): [string, ToastType] {
@@ -44,7 +43,7 @@ function withoutItems(cart: Cart, ids: number[]): Cart {
 }
 
 export class CartPage extends Component<object, CartPageState> {
-    state: CartPageState = { status: 'loading', cart: null, savedAt: null, busy: false, selection: 0, menuOpen: false };
+    state: CartPageState = { status: 'loading', cart: null, savedAt: null, busy: false, selection: 0 };
 
     mounted = false;
 
@@ -210,7 +209,7 @@ export class CartPage extends Component<object, CartPageState> {
                 {status === 'cached' && this.renderOfflineBanner()}
                 <div class="cart-page__main">
                     {cart.groups.length > 1 && <p class="cart-page__shipping">Товары от разных продавцов придут отдельными посылками</p>}
-                    <div id="cart-actions" class={this.state.menuOpen ? 'cart-page__toolbar cart-page__toolbar--open' : 'cart-page__toolbar'}>
+                    <div class="cart-page__toolbar">
                         <label class="cart-page__select-all">
                             <input
                                 class="cart-page__select-all-input"
@@ -261,12 +260,6 @@ export class CartPage extends Component<object, CartPageState> {
         return (
             <div class="cart-page">
                 <Breadcrumbs flush strong items={[{ label: 'Главная', href: '/' }, { label: 'Корзина' }]} />
-                <div class="cart-page__mobile-head">
-                    <a class="cart-page__back" href="/" data-link aria-label="На главную">←</a>
-                    <h1 class="cart-page__heading">{count ? `Корзина · ${count}` : 'Корзина'}</h1>
-                    {cart && count > 0 && <button type="button" class="cart-page__menu" aria-label="Действия с товарами" aria-controls="cart-actions"
-                        aria-expanded={String(this.state.menuOpen)} onClick={() => this.setState({ menuOpen: !this.state.menuOpen })}>⋯</button>}
-                </div>
                 {!empty && <h1 class="cart-page__title">{count ? `Корзина · ${itemsCountText(count)}` : 'Корзина'}</h1>}
                 {this.renderContent()}
             </div>
