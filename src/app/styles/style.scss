@@ -32,7 +32,15 @@ main {
         padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
 
         > .footer {
-            padding-bottom: 32px;
+            flex-shrink: 0;
+        }
+
+        &:not([data-layout='mobile-content']):not([data-layout='auth']) {
+            padding-bottom: 0;
+
+            > .footer {
+                padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+            }
         }
     }
 }
