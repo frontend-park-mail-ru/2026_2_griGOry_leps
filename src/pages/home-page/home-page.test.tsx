@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import type { AdCard } from '@/lib/api';
+import { mockPromos } from '@/lib/catalog';
 import { HomePage } from './home-page';
 import { clearUser, setUser } from '@/lib/user';
 
@@ -32,6 +33,30 @@ const categories = [
 ];
 
 describe('HomePage', () => {
+    it('первая плашка ведёт в категорию «Работа и подработка»', () => {
+        render(root, <HomePage categories={categories} promos={mockPromos} products={[]} />);
+
+        const banner = root.querySelector('.home-promo > a[data-link]:first-child');
+        expect(banner?.getAttribute('href')).toBe('/category/jobs');
+        expect(banner?.querySelector('.promo-card__title')?.textContent).toBe('Работа и подработка');
+        expect(banner?.querySelector('img')?.getAttribute('src')).toBe('/img/promo/jobs.png');
+    });
+
+    it('показывает баннер «Бизнес 360» со ссылкой на категорию', () => {
+        render(root, <HomePage categories={categories} promos={mockPromos} products={[]} />);
+
+        const banner = root.querySelector('.home-promo a[data-link][href="/category/biznes"]');
+        expect(banner?.querySelector('.promo-card__title')?.textContent).toBe('Бизнес 360');
+        expect(banner?.querySelector('img')?.getAttribute('src')).toBe('/img/promo/biznes.png');
+    });
+
+    it('баннер «Сезон путешествий» ведёт в категорию жилья для путешествий', () => {
+        render(root, <HomePage categories={categories} promos={mockPromos} products={[]} />);
+
+        const banner = root.querySelector('.home-promo a[data-link][href="/category/rent"]');
+        expect(banner?.querySelector('.promo-card__title')?.textContent).toBe('Сезон путешествий');
+    });
+
     it('оборачивает каждую карточку карусели в элемент home-section__item', () => {
         render(root, <HomePage categories={categories} promos={[]} products={[]} />);
 

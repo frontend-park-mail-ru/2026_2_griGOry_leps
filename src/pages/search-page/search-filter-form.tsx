@@ -1,8 +1,8 @@
 import { Component } from 'goget-vdom';
 import { navigate, redirect } from 'goget-router';
-import { closeFilters, filtersAreOpen, openFilters, isMapView } from './filter-navigation';
+import { closeFilters, filteredSearchUrl, filtersAreOpen, isMapView, openFilters } from './filter-navigation';
 import '@/components/chip-group/chip-group.scss';
-import { getCategoryTree, type CategoryNode, type SearchFilters} from '@/lib/api';
+import type { SearchFilters } from '@/lib/api';
 import { formatPrice } from '@/lib/core';
 import { FilterDrawer } from './filter-drawer';
 
@@ -12,8 +12,6 @@ interface FilterFormProps {
 }
 
 interface ToolbarState {
-    categories: CategoryNode[];
-    status: 'loading' | 'ready' | 'error';
     expanded: boolean;
 }
 
@@ -40,35 +38,10 @@ function activeFilters(filters: SearchFilters): ActiveFilter[] {
 }
 
 export class SearchFilterForm extends Component<FilterFormProps, ToolbarState> {
-    state: ToolbarState = {
-        categories: [],
-        status: 'loading',
-        expanded: false,
-    };
-
-    componentDidMount() {
-        void this.loadCategories();
-    }
-
-    loadCategories = async () => {
-        this.setState({ status: 'loading' });
-        try {
-            this.setState({ categories: await getCategoryTree(), status: 'ready' });
-        } catch {
-            this.setState({ status: 'error' });
-        }
-    };
+    state = { expanded: false };
 
     apply = (filters: SearchFilters) => {
-        const params = new URLSearchParams();
-
-        if (this.props.query) params.set('q', this.props.query);
-        for (const [name, value] of Object.entries(filters)) {
-            if (value !== undefined && value !== '') params.set(name, String(value));
-        }
-
-        if (isMapView()) params.set('view', 'map');
-        const url = params.size ? `/search?${params}` : '/search';
+        const url = filteredSearchUrl(filters, this.props.query, isMapView());
 
         if (filtersAreOpen()) {
             if (url === history.state?.filterOrigin) {
@@ -82,7 +55,6 @@ export class SearchFilterForm extends Component<FilterFormProps, ToolbarState> {
     };
 
     render() {
-        const { categories, status } = this.state;
         const { filters } = this.props;
         const chips = activeFilters(filters);
         const count = chips.length
@@ -133,9 +105,6 @@ export class SearchFilterForm extends Component<FilterFormProps, ToolbarState> {
                 {filtersAreOpen() && (
                     <FilterDrawer
                         filters={filters}
-                        categories={categories}
-                        status={status}
-                        onRetry={this.loadCategories}
                         onApply={this.apply}
                         onClose={closeFilters}
                     />

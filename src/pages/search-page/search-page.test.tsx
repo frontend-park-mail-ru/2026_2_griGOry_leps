@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'goget-vdom';
 import { ApiError, getCategoryTree, getListings, searchListings } from '@/lib/api';
 import { searchSettings, refreshSearchSettings } from '@/lib/search';
+import { SearchFiltersButton } from '@/components/search-filters-button/search-filters-button';
 import { SearchPage } from './search-page';
 import { groupPoints } from './search-map';
 import { closeFilters, filtersAreOpen, openFilters } from './filter-navigation';
@@ -569,6 +570,42 @@ it.each([
     await returned;
 
     expect(location.href).toBe(originalUrl);
+});
+
+it('на главной меняет адрес только после применения фильтров', async () => {
+    const dialog = HTMLDialogElement.prototype;
+    const { showModal, close } = dialog;
+    Object.assign(dialog, { showModal: vi.fn(), close: vi.fn() });
+    try {
+        history.replaceState(null, '', '/');
+        const originalUrl = location.href;
+        render(root, <SearchFiltersButton />);
+        const trigger = root.querySelector<HTMLButtonElement>('button')!;
+        trigger.click();
+        await vi.waitFor(() => expect(dialog.showModal).toHaveBeenCalled());
+        expect(location.href).toBe(originalUrl);
+
+        root.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+        await vi.waitFor(() => expect(root.querySelector('dialog')).toBeNull());
+        expect(location.href).toBe(originalUrl);
+        expect(document.body.classList.contains('body--modal-open')).toBe(false);
+
+        trigger.click();
+        await vi.waitFor(() => expect(root.querySelector('dialog')).not.toBeNull());
+        const city = root.querySelector<HTMLInputElement>('input[name="city"]')!;
+        city.value = 'Тула';
+        city.dispatchEvent(new Event('input'));
+        await Promise.resolve();
+        expect(location.href).toBe(originalUrl);
+        expect(search).not.toHaveBeenCalled();
+
+        root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+        expect(location.pathname).toBe('/search');
+        expect(new URLSearchParams(location.search).get('city')).toBe('Тула');
+    } finally {
+        render(root, null);
+        Object.assign(dialog, { showModal, close });
+    }
 });
 
 it('объединяет совпадающие точки, пропускает отсутствующие и некорректные координаты', () => {

@@ -12,6 +12,8 @@ export interface Promo {
     title: string;
     subtitle: string;
     image: string;
+    containImage?: boolean;
+    href?: string;
 }
 
 // Иллюстрации для известных корневых категорий.
@@ -35,7 +37,24 @@ export const categoryCovers: Readonly<Record<string, string>> = {
 };
 
 export const mockPromos: Promo[] = [
-    { title: 'Идём в школу',      subtitle: 'рюкзаки, канцтовары',        image: '/img/promo/school.jpg' },
-    { title: 'Подарок за визит',  subtitle: 'заберите в течение суток',   image: '/img/promo/gift.jpg' },
-    { title: 'Сезон велосипедов', subtitle: 'подборка для города и гор', image: '/img/promo/bike.jpg' },
+    {
+        title: 'Работа и подработка',
+        subtitle: 'Вакансии, резюме и стажировки',
+        image: '/img/promo/jobs.png',
+        href: '/category/jobs',
+    },
+    {
+        title: 'Бизнес 360',
+        subtitle: 'Готовый бизнес, оборудование и франшизы',
+        image: '/img/promo/biznes.png',
+        containImage: true,
+        href: '/category/biznes',
+    },
+    {
+        title: 'Сезон путешествий',
+        subtitle: 'Жильё для путешествий',
+        image: '/img/promo/travel.png',
+        containImage: true,
+        href: '/category/rent',
+    },
 ];
