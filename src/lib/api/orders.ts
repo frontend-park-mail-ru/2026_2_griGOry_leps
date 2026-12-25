@@ -1,4 +1,4 @@
-import { json } from './errors';
+import { ensureOk, json } from './errors';
 import { request } from './request';
 import { jsonBody } from './utils';
 import type { DeliveryMethod, PaymentMethod, Price } from './types';
@@ -89,6 +89,15 @@ export async function createOrder(data: CreateOrderData, idempotencyKey: string 
 
 export async function getOrder(id: number): Promise<Order> {
     return json(await request(`/orders/${id}`));
+}
+
+export async function getReviewedOrderListings(orderId: number): Promise<number[]> {
+    const { listing_ids } = await json<{ listing_ids: number[] }>(await request(`/orders/${orderId}/reviews`));
+    return listing_ids;
+}
+
+export async function createOrderReview(orderId: number, review: { listing_id: number; rating: number; text: string }): Promise<void> {
+    await ensureOk(await request(`/orders/${orderId}/reviews`, { method: 'POST', ...jsonBody(review) }));
 }
 
 export async function payOrder(id: number, method: PaymentMethod): Promise<Order> {

@@ -7,6 +7,7 @@ import { ApiError, getOrder, isEmailNotVerified, payOrder, type Order, type Paym
 import { PAYMENT_LABELS, refreshCartCount, VERIFY_EMAIL_TEXT, orderPlacedText, payTimeLeft } from '@/lib/cart';
 import { logWarn } from '@/lib/core';
 import { resendVerificationEmail } from '@/lib/user';
+import { OrderReviews } from './order-reviews';
 
 const POLL_MS = 2000;
 const POLL_TRIES = 30;
@@ -206,6 +207,9 @@ export class OrderPage extends Component<{ order: Order }, OrderPageState> {
         if (order.status === 'placed') {
             return (
                 <OrderStatus kind="success" title={`Заказ № ${order.number} оформлен`} text={orderPlacedText(order)}>
+                    {order.payment.status === 'paid' && order.items.some(item => item.listing_id > 0) && (
+                        <OrderReviews key={order.id} order={order} />
+                    )}
                     <a class="order-page__primary" href="/" data-link>Продолжить покупки</a>
                 </OrderStatus>
             );
