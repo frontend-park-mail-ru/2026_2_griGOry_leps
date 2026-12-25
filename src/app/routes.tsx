@@ -166,7 +166,7 @@ export function registerRoutes(route: RouteRegistrar): void {
         view: data => <OrdersPage {...data} onLogout={handleLogout} />,
     }, { requireAuth: true });
     route('/profile/messages', {
-        name: 'messages', tone: 'gray', load: loadProfile,
+        name: 'messages', layout: 'mobile-content', tone: 'gray', load: loadProfile,
         view: profile => <ChatPage profile={profile} onLogout={handleLogout} />,
     }, { requireAuth: true });
     route('/profile/messages/:id', {
@@ -188,6 +188,7 @@ export function registerRoutes(route: RouteRegistrar): void {
     }, { requireAuth: true });
     route('/profile/edit', {
         name: 'profile-edit',
+        layout: 'mobile-content',
         load: loadProfile,
         view: (profile) => <ProfileEditPage profile={profile} onLogout={handleLogout} />,
     }, { requireAuth: true });

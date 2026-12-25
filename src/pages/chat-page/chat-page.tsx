@@ -1,5 +1,6 @@
 import { Component } from 'goget-vdom';
 import { redirect, canGoBack } from 'goget-router';
+import { AccountState } from '@/components/guest-state/guest-state';
 import { Button } from '@/components/button/button';
 import { ProfileLayout } from '@/components/profile-layout/profile-layout';
 import { Skeleton } from '@/components/skeleton/skeleton';
@@ -374,7 +375,8 @@ export class ChatPage extends Component<Props, State> {
 
     private renderInbox() {
         const { inbox, inboxError, inboxPageError, nextBefore, loadingInboxPage, chat } = this.state;
-        return <aside class="chat-page__inbox" aria-label="Диалоги">
+        const empty = inbox?.length === 0 && !inboxError;
+        return <aside class={empty ? 'chat-page__inbox chat-page__inbox--empty' : 'chat-page__inbox'} aria-label="Диалоги">
             <h2 class="chat-page__heading chat-page__inbox-title">Диалоги</h2>
             {inboxError && <div class="chat-page__notice" role="status">
                 <p class="chat-page__text">Не удалось загрузить диалоги.</p>
@@ -403,10 +405,17 @@ export class ChatPage extends Component<Props, State> {
                 </div>
             </a>)}
             {inbox === null && !inboxError && <Skeleton width="100%" height={80} radius={12} />}
-            {inbox?.length === 0 && !inboxError && <div class="chat-page__notice">
-                <p class="chat-page__text">Пока нет сообщений</p>
-                <a class="chat-page__link" href="/" data-link>К объявлениям</a>
-            </div>}
+            {empty && <>
+                <div class="chat-page__notice chat-page__notice--desktop">
+                    <p class="chat-page__text">Пока нет сообщений</p>
+                    <a class="chat-page__link" href="/" data-link>К объявлениям</a>
+                </div>
+                {!this.props.target && <div class="chat-page__mobile-empty">
+                    <AccountState section="messages" title="Пока нет сообщений"
+                        text="Напишите продавцу, чтобы начать общение."
+                        action={{ label: 'Смотреть объявления', href: '/' }} />
+                </div>}
+            </>}
             {inboxPageError && <p class="chat-page__text" role="status">Не удалось загрузить другие диалоги.</p>}
             {nextBefore > 0 && <Button text={inboxPageError ? 'Повторить загрузку' : 'Показать ещё'} variant="secondary"
                 disabled={loadingInboxPage} onClick={this.loadInboxPage} />}
@@ -521,9 +530,11 @@ export class ChatPage extends Component<Props, State> {
     }
 
     render() {
+        const { inbox, inboxError } = this.state;
+        const empty = !this.props.target && inbox?.length === 0 && !inboxError;
+        const pageClass = this.props.target ? 'chat-page chat-page--open' : empty ? 'chat-page chat-page--empty' : 'chat-page';
         return <ProfileLayout profile={this.props.profile} active="messages" onLogout={this.props.onLogout}>
-            <div class={this.props.target ? 'chat-page chat-page--open' : 'chat-page'}>
-                {!this.props.target && <a class="chat-page__profile-link" href="/profile" data-link>К профилю</a>}
+            <div class={pageClass}>
                 <h1 class="chat-page__title">Сообщения</h1>
                 <div class="chat-page__grid">
                     {this.renderInbox()}

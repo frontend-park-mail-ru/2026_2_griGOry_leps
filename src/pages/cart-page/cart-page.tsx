@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
 import { CartSellerGroup } from '@/components/cart-seller-group/cart-seller-group';
 import { CartSkeleton } from '@/components/cart-skeleton/cart-skeleton';
 import { CartSummary } from '@/components/cart-summary/cart-summary';
+import { AccountState } from '@/components/guest-state/guest-state';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { ApiError, addToCart, getCart, removeFromCart, removeFromCartBulk, type Cart } from '@/lib/api';
 import {
@@ -189,12 +190,17 @@ export class CartPage extends Component<object, CartPageState> {
         if (!cart || cart.items_count === 0) {
             return (
                 <div class="cart-page__empty">
-                    <span class="cart-page__empty-icon" aria-hidden="true">🛒</span>
-                    <h2 class="cart-page__empty-title">В корзине пока пусто</h2>
-                    <p class="cart-page__empty-text">
-                        Добавьте товары из объявлений, чтобы оформить заказ
-                    </p>
-                    <a href="/" data-link class="cart-page__empty-action">На главную</a>
+                    <div class="cart-page__empty-desktop">
+                        <span class="cart-page__empty-icon" aria-hidden="true">🛒</span>
+                        <h2 class="cart-page__empty-title">В корзине пока пусто</h2>
+                        <p class="cart-page__empty-text">Добавьте товары из объявлений, чтобы оформить заказ</p>
+                        <a href="/" data-link class="cart-page__empty-action">На главную</a>
+                    </div>
+                    <div class="cart-page__empty-mobile">
+                        <AccountState section="cart" title="В корзине пока пусто"
+                            text="Добавьте товары из объявлений, чтобы оформить заказ."
+                            action={{ label: 'Смотреть объявления', href: '/' }} />
+                    </div>
                 </div>
             );
         }
@@ -258,7 +264,7 @@ export class CartPage extends Component<object, CartPageState> {
         const empty = (status === 'ready' || status === 'cached') && count === 0;
 
         return (
-            <div class="cart-page">
+            <div class={empty ? 'cart-page cart-page--empty' : 'cart-page'}>
                 <Breadcrumbs flush strong items={[{ label: 'Главная', href: '/' }, { label: 'Корзина' }]} />
                 {!empty && <h1 class="cart-page__title">{count ? `Корзина · ${itemsCountText(count)}` : 'Корзина'}</h1>}
                 {this.renderContent()}

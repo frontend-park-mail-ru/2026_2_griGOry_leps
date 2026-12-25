@@ -53,6 +53,10 @@ it('помечает подсказку в пустом избранном ис�
 
     await vi.waitFor(() => expect(root.querySelector('.product-card')).not.toBeNull());
     expect(root.querySelector<HTMLElement>('.product-card')?.dataset.cardSource).toBe('favorites');
+    expect(root.querySelector('.favorites-page__empty-mobile .guest-state__title')?.textContent).toBe('В избранном пока пусто');
+    expect(root.querySelector('.favorites-page__empty-mobile .guest-state__icon svg')).not.toBeNull();
+    expect(root.querySelector('.favorites-page__empty-mobile .guest-state__action')?.getAttribute('href')).toBe('/');
+    expect(root.querySelector('.favorites-page__back')).toBeNull();
     unsubscribe();
     setFavoritesUser(null);
 });

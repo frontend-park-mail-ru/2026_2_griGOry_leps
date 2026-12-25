@@ -2,6 +2,7 @@ import { loginUrl } from 'goget-router';
 import './guest-state.scss';
 
 type GuestSection = 'cart' | 'favorites' | 'create' | 'profile';
+type StateSection = GuestSection | 'messages';
 
 const sections = {
     cart: {
@@ -22,8 +23,17 @@ const sections = {
     },
 };
 
-export function GuestState({ section }: { section: GuestSection }) {
-    const { text, path } = sections[section];
+interface AccountStateProps {
+    section: StateSection;
+    title: string;
+    text: string;
+    action: { label: string; href: string };
+}
+
+export function AccountState({ section, title, text, action }: AccountStateProps) {
+    const path = section === 'messages'
+        ? 'M20 11.5a7.5 7.5 0 0 1-7.5 7.5 9 9 0 0 1-3.5-.7L4 20l1.5-4A7.5 7.5 0 1 1 20 11.5ZM8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01'
+        : sections[section].path;
 
     return (
         <div class="guest-state">
@@ -35,11 +45,16 @@ export function GuestState({ section }: { section: GuestSection }) {
                     <path d={path} />
                 </svg>
             </div>
-            <h2 class="guest-state__title">Войдите в аккаунт</h2>
+            <h2 class="guest-state__title">{title}</h2>
             <p class="guest-state__text">{text}</p>
-            <a class="guest-state__action" href={loginUrl()} data-link>
-                Войти
+            <a class="guest-state__action" href={action.href} data-link>
+                {action.label}
             </a>
         </div>
     );
+}
+
+export function GuestState({ section }: { section: GuestSection }) {
+    return <AccountState section={section} title="Войдите в аккаунт"
+        text={sections[section].text} action={{ label: 'Войти', href: loginUrl() }} />;
 }

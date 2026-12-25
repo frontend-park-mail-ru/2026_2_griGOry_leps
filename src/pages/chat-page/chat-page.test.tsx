@@ -74,6 +74,15 @@ function clickInboxButton(text: string) {
     button!.click();
 }
 
+it('показывает пустой список сообщений и ссылку для возврата в профиль', async () => {
+    vi.mocked(listChats).mockResolvedValue({ items: [], next_before: 0 });
+    mount();
+    await vi.waitFor(() => expect(root.querySelector('.chat-page--empty .guest-state__title')?.textContent).toBe('Пока нет сообщений'));
+    expect(root.querySelector('.chat-page__mobile-empty .guest-state__icon svg')).not.toBeNull();
+    expect(root.querySelector('.chat-page__mobile-empty .guest-state__action')?.getAttribute('href')).toBe('/');
+    expect(root.querySelector('.profile-layout__back')?.getAttribute('href')).toBe('/profile');
+});
+
 it('подгружает входящее сообщение, пришедшее до ответа сервера на отправку', async () => {
     const room = makeChat(7, 11);
     const incoming = { id: 12, sender_id: 2, text: 'Ответ продавца', sent_at, is_auto_reply: true };

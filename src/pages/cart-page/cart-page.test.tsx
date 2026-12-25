@@ -102,6 +102,8 @@ describe('CartPage', () => {
         const action = await removeAll();
         expect(action.label).toBe('Вернуть');
         expect(root.querySelector('.cart-page__empty-title')?.textContent).toBe('В корзине пока пусто');
+        expect(root.querySelector('.cart-page--empty .guest-state__icon svg')).not.toBeNull();
+        expect(root.querySelector('.cart-page__empty-mobile .guest-state__action')?.getAttribute('href')).toBe('/');
 
         action.onClick();
         await tick();
