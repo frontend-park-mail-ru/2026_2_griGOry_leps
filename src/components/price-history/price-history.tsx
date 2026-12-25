@@ -62,7 +62,7 @@ function PriceChart({ points }: { points: Point[] }) {
             <path class="price-history__line" d={positions.map(({ x, y }, i) => i ? `H${x}V${y}` : `M${x} ${y}`).join(' ')} />
             {positions.map(({ x, y, label }, i) => (
                 <g key={i}>
-                    <circle cx={x} cy={y} r="3.5" fill={i === last ? 'currentColor' : 'white'} stroke="currentColor" stroke-width="1.5" />
+                    <circle cx={x} cy={y} r="3.5                                                                                                                                                       " fill={i === last ? 'currentColor' : 'white'} stroke="currentColor" stroke-width="1.5" />
                     <text class="price-history__label" x={x} y="102" text-anchor="middle">{label}</text>
                 </g>
             ))}
