@@ -9,7 +9,7 @@ import { ApiError, getMe, resendVerification, resendVerificationByLink, verifyEm
 import { describeApiError } from '@/lib/forms';
 import { formatCountdown, logWarn } from '@/lib/core';
 import { navigate, redirect } from 'goget-router';
-import { getUser, setUser } from '@/lib/user';
+import { getUser, setUser, takeMailToken } from '@/lib/user';
 
 const RESEND_DELAY_S = 60;
 
@@ -31,7 +31,7 @@ async function refreshUser() {
 
 export async function loadVerifyEmail(): Promise<VerifyEmailProps> {
     const params = new URLSearchParams(location.search);
-    const token = params.get('token') ?? '';
+    const token = takeMailToken();
     const base = { token, email: '', emailChange: false, justSent: params.has('sent') };
 
     if (!token) {

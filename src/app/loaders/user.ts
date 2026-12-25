@@ -1,5 +1,5 @@
 import { ApiError, checkResetToken, getMe, type Profile, type User } from '@/lib/api';
-import { setUser } from '@/lib/user';
+import { setUser, takeMailToken } from '@/lib/user';
 import { logWarn } from '@/lib/core';
 import type { ResetPasswordProps } from '@/pages/reset-password-page/reset-password-page';
 
@@ -22,7 +22,7 @@ export async function loadProfile(): Promise<Profile> {
 }
 
 export async function loadResetPassword(): Promise<ResetPasswordProps> {
-    const token = new URLSearchParams(location.search).get('token') ?? '';
+    const token = takeMailToken();
     if (!token) return { token, email: null };
 
     try {
