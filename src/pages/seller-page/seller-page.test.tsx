@@ -13,6 +13,12 @@ const api = vi.hoisted(() => ({
 }));
 
 const toast = vi.hoisted(() => ({ showToast: vi.fn() }));
+const router = vi.hoisted(() => ({ navigate: vi.fn() }));
+
+vi.mock('goget-router', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('goget-router')>()),
+    ...router,
+}));
 
 vi.mock('@/lib/core', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/core')>()),
@@ -200,8 +206,31 @@ describe('SellerPage', () => {
         await tick();
 
         expect(query('.seller-page__empty-title').textContent).toBe('У продавца сейчас нет активных объявлений');
-        expect(query<HTMLButtonElement>('.seller-page__empty-action').textContent).toBe('Подписаться на продавца');
+        expect(root.querySelector('.seller-page__empty-action')).toBeNull();
+        expect(root.querySelector('.seller-header__message')).toBeNull();
         expect(texts('.seller-page__tab')[0]).toBe('Объявления · 0');
+    });
+
+    it('со страницы отзывов открывает чат по свежему объявлению продавца', async () => {
+        renderPage('reviews');
+        await tick();
+        expect(root.querySelector('.seller-header__follow')).toBeNull();
+
+        query<HTMLButtonElement>('.seller-header__message').click();
+        await tick();
+
+        expect(api.getSellerListings).toHaveBeenLastCalledWith(5, { limit: 1, sort: 'newest' });
+        expect(router.navigate).toHaveBeenCalledWith('/profile/messages/listing/1');
+    });
+
+    it('возвращает гостя к тому же чату после входа', async () => {
+        renderPage('listings', 5, false);
+        await tick();
+
+        query<HTMLButtonElement>('.seller-header__message').click();
+        await tick();
+
+        expect(router.navigate).toHaveBeenCalledWith('/login?next=%2Fprofile%2Fmessages%2Flisting%2F1');
     });
 
     it('сообщает, что продавец не найден', async () => {
@@ -619,21 +648,20 @@ describe('formatPosted', () => {
 });
 
 describe('SellerPage: поделиться профилем', () => {
-    it('кнопка «Поделиться профилем» под «Подписаться» открывает окно с QR профиля', async () => {
+    it('поделиться профилем можно через выпадающее меню', async () => {
         renderPage();
         await tick();
 
-        const share = query<HTMLButtonElement>('.seller-header__share');
-        expect(share.textContent).toBe('Поделиться профилем');
-        expect(share.previousElementSibling?.classList.contains('seller-header__row')).toBe(true);
+        expect(root.querySelector('.seller-header__share')).toBeNull();
 
-        share.click();
-        await vi.waitFor(() => expect(root.querySelector('.qr-share__code')).not.toBeNull());
-        expect(query('#qr-share-title').textContent).toBe('Поделиться профилем');
-        expect(query('.qr-share__name').textContent).toBe(seller.first_name);
+        query<HTMLButtonElement>('.seller-header__more-button').click();
 
-        query<HTMLButtonElement>('.qr-share__close').click();
-        await vi.waitFor(() => expect(root.querySelector('.qr-share')).toBeNull());
+        await vi.waitFor(() =>
+            expect(root.querySelector('.seller-header__menu')).not.toBeNull()
+        );
+
+        const share = query<HTMLButtonElement>('.seller-header__menu-item');
+        expect(share.textContent?.trim()).toBe('Поделиться профилем');
     });
 
     it('иконка «Поделиться» в мобильной шапке открывает окно с QR профиля', async () => {

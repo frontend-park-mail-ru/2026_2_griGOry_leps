@@ -55,12 +55,13 @@ beforeEach(() => {
 
 describe('loadVerifyEmail', () => {
     it('подтверждает почту по ссылке', async () => {
-        open('/verify-email?token=abc');
+        open('/verify-email#token=abc');
         api.verifyEmail.mockResolvedValue({ email: 'timur@mail.ru', changed: false });
 
         const props = await loadVerifyEmail();
 
         expect(api.verifyEmail).toHaveBeenCalledWith('abc');
+        expect(location.hash).toBe('');
         expect(props).toMatchObject({ status: 'verified', email: 'timur@mail.ru', token: 'abc' });
     });
 
@@ -76,6 +77,7 @@ describe('loadVerifyEmail', () => {
         api.verifyEmail.mockRejectedValueOnce(new ApiError(409, { reason: 'email already verified' }));
         expect(await loadVerifyEmail()).toMatchObject({ status: 'already' });
 
+        open('/verify-email#token=second');
         api.verifyEmail.mockRejectedValueOnce(new ApiError(409, { field: 'email', reason: 'email already registered' }));
         expect(await loadVerifyEmail()).toMatchObject({ status: 'taken' });
     });

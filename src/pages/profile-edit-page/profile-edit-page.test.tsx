@@ -80,6 +80,11 @@ beforeEach(() => {
     document.body.appendChild(root);
 });
 
+it('содержит ссылку для возврата в профиль', () => {
+    renderPage();
+    expect(root.querySelector('.profile-layout__back')?.getAttribute('href')).toBe('/profile');
+});
+
 describe('Автоответ продавца', () => {
     it('проверяет пустой текст, сохраняет черновик при ошибке и повторяет сохранение', async () => {
         renderPage();

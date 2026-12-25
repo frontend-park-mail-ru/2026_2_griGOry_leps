@@ -107,7 +107,7 @@ export class ResetPasswordPage extends Component<ResetPasswordProps, ResetPasswo
             <AuthCard
                 icon="expired"
                 title="Ссылка больше не действует"
-                subtitle="Ссылка действует 30 минут и только один раз, а после смены пароля или почты перестаёт работать. Запросите новую — это займёт минуту."
+                subtitle="Ссылка действует 30 минут и только один раз, а после смены пароля или почты перестаёт работать. Запросите новую, это займёт минуту."
             >
                 <div class="reset-password-page__actions">
                     <Button text="Запросить новую ссылку" block onClick={() => navigate('/forgot-password')} />

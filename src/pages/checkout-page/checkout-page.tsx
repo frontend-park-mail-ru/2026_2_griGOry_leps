@@ -171,7 +171,7 @@ export class CheckoutPage extends Component<CheckoutPageProps, CheckoutPageState
             return;
         }
         if (err.status === 409) {
-            showToast('Часть товаров уже купили или сняли с продажи — проверьте корзину', 'error');
+            showToast('Часть товаров уже купили или сняли с продажи, проверьте корзину', 'error');
             navigate('/cart');
             return;
         }
@@ -215,7 +215,7 @@ export class CheckoutPage extends Component<CheckoutPageProps, CheckoutPageState
                     {many && <p class="checkout-page__seller-name">{seller.first_name} · {itemsCountText(seller.items_count)}</p>}
                     {onlyPickup && seller.delivery_methods.length > 1 && (
                         <p class="checkout-page__seller-hint">
-                            {seller.first_name} не отправляет доставкой — {seller.items_count === 1 ? 'этот товар' : 'эти товары'} можно забрать только самовывозом
+                            {seller.first_name} не отправляет доставкой, {seller.items_count === 1 ? 'этот товар' : 'эти товары'} можно забрать только самовывозом
                         </p>
                     )}
                     <div class="checkout-page__choices">
@@ -449,7 +449,7 @@ export function checkoutView(data: CheckoutData) {
                 <OrderStatus
                     kind="error"
                     title={VERIFY_EMAIL_TEXT}
-                    text="Мы отправили письмо со ссылкой на вашу почту. Не нашли его — проверьте «Спам» или отправьте письмо ещё раз."
+                    text="Мы отправили письмо со ссылкой на вашу почту. Если не нашли его, проверьте «Спам» или отправьте письмо ещё раз."
                 >
                     <button type="button" class="order-page__primary" onClick={() => void resendVerificationEmail()}>
                         Отправить письмо ещё раз

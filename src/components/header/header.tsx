@@ -165,19 +165,13 @@ export class Header extends Component<HeaderProps, HeaderState> {
         return (
             <header class={headerClass}>
                 <div class="header__inner">
-                    <a href="/" data-link class="header__logo" aria-label="GoGet — на главную">
+                    <a href="/" data-link class="header__logo" aria-label="На главную GoGet">
                         <img class="header__brand" src="/img/goget.svg" alt="GoGet" />
                     </a>
 
                     <a href="/categories" data-link class="header__category">
                         Все категории
                     </a>
-
-                    <button type="button" class="header__city" disabled>
-                        <img src="/img/pin.svg" alt="" class="header__icon" aria-hidden="true" />
-                        <span>Москва</span>
-                        <img src="/img/chevron-down.svg" alt="" class="header__chevron" aria-hidden="true" />
-                    </button>
 
                     <form
                         class="header__search search"

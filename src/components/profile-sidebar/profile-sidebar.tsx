@@ -4,7 +4,7 @@ import { logWarn, formatRating, formatSince, plural } from '@/lib/core';
 import { UserAvatar } from '@/components/user-avatar/user-avatar';
 import './profile-sidebar.scss';
 
-export type ProfileSection = 'listings' | 'addresses' | 'settings' | 'moderation' | 'messages';
+export type ProfileSection = 'listings' | 'addresses' | 'settings' | 'moderation' | 'messages' | 'orders';
 
 export interface ProfileSidebarProps {
     profile: Profile;
@@ -21,7 +21,7 @@ export interface ProfileSidebarState {
 
 interface MenuItem {
     label: string;
-    href?: string;
+    href: string;
     section?: ProfileSection;
 }
 
@@ -30,8 +30,7 @@ const MENU: MenuItem[] = [
     { label: 'Избранное', href: '/favorites' },
     { label: 'Сообщения', href: '/profile/messages', section: 'messages' },
     { label: 'Адреса доставки', href: '/profile/addresses', section: 'addresses' },
-    { label: 'Покупки' },
-    { label: 'Отзывы' },
+    { label: 'Покупки', href: '/profile/orders', section: 'orders' },
     { label: 'Настройки', href: '/profile/edit', section: 'settings' },
 ];
 
@@ -67,9 +66,9 @@ export class ProfileSidebar extends Component<ProfileSidebarProps, ProfileSideba
         return (
             <div class="profile-sidebar__rating">
                 <span class="profile-sidebar__stars">★ {formatRating(profile.rating)}</span>
-                <span class="profile-sidebar__reviews">
+                <a class="profile-sidebar__reviews" href={`/seller/${profile.id}/reviews`} data-link>
                     {profile.reviews_count} {plural(profile.reviews_count, ['отзыв', 'отзыва', 'отзывов'])}
-                </span>
+                </a>
             </div>
         );
     }
@@ -77,16 +76,6 @@ export class ProfileSidebar extends Component<ProfileSidebarProps, ProfileSideba
     renderMenuItem({ label, href, section }: MenuItem) {
         const { active } = this.props;
         const listingsCount = this.props.listingsCount === undefined ? this.state.loadedCount : this.props.listingsCount;
-
-        if (!href) {
-            return (
-                <li key={label}>
-                    <button type="button" class="profile-sidebar__menu-item" disabled>
-                        <span class="profile-sidebar__menu-label">{label}</span>
-                    </button>
-                </li>
-            );
-        }
 
         const isActive = section === active;
         const count = section === 'listings' ? listingsCount : null;
@@ -135,6 +124,7 @@ export class ProfileSidebar extends Component<ProfileSidebarProps, ProfileSideba
                 <nav aria-label="Профиль">
                     <ul class="profile-sidebar__menu">
                         {MENU.map((item) => this.renderMenuItem(item))}
+                        {this.renderMenuItem({ label: 'Отзывы обо мне', href: `/seller/${profile.id}/reviews` })}
                         {profile.is_moderator && this.renderMenuItem({
                             label: 'Модерация', href: '/profile/moderation', section: 'moderation',
                         })}

@@ -1,5 +1,5 @@
 import { Component } from 'goget-vdom';
-import { canGoBack } from 'goget-router';
+import { canGoBack, navigate } from 'goget-router';
 import {
     ApiError,
     getSeller,
@@ -64,6 +64,7 @@ export interface SellerPageState {
     reportPending: boolean;
     reportError: string;
     qrOpen: boolean;
+    messagePending: boolean;
 }
 
 const LISTINGS_LIMIT = 60;
@@ -118,6 +119,7 @@ function initialState(): SellerPageState {
         reportPending: false,
         reportError: '',
         qrOpen: false,
+        messagePending: false,
     };
 }
 
@@ -514,6 +516,34 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
         );
     }
 
+    writeToSeller = async () => {
+        if (this.state.messagePending) return;
+
+        const { sellerId, authorized } = this.props;
+        const request = this.requestId;
+        this.setState({ messagePending: true });
+
+        try {
+            const { items } = await getSellerListings(sellerId, { limit: 1, sort: 'newest' });
+            if (request !== this.requestId || sellerId !== this.props.sellerId) return;
+
+            const listing = items?.[0];
+            if (!listing) {
+                showToast('У продавца сейчас нет активных объявлений');
+                return;
+            }
+
+            const path = `/profile/messages/listing/${listing.id}`;
+            navigate(authorized ? path : `/login?next=${encodeURIComponent(path)}`);
+        } catch (error) {
+            if (request !== this.requestId || sellerId !== this.props.sellerId) return;
+            logWarn('Не удалось открыть чат с продавцом:', error);
+            showToast('Не удалось открыть чат. Попробуйте ещё раз');
+        } finally {
+            if (request === this.requestId && sellerId === this.props.sellerId) this.setState({ messagePending: false });
+        }
+    };
+
     renderListings() {
         const { seller, listingsStatus, listings, categories, refreshingListings } = this.state;
         const sellerRating = seller && seller.reviews_count > 0 ? seller.rating : undefined;
@@ -527,7 +557,6 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                     <span class="seller-page__empty-icon" aria-hidden="true">🗂</span>
                     <h2 class="seller-page__empty-title">У продавца сейчас нет активных объявлений</h2>
                     <p class="seller-page__empty-text">Загляните позже</p>
-                    <button type="button" class="seller-page__empty-action" disabled>Подписаться на продавца</button>
                 </div>
             );
         }
@@ -591,6 +620,9 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                         </button>
                     </div>
                     {reviews.length === 0 && <p class="seller-page__empty">Отзывов пока нет</p>}
+                    <p class="seller-page__review-hint">
+                        Оставить отзыв можно после онлайн-оплаты в разделе <a href="/profile/orders" data-link class="seller-page__review-hint-link">«Покупки»</a>.
+                    </p>
                     {reviews.map((review) => <ReviewCard key={review.id} review={review} />)}
                     {reviews.length < reviewsPage.total && (
                         <button
@@ -622,6 +654,9 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
         }
 
         const own = getUser()?.id === seller.id;
+        const onReport = this.props.authorized && !own
+            ? this.openReport
+            : undefined;
 
         return (
             <>
@@ -629,12 +664,19 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                     seller={seller}
                     reviewsHref={sellerUrl(seller.id, 'reviews')}
                     own={own}
+                    onMessage={!own && seller.active_listings_count > 0 ? this.writeToSeller : undefined}
+                    messagePending={this.state.messagePending}
                     onShare={this.share}
                     onCopyLink={this.copyLink}
-                    onReport={this.props.authorized && !own ? this.openReport : undefined}
+                    onReport={onReport}
                     onShowQr={this.openQr}
                 />
                 {this.renderTabs()}
+                {onReport && (
+                    <button type="button" class="seller-page__report" onClick={onReport}>
+                        Пожаловаться на продавца
+                    </button>
+                )}
                 {tab === 'listings' && this.renderListings()}
                 {tab === 'reviews' && this.renderReviews()}
             </>

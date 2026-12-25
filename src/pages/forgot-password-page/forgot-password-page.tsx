@@ -126,7 +126,7 @@ export class ForgotPasswordPage extends Component<object, ForgotPasswordState> {
             <AuthCard
                 icon="mail"
                 title="Проверьте почту"
-                subtitle={`Отправили ссылку для сброса пароля ${where}. Ссылка действует 30 минут. Не пришло — проверьте папку «Спам».`}
+                subtitle={`Отправили ссылку для сброса пароля ${where}. Ссылка действует 30 минут. Если не пришло, проверьте папку «Спам».`}
             >
                 <div class="forgot-password-page__actions">
                     <Button text="Вернуться ко входу" block onClick={() => navigate('/login')} />

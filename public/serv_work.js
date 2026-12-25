@@ -1,7 +1,8 @@
 const CACHE_PREFIX = 'goget-offline-';
-const CACHE_NAME = `${CACHE_PREFIX}v4`;
+const CACHE_NAME = `${CACHE_PREFIX}v5`;
 const OFFLINE_URL = '/offline.html';
 const OFFLINE_ASSETS = [
+    '/offline.js',
     '/img/antenna.png',
     '/img/goget.svg',
     '/img/goget-mono.svg',

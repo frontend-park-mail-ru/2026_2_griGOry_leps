@@ -145,7 +145,7 @@ export class ListingPromotion extends Component<Props, State> {
                             checked={option.days === plan.days} disabled={pending}
                             onChange={() => this.setState({ days: option.days, error: '' })} />
                         <span>{duration(option.days)}
-                            <small class="promotion__note">При оплате сейчас — до {endDate(option.days)}</small>
+                            <small class="promotion__note">При оплате сейчас: до {endDate(option.days)}</small>
                         </span>
                         <strong class="promotion__price">{priceText(option)}</strong>
                     </label>

@@ -17,7 +17,7 @@
     }
 
     @include mobile {
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         gap: 10px;
         padding: 0;
         border: 0;
@@ -27,13 +27,12 @@
             font-size: 0.8125rem;
             line-height: 1.125rem;
         }
-        .seller-header__actions {
+        .seller-header__row {
             position: absolute;
             top: 8px;
             right: 16px;
-            width: auto;
         }
-        .seller-header__badges, .seller-header__message, .seller-header__follow { display: none; }
+        .seller-header__badges, .seller-header__follow { display: none; }
         .seller-header__more-button { background: transparent; }
     }
 
@@ -133,9 +132,10 @@
 
     &__actions {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
         gap: 10px;
-        width: 240px;
+        width: 294px;
 
         @media (max-width: 960px) {
             width: 100%;
@@ -144,12 +144,15 @@
 
     &__message {
         @include button-blue;
-        width: 100%;
+        flex: 1;
+        min-width: 0;
+        height: 44px;
     }
 
     &__row {
         display: flex;
         align-items: center;
+        flex-shrink: 0;
         gap: 8px;
     }
 
@@ -163,16 +166,6 @@
     &__more {
         position: relative;
         margin-left: auto;
-    }
-
-    &__share {
-        @include button-gray;
-        width: 100%;
-        height: 46px;
-
-        @include mobile {
-            display: none;
-        }
     }
 
     &__more-button {
@@ -258,6 +251,12 @@
 
         &--danger {
             color: $color-status-error;
+        }
+    }
+    &__report-item,
+    &__menu-divider {
+        @include mobile {
+            display: none;
         }
     }
 

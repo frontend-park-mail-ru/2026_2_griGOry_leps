@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
 import { CartSellerGroup } from '@/components/cart-seller-group/cart-seller-group';
 import { CartSkeleton } from '@/components/cart-skeleton/cart-skeleton';
 import { CartSummary } from '@/components/cart-summary/cart-summary';
+import { AccountState } from '@/components/guest-state/guest-state';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { ApiError, addToCart, getCart, removeFromCart, removeFromCartBulk, type Cart } from '@/lib/api';
 import {
@@ -23,7 +24,6 @@ export interface CartPageState {
     savedAt: string | null;
     busy: boolean;
     selection: number;
-    menuOpen: boolean;
 }
 
 function restoreToast(total: number, skipped: number): [string, ToastType] {
@@ -44,7 +44,7 @@ function withoutItems(cart: Cart, ids: number[]): Cart {
 }
 
 export class CartPage extends Component<object, CartPageState> {
-    state: CartPageState = { status: 'loading', cart: null, savedAt: null, busy: false, selection: 0, menuOpen: false };
+    state: CartPageState = { status: 'loading', cart: null, savedAt: null, busy: false, selection: 0 };
 
     mounted = false;
 
@@ -190,12 +190,17 @@ export class CartPage extends Component<object, CartPageState> {
         if (!cart || cart.items_count === 0) {
             return (
                 <div class="cart-page__empty">
-                    <span class="cart-page__empty-icon" aria-hidden="true">🛒</span>
-                    <h2 class="cart-page__empty-title">В корзине пока пусто</h2>
-                    <p class="cart-page__empty-text">
-                        Добавьте товары из объявлений, чтобы оформить заказ
-                    </p>
-                    <a href="/" data-link class="cart-page__empty-action">На главную</a>
+                    <div class="cart-page__empty-desktop">
+                        <span class="cart-page__empty-icon" aria-hidden="true">🛒</span>
+                        <h2 class="cart-page__empty-title">В корзине пока пусто</h2>
+                        <p class="cart-page__empty-text">Добавьте товары из объявлений, чтобы оформить заказ</p>
+                        <a href="/" data-link class="cart-page__empty-action">На главную</a>
+                    </div>
+                    <div class="cart-page__empty-mobile">
+                        <AccountState section="cart" title="В корзине пока пусто"
+                            text="Добавьте товары из объявлений, чтобы оформить заказ."
+                            action={{ label: 'Смотреть объявления', href: '/' }} />
+                    </div>
                 </div>
             );
         }
@@ -210,7 +215,7 @@ export class CartPage extends Component<object, CartPageState> {
                 {status === 'cached' && this.renderOfflineBanner()}
                 <div class="cart-page__main">
                     {cart.groups.length > 1 && <p class="cart-page__shipping">Товары от разных продавцов придут отдельными посылками</p>}
-                    <div id="cart-actions" class={this.state.menuOpen ? 'cart-page__toolbar cart-page__toolbar--open' : 'cart-page__toolbar'}>
+                    <div class="cart-page__toolbar">
                         <label class="cart-page__select-all">
                             <input
                                 class="cart-page__select-all-input"
@@ -259,14 +264,8 @@ export class CartPage extends Component<object, CartPageState> {
         const empty = (status === 'ready' || status === 'cached') && count === 0;
 
         return (
-            <div class="cart-page">
+            <div class={empty ? 'cart-page cart-page--empty' : 'cart-page'}>
                 <Breadcrumbs flush strong items={[{ label: 'Главная', href: '/' }, { label: 'Корзина' }]} />
-                <div class="cart-page__mobile-head">
-                    <a class="cart-page__back" href="/" data-link aria-label="На главную">←</a>
-                    <h1 class="cart-page__heading">{count ? `Корзина · ${count}` : 'Корзина'}</h1>
-                    {cart && count > 0 && <button type="button" class="cart-page__menu" aria-label="Действия с товарами" aria-controls="cart-actions"
-                        aria-expanded={String(this.state.menuOpen)} onClick={() => this.setState({ menuOpen: !this.state.menuOpen })}>⋯</button>}
-                </div>
                 {!empty && <h1 class="cart-page__title">{count ? `Корзина · ${itemsCountText(count)}` : 'Корзина'}</h1>}
                 {this.renderContent()}
             </div>

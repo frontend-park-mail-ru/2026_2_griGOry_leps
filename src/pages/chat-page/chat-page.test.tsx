@@ -74,6 +74,15 @@ function clickInboxButton(text: string) {
     button!.click();
 }
 
+it('показывает пустой список сообщений и ссылку для возврата в профиль', async () => {
+    vi.mocked(listChats).mockResolvedValue({ items: [], next_before: 0 });
+    mount();
+    await vi.waitFor(() => expect(root.querySelector('.chat-page--empty .guest-state__title')?.textContent).toBe('Пока нет сообщений'));
+    expect(root.querySelector('.chat-page__mobile-empty .guest-state__icon svg')).not.toBeNull();
+    expect(root.querySelector('.chat-page__mobile-empty .guest-state__action')?.getAttribute('href')).toBe('/');
+    expect(root.querySelector('.profile-layout__back')?.getAttribute('href')).toBe('/profile');
+});
+
 it('подгружает входящее сообщение, пришедшее до ответа сервера на отправку', async () => {
     const room = makeChat(7, 11);
     const incoming = { id: 12, sender_id: 2, text: 'Ответ продавца', sent_at, is_auto_reply: true };
@@ -93,15 +102,24 @@ it('подгружает входящее сообщение, пришедшее
     expect(chatHistory).toHaveBeenCalledWith(7, { after: 11 });
 });
 
-it('оставляет выход к списку, пока загружается первый диалог', async () => {
+it('возвращает к объявлению до и после загрузки диалога', async () => {
     const preview = makeChat(0, 0);
     vi.mocked(listChats).mockResolvedValue({ items: [], next_before: 0 });
     vi.mocked(previewChat).mockResolvedValue(preview);
     mount({ listingID: 10 });
 
-    const back = () => root.querySelector<HTMLAnchorElement>('.chat-page__thread [aria-label="К списку сообщений"]');
-    expect(back()?.getAttribute('href')).toBe(chatListPath);
-    await vi.waitFor(() => expect(root.querySelector('[role="log"]')?.textContent).toContain('Начните переписку'));
+    const back = () => root.querySelector<HTMLAnchorElement>(
+        '.chat-page__thread [aria-label="К объявлению"]'
+    );
+
+    expect(back()?.getAttribute('href')).toBe('/listing/10');
+
+    await vi.waitFor(() =>
+        expect(root.querySelector('[role="log"]')?.textContent)
+            .toContain('Начните переписку')
+    );
+
+    expect(back()?.getAttribute('href')).toBe('/listing/10');
     expect(back()?.parentElement?.querySelector('h2')?.textContent).toBe('Анна');
 });
 
@@ -186,7 +204,11 @@ it.each([false, true])('проверяет адрес перед редирек�
         expect(redirect).not.toHaveBeenCalled();
         expect(location.pathname).toBe(chatPath(10));
     } else {
-        await vi.waitFor(() => expect(redirect).toHaveBeenCalledWith(chatPath(room.id)));
+        await vi.waitFor(() =>
+            expect(redirect).toHaveBeenCalledWith(
+                `${chatPath(room.id)}?fromListing=${room.listing.id}`
+            )
+        );
     }
 });
 
@@ -280,4 +302,46 @@ it('обновляет курсор первой страницы, когда п
     clickInboxButton('Показать ещё');
     expect(listChats).toHaveBeenNthCalledWith(4, 102);
     await vi.advanceTimersByTimeAsync(0);
+});
+
+it('возвращает к списку сообщений при открытии обычного диалога', async () => {
+    const room = makeChat(20, initial.id);
+
+    vi.mocked(chatHistory).mockResolvedValue({
+        chat: room,
+        items: [initial],
+        has_more: false,
+    });
+
+    await open(room);
+
+    const back = root.querySelector<HTMLAnchorElement>(
+        '.chat-page__back'
+    );
+
+    expect(back?.getAttribute('href')).toBe(chatListPath);
+});
+
+it('возвращает к объявлению после отправки первого сообщения', async () => {
+    const room = makeChat(21, initial.id);
+
+    history.replaceState(
+        null,
+        '',
+        `${chatPath(room.id)}?fromListing=10`
+    );
+
+    vi.mocked(chatHistory).mockResolvedValue({
+        chat: room,
+        items: [initial],
+        has_more: false,
+    });
+
+    await open(room);
+
+    const back = root.querySelector<HTMLAnchorElement>(
+        '.chat-page__back'
+    );
+
+    expect(back?.getAttribute('href')).toBe('/listing/10');
 });

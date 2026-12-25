@@ -20,7 +20,7 @@ export const ListingPublished = ({ listing, onCreateAnother }: ListingPublishedP
             <p class="listing-published__text">
                 {onModeration
                     ? 'После одобрения модератором объявление появится в каталоге. Статус можно посмотреть в разделе «Мои объявления».'
-                    : 'Объявление уже в поиске — покупатели могут его найти.'}
+                    : 'Объявление уже в поиске, покупатели могут его найти.'}
             </p>
             <div class="listing-published__card">
                 <ProductCard

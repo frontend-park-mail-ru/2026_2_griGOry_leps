@@ -17,8 +17,13 @@
         gap: 12px;
         overflow-wrap: anywhere;
         min-height: 80dvh;
-        padding: 8px 16px calc(100px + env(safe-area-inset-bottom));
+        padding: 8px 16px calc(180px + env(safe-area-inset-bottom, 0px));
         background: $surface-0;
+
+        &--empty {
+            min-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px));
+            padding: 16px;
+        }
     }
 
     &__title {
@@ -112,12 +117,6 @@
         justify-content: space-between;
         gap: 16px;
         padding: 0 4px;
-
-        &:not(.cart-page__toolbar--open) {
-            @include mobile {
-                display: none;
-            }
-        }
     }
 
     &__select-all {
@@ -166,7 +165,6 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 12px;
         padding: 80px 32px;
         text-align: center;
         background: $surface-0;
@@ -174,24 +172,35 @@
         border-radius: $radius-xl;
 
         @include mobile {
-            padding: 24px 0;
             flex: 1;
+            padding: 0;
             justify-content: center;
             border: 0;
+        }
+    }
+
+    &__empty-desktop {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+
+        @include mobile { display: none; }
+    }
+
+    &__empty-mobile {
+        display: none;
+
+        @include mobile {
+            display: flex;
+            flex: 1;
+            width: 100%;
         }
     }
 
     &__empty-icon {
         font-size: 40px;
         line-height: 44px;
-
-        @include mobile {
-            width: 112px;
-            height: 112px;
-            font-size: 0;
-            background: $surface-1;
-            border-radius: 50%;
-        }
     }
 
     &__empty-title {
@@ -199,54 +208,16 @@
         font-size: 28px;
         line-height: 32px;
         color: $color-text-strong;
-
-        @include mobile {
-            font-size: 1.25rem;
-        }
     }
 
     &__empty-text {
         font-size: 16px;
         line-height: 22px;
         color: $color-text-secondary;
-
-        @include mobile {
-            max-width: 28ch;
-        }
     }
 
     &__empty-action {
         @include button-blue;
-
-        @include mobile {
-            width: 100%;
-            text-align: center;
-        }
-    }
-
-    &__mobile-head {
-        display: none;
-
-        @include mobile {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-    }
-
-    &__heading {
-        margin: 0;
-        font-size: 20px;
-        line-height: 1.25;
-    }
-
-    &__back,
-    &__menu {
-        @include mobile-header-control;
-    }
-
-    &__menu {
-        margin-left: auto;
     }
 
     &__shipping {

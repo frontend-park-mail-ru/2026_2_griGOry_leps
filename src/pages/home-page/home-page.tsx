@@ -211,7 +211,7 @@ class ProductsSection extends Component<ProductsProps, FeedState> {
                             ))
                             : error
                                 ? <EmptyState title="Не удалось загрузить объявления" text="Попробуйте ещё раз" />
-                                : <EmptyState title="Товаров пока нет" text="Загляните позже — мы уже готовим новую подборку" />}
+                                : <EmptyState title="Товаров пока нет" text="Загляните позже, мы уже готовим новую подборку" />}
                     </div>
                 </section>
 

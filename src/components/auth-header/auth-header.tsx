@@ -2,7 +2,7 @@ import './auth-header.scss';
 
 export const AuthHeader = () => (
     <header class="auth-header">
-        <a class="auth-header__logo" href="/" data-link aria-label="GoGet — на главную">
+        <a class="auth-header__logo" href="/" data-link aria-label="На главную GoGet">
             <img src="/img/goget.svg" alt="GoGet" class="auth-header__logo-img" />
         </a>
         <a class="auth-header__back" href="/" data-link>← На главную</a>

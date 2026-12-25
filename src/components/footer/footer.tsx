@@ -1,18 +1,34 @@
-import type { Child } from 'goget-vdom';
 import './footer.scss';
 
-/** Разделов пока нет */
-const DisabledLink = ({ children, small = false }: { children?: Child; small?: boolean }) => (
-    <span
-        class={small ? 'footer__link footer__link--small footer__link--disabled' : 'footer__link footer__link--disabled'}
-        aria-disabled="true"
-    >{children}</span>
-);
-
 const COLUMNS = [
-    { title: 'Покупателям', links: ['Как купить', 'Безопасная сделка', 'Доставка', 'Избранное'] },
-    { title: 'Продавцам', links: ['Разместить объявление', 'Правила размещения', 'Продвижение'] },
-    { title: 'GoGET', links: ['О проекте', 'Помощь', 'Контакты'] },
+    {
+        title: 'Покупателям',
+        href: '/categories',
+        links: [
+            ['Как купить', '/help/buy'],
+            ['Безопасная сделка', '/help/safety'],
+            ['Доставка', '/help/delivery'],
+            ['Избранное', '/favorites'],
+        ],
+    },
+    {
+        title: 'Продавцам',
+        href: '/profile/listings',
+        links: [
+            ['Разместить объявление', '/listing/new'],
+            ['Правила размещения', '/help/rules'],
+            ['Продвижение', '/help/promotion'],
+        ],
+    },
+    {
+        title: 'GoGET',
+        href: '/',
+        links: [
+            ['О проекте', '/about'],
+            ['Помощь', '/help'],
+            ['Контакты', '/contacts'],
+        ],
+    },
 ];
 
 export const Footer = () => (
@@ -22,25 +38,25 @@ export const Footer = () => (
                 <a href="/" data-link class="footer__logo">
                     <img class="footer__logo-image" src="/img/goget-mono.svg" alt="GoGET" width="89" height="40" />
                 </a>
-                <p class="footer__tagline">Покупайте и продавайте рядом с домом — быстро и без посредников</p>
+                <div data-link class="footer__tagline">Покупайте и продавайте рядом с домом, быстро и без посредников</div>
             </div>
 
             <nav class="footer__cols" aria-label="Меню в подвале">
-                {COLUMNS.map(({ title, links }) => (
+                {COLUMNS.map(({ title, href, links }) => (
                     <div key={title} class="footer__col">
-                        <h4 class="footer__heading">{title}</h4>
-                        {links.map((link) => link === 'Избранное'
-                            ? <a key={link} href="/favorites" data-link class="footer__link">{link}</a>
-                            : <DisabledLink key={link}>{link}</DisabledLink>)}
+                        <h4 class="footer__heading"><a class="footer__text-link" href={href} data-link>{title}</a></h4>
+                        {links.map(([label, path]) => (
+                            <a key={path} href={path} data-link class="footer__link">{label}</a>
+                        ))}
                     </div>
                 ))}
             </nav>
         </div>
 
         <div class="footer__bottom">
-            <span>© {new Date().getFullYear()} GoGET</span>
+            <div class="footer__text-link" data-link>© {new Date().getFullYear()} GoGET</div>
             <span class="footer__legal">
-                <DisabledLink small>Политика конфиденциальности</DisabledLink>
+                <a href="/privacy" data-link class="footer__link footer__link--small">Политика конфиденциальности</a>
                 <a href="/terms" data-link class="footer__link footer__link--small">Условия использования</a>
             </span>
         </div>

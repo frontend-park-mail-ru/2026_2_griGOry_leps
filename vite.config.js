@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import { babel } from '@rollup/plugin-babel';
 import * as path from 'path';
+import { securityHeaders } from './security-headers.js';
 
 export default defineConfig({
     // JSX → jsx() из goget-vdom/jsx-runtime, импорт подставляется сам
@@ -20,7 +21,9 @@ export default defineConfig({
     },
     server: {
         port: 5173,
+        headers: securityHeaders,
     },
+    preview: { headers: securityHeaders },
     test: {
         environment: 'jsdom',
         include: ['src/**/*.test.{ts,tsx}', 'packages/*/src/**/*.test.{ts,tsx}'],

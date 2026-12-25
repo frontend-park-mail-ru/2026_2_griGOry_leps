@@ -13,11 +13,11 @@ export const ListingSellerCard = ({ seller }: { seller: SellerShort }) => {
             <UserAvatar user={{ ...seller, email: '' }} class="listing-seller-card__avatar" />
             <div class="listing-seller-card__info">
                 <a href={`/seller/${seller.id}`} data-link class="listing-seller-card__name">{seller.first_name}</a>
-                <span class="listing-seller-card__rating">
+                <a href={`/seller/${seller.id}/reviews`} data-link class="listing-seller-card__rating">
                     {reviews > 0
                         ? `★ ${formatRating(seller.rating)} · ${reviews} ${plural(reviews, ['отзыв', 'отзыва', 'отзывов'])}`
-                        : 'Пока нет отзывов'}
-                </span>
+                        : 'Отзывы о продавце'}
+                </a>
                 {since && <span class="listing-seller-card__since">На GoGET с {since}</span>}
             </div>
         </ListingCard>

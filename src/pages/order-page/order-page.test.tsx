@@ -7,6 +7,8 @@ const api = vi.hoisted(() => ({
     getOrder: vi.fn(),
     payOrder: vi.fn(),
     getCart: vi.fn(),
+    getReviewedOrderListings: vi.fn(),
+    createOrderReview: vi.fn(),
     resendVerification: vi.fn(),
 }));
 
@@ -36,6 +38,8 @@ beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
     api.getCart.mockResolvedValue({ items_count: 1, groups: [] });
+    api.getReviewedOrderListings.mockResolvedValue([]);
+    api.createOrderReview.mockResolvedValue(undefined);
     root = document.createElement('div');
     document.body.innerHTML = '';
     document.body.appendChild(root);
@@ -47,6 +51,30 @@ afterEach(() => {
 });
 
 describe('OrderPage', () => {
+    it('публикует отзыв о товаре оплаченного заказа', async () => {
+        render(root, <OrderPage order={order({
+            status: 'placed', pay_until: null,
+            items: [{ listing_id: 294, seller_id: 31, title: 'Спальник', price: '4200.00', image_url: null }],
+        }, { status: 'paid' })} />);
+        await vi.advanceTimersByTimeAsync(0);
+
+        root.querySelector<HTMLButtonElement>('.order-page__review-item button')!.click();
+        await vi.advanceTimersByTimeAsync(0);
+        const rating = root.querySelector<HTMLSelectElement>('.order-page__review-field select')!;
+        rating.value = '5';
+        rating.dispatchEvent(new Event('change', { bubbles: true }));
+        const text = root.querySelector<HTMLTextAreaElement>('.order-page__review-field textarea')!;
+        text.value = 'Вещь как на фото';
+        text.dispatchEvent(new Event('input', { bubbles: true }));
+        await vi.advanceTimersByTimeAsync(0);
+        root.querySelector<HTMLFormElement>('.order-page__review-form')!
+            .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(api.createOrderReview).toHaveBeenCalledWith(5, { listing_id: 294, rating: 5, text: 'Вещь как на фото' });
+        expect(root.querySelector('.order-page__review-link')?.getAttribute('href')).toBe('/seller/31/reviews');
+    });
+
     it('обновляет счётчик корзины, когда заказ стал оформленным', async () => {
         api.getOrder.mockResolvedValue(order({ status: 'placed', pay_until: null }, { status: 'paid' }));
         render(root, <OrderPage order={order()} />);

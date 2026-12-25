@@ -79,7 +79,7 @@ export function parseDraft(kind: Kind, draft: ReturnType<typeof makeDraft>): Val
             throw new Error('Создайте price_sort в разделе «Фича-флаги».');
         }
         if (name === 'search_button_color' && (kind !== 'config' || (value !== 'blue' && value !== 'orange'))) {
-            throw new Error('Создайте search_button_color в разделе «Параметры». Значение — "blue" или "orange".');
+            throw new Error('Создайте search_button_color в разделе «Параметры». Значение: "blue" или "orange".');
         }
         if (name === 'max_query_length'
             && (kind !== 'config' || typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1)) {

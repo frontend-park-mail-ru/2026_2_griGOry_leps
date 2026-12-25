@@ -19,7 +19,7 @@ import {
     type RouteOptions,
 } from 'goget-router';
 import { ApiError, getMe, onSessionExpired } from '@/lib/api';
-import { clearUser, getUser, subscribe } from '@/lib/user';
+import { captureMailToken, clearUser, getUser, subscribe } from '@/lib/user';
 import { logError, logWarn, getToast, subscribeToast } from '@/lib/core';
 import { loadCurrentUser } from '@/app/loaders/user';
 import { getCartCount, refreshCartCount, subscribeCartCount } from '@/lib/cart';
@@ -54,9 +54,14 @@ function renderApp() {
     const sellerPage = currentPage?.name.startsWith('seller:');
     const categoryFeed = path.startsWith('/category/');
     const catalog = path === '/categories' || categoryFeed;
-    const activeTab = catalog ? '/' : sellerPage ? '/search' : path;
-    const showMobileNav = (catalog || sellerPage || ['/', '/search', '/favorites', '/profile'].includes(path)) && currentPage?.layout !== 'auth';
-    app.dataset.mobileNav = String(showMobileNav);
+    const activeTab = catalog || sellerPage ? '/' : path;
+
+    const showMobileNav = (
+        catalog ||
+        sellerPage ||
+        ['/', '/search', '/cart', '/favorites', '/profile'].includes(path) ||
+        (path === '/listing/new' && !user)
+    ) && currentPage?.layout !== 'auth';
     render(app, [
         <Header
             home={path === '/' || categoryFeed}
@@ -72,7 +77,7 @@ function renderApp() {
             {page}
         </main>,
         <Footer />,
-        showMobileNav ? <MobileNav active={activeTab} user={user} /> : null,
+        showMobileNav ? <MobileNav active={activeTab} user={user} cartCount={getCartCount()}/> : null,
         toastView(),
     ]);
 }
@@ -119,6 +124,7 @@ function route<T = undefined>(
 }
 
 async function start() {
+    captureMailToken();
     render(app, <div class="app-loader" aria-label="Загрузка" />);
 
     setAuthCheck(() => getUser() !== null);

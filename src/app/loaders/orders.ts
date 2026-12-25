@@ -1,5 +1,11 @@
-import { ApiError, getCheckoutQuote, getOrder, isEmailNotVerified, type Order } from '@/lib/api';
+import { ApiError, getCheckoutQuote, getOrder, getOrders, isEmailNotVerified, type Order } from '@/lib/api';
 import type { CheckoutData } from '@/lib/cart';
+import { loadProfile } from './user';
+
+export async function loadOrders() {
+    const [profile, orders] = await Promise.all([loadProfile(), getOrders()]);
+    return { profile, orders };
+}
 
 export async function loadCheckout(): Promise<CheckoutData> {
     const ids = (new URLSearchParams(location.search).get('ids') ?? '')

@@ -20,7 +20,7 @@
         padding: 8px 16px 92px;
         background: $surface-0;
 
-        > .breadcrumbs, .rating-summary, .seller-page__empty-action, .seller-page__review-controls { display: none; }
+        > .breadcrumbs, .rating-summary, .seller-page__review-controls { display: none; }
 
         .modal {
             align-items: flex-end;
@@ -111,6 +111,20 @@
         &--active {
             color: $color-text-strong;
             border-bottom-color: $goget-primary;
+        }
+    }
+
+    &__report {
+        display: none;
+
+        @include mobile {
+            @include button-gray;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 44px;
+            color: $color-status-error;
         }
     }
 
@@ -287,10 +301,6 @@
         color: $color-text-secondary;
     }
 
-    &__empty-action {
-        @include button-blue;
-    }
-
     &__reviews {
         display: flex;
         align-items: flex-start;
@@ -318,6 +328,16 @@
             opacity: 0.5;
             pointer-events: none;
         }
+    }
+
+    &__review-hint {
+        margin: 0;
+        color: $color-text-secondary;
+    }
+
+    &__review-hint-link {
+        color: $goget-blue;
+        text-decoration: underline;
     }
 
     &__review-controls {

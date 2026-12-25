@@ -6,7 +6,7 @@
     min-width: 0;
 
     &__title { margin: 0 0 24px; }
-    &__profile-link, &__mobile-header, &__back { display: none; }
+    &__mobile-header, &__back, &__mobile-empty { display: none; }
     &__heading, &__subtitle, &__text { margin: 0; }
 
     &__grid {
@@ -279,15 +279,6 @@
     }
 
     @media (max-width: 760px), (max-width: 960px) and (pointer: coarse) {
-        &__profile-link {
-            display: inline-flex;
-            align-items: center;
-            min-height: 36px;
-            color: $goget-primary;
-            font-size: 0.875rem;
-            font-weight: 600;
-        }
-
         &__title {
             margin: 0 0 16px;
             font-size: $mobile-title-size;
@@ -302,7 +293,33 @@
             padding: 8px;
         }
 
-        &__inbox-title, &__desktop-back { display: none; }
+        &__inbox-title, &__desktop-back, &__notice--desktop { display: none; }
+
+        &--empty {
+            display: flex;
+            flex-direction: column;
+
+            .chat-page__title { display: none; }
+            .chat-page__grid, .chat-page__inbox {
+                display: flex;
+                flex: 1;
+            }
+
+            .chat-page__inbox--empty {
+                min-height: 0;
+                padding: 0;
+                border: 0;
+                border-radius: 0;
+                overflow: visible;
+            }
+
+            .chat-page__mobile-empty {
+                display: flex;
+                flex: 1;
+                width: 100%;
+            }
+        }
+
         &__header, &__listing, &__history { padding-inline: 16px; }
         &__header, &__listing { padding-block: 8px; }
         &__listing-link {
@@ -401,16 +418,31 @@
     html:has(.chat-page--open) { overflow: hidden; }
 
     .profile-layout:has(.chat-page) {
-        padding-top: 12px;
-        background: $surface-1;
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+        padding: 16px;
+        background: $surface-0;
 
-        .profile-layout__back { display: none; }
+        .profile-layout__inner {
+            flex: 1;
+            gap: 8px;
+        }
+
+        .profile-layout__back {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            font-size: 1.5rem;
+        }
     }
 
+    [data-layout]:has(.chat-page) > .header,
     [data-layout]:has(.chat-page) > .footer { display: none; }
 
     [data-layout]:has(.chat-page--open) {
-        > .header { display: none; }
         .profile-layout { padding: 0; }
+        .profile-layout__back { display: none; }
     }
 }

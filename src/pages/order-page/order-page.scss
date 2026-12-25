@@ -31,6 +31,63 @@
         text-align: left;
     }
 
+    &__reviews, &__review-list, &__review-item, &__review-form, &__review-field {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    &__reviews {
+        width: 100%;
+        text-align: left;
+    }
+
+    &__review-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__review-item {
+        justify-items: start;
+        padding: 14px;
+        border: 1px solid $color-border;
+        border-radius: $radius-md;
+    }
+
+    &__review-form {
+        width: 100%;
+    }
+
+    &__review-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 12px;
+        color: $color-text-strong;
+        background: $surface-0;
+        border: 1px solid $color-border;
+        border-radius: $radius-sm;
+
+        &--text {
+            resize: vertical;
+        }
+    }
+
+    &__review-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__review-link {
+        color: $goget-primary;
+    }
+
+    &__review-hint {
+        margin: 0;
+        color: $color-text-secondary;
+    }
+
     &__error {
         width: 100%;
         margin: 0;

@@ -10,8 +10,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs/breadcrumbs';
 import { Button } from '@/components/button/button';
 import { plural } from '@/lib/core';
 import { validatePrices } from './search-price';
-import { isMapView, searchResultsUrl } from './filter-navigation';
-import { SearchMap, savedMap } from './search-map';
+import { searchResultsUrl } from './filter-navigation';
 
 interface SearchPageProps {
     query: string;
@@ -24,7 +23,7 @@ type SearchPageState =
     | { status: 'loading' }
     | { status: 'error' }
     | { status: 'too-long' }
-    | { status: 'ready'; map?: boolean; items: AdCard[]; total: number; suggestion?: AdCard };
+    | { status: 'ready'; items: AdCard[]; total: number; suggestion?: AdCard };
 
 const pageSize = 24;
 function getEmptyMessage(query: string, page: number, filters: SearchFilters): string {
@@ -144,12 +143,6 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
             return;
         }
 
-        const saved = id === 1 && isMapView() && savedMap();
-        if (saved) {
-            this.setState({ status: 'ready', map: true, items: saved.items, total: saved.total });
-            return;
-        }
-
         if (this.state.status !== 'loading') {
             this.setState({ status: 'loading' });
         }
@@ -166,7 +159,6 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
             if (id === this.requestId && searchResultsUrl() === url) {
                 this.setState({
                     status: 'ready',
-                    map: isMapView(),
                     items: result.items,
                     total: result.total,
                     suggestion: undefined,
@@ -195,16 +187,8 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
         }
     };
 
-    setView = (map: boolean) => {
-        const url = new URL(location.href);
-        if (map) url.searchParams.set('view', 'map');
-        else url.searchParams.delete('view');
-        history.replaceState(history.state, '', url);
-        this.setState({ map });
-    };
-
     pageUrl(page: number) {
-        const params = new URLSearchParams(location.search);
+        const params = new URLSearchParams(searchResultsUrl().split('?')[1]);
 
         if (page > 1) {
             params.set('page', String(page));
@@ -223,7 +207,6 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
             const text = String(value).trim();
             if (text) params.set(name, text);
         });
-        if (isMapView()) params.set('view', 'map');
         navigate(params.size ? `/search?${params}` : '/search');
     };
 
@@ -263,24 +246,10 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                 )}
                 {wasPriceSortReset() && (
                     <p class="search-page__notice" role="status">
-                        Сортировка по цене сейчас недоступна — показываем сначала новые.
+                        Сортировка по цене сейчас недоступна, показываем сначала новые.
                     </p>
                 )}
-                <div class="search-page__toolbar">
-                    <SearchFilterForm query={query} filters={this.props.filters} />
-                    {state.status === 'ready' && state.items.length > 0 && (
-                        <div class="search-page__view" role="group" aria-label="Вид результатов">
-                            <button type="button" class="search-page__mode" aria-pressed={String(!state.map)} onClick={() => this.setView(false)}>
-                                <svg class="search-page__mode-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.5M3 10h.5M3 15h.5" /></svg>
-                                Список
-                            </button>
-                            <button type="button" class="search-page__mode" aria-pressed={String(!!state.map)} onClick={() => this.setView(true)}>
-                                <svg class="search-page__mode-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m2 5 5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" /></svg>
-                                Карта
-                            </button>
-                        </div>
-                    )}
-                </div>
+                <SearchFilterForm query={query} filters={this.props.filters} />
                 {state.status === 'loading' && (
                     <p role="status">Ищем объявления…</p>
                 )}
@@ -295,16 +264,14 @@ class SearchResults extends Component<SearchPageProps, SearchPageState> {
                 {state.status === 'too-long' && (
                     <p role="alert">
                         {maxQueryLength !== null && queryLength(query) > maxQueryLength
-                            ? `Запрос слишком длинный — сократите его до ${maxQueryLength} символов.`
-                            : 'Запрос слишком длинный — сократите его.'}
+                            ? `Запрос слишком длинный. Сократите его до ${maxQueryLength} символов.`
+                            : 'Запрос слишком длинный. Сократите его.'}
                     </p>
                 )}
 
                 {state.status === 'ready' && (
                     <>
-                        {state.items.length > 0 && state.map ? (
-                            <SearchMap items={state.items} total={state.total} />
-                        ) : state.items.length > 0 ? (
+                        {state.items.length > 0 ? (
                             <div class="search-page__grid">
                                 {state.items.map(item => (
                                     <ProductCard

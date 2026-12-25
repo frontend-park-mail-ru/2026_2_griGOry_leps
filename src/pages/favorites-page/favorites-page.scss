@@ -19,13 +19,22 @@
         align-items: center;
         gap: 4px;
         margin-bottom: 24px;
+
+        @include mobile { display: none; }
     }
 
-    &__back {
+    &__empty-desktop {
+        @include mobile { display: none; }
+    }
+
+    &__empty-mobile {
         display: none;
 
         @include mobile {
-            @include mobile-header-control;
+            display: flex;
+            min-height: 50dvh;
+            align-items: center;
+            justify-content: center;
         }
     }
 
@@ -119,13 +128,10 @@
         }
 
         &__guest {
-            display: grid;
+            display: flex;
             align-items: center;
-            min-height: calc(100dvh - 180px);
-
-            .empty-state {
-                padding: 0;
-            }
+            justify-content: center;
+            min-height: 65dvh;
         }
     }
 }

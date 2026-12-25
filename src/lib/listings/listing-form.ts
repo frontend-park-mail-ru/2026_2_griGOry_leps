@@ -90,8 +90,8 @@ export function validateListing(values: ListingFormValues, photosCount: number, 
 
     if (draft) return errors;
 
-    if (!values.category_id) errors.category_id = 'Выберите категорию — так покупатели быстрее найдут товар';
-    if (photosCount === 0) errors.photos = 'Добавьте хотя бы одно фото — объявления без фото почти не смотрят';
+    if (!values.category_id) errors.category_id = 'Выберите категорию, так покупатели быстрее найдут товар';
+    if (photosCount === 0) errors.photos = 'Добавьте хотя бы одно фото: объявления без фото почти не смотрят';
     if (!values.is_free && !price) errors.price = 'Укажите цену или отметьте «Отдам даром»';
     if (!values.condition) errors.condition = 'Выберите состояние';
     if (!values.address.trim()) errors.address = 'Укажите адрес';
@@ -158,7 +158,7 @@ export function saveErrorText(err: unknown): string {
     if (!(err instanceof ApiError)) return 'Не удалось сохранить объявление. Попробуйте ещё раз';
     if (err.network) return 'Нет соединения с сервером. Проверьте интернет';
     if (err.timeout) return 'Сервер не отвечает. Попробуйте ещё раз';
-    if (err.status === 403 && err.reason === 'email not verified') return 'Сначала подтвердите почту — ссылка в письме, которое мы отправили';
+    if (err.status === 403 && err.reason === 'email not verified') return 'Сначала подтвердите почту: ссылка в письме, которое мы отправили';
     if (err.status === 409 && err.orderNumber) return 'Объявление нельзя изменить, пока по нему есть активный заказ';
     if (err.status === 409 && err.reason === 'listing is sold') return 'Проданное объявление нельзя изменить';
     if (err.status === 409) return 'Объявление изменилось. Обновите страницу';

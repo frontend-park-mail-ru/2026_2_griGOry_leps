@@ -6,7 +6,7 @@ const NAME_PATTERN = /^[A-Za-zА-Яа-яЁё0-9_. -]+$/;
 const CITY_PATTERN = /^\p{L}[\p{L} .'-]*$/u;
 const PASSWORD_PATTERN = /^[\x21-\x7E]+$/;
 
-const PASSWORD_TOO_LONG = 'Пароль слишком длинный: максимум 72 байта (русская буква — 2 байта)';
+const PASSWORD_TOO_LONG = 'Пароль слишком длинный: максимум 72 байта (русская буква занимает 2 байта)';
 
 export const LIMITS = {
     nameMin: 2,

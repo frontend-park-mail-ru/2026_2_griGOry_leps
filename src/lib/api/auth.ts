@@ -1,7 +1,7 @@
 import { ensureOk, json } from './errors';
 import { resetCsrfToken } from './csrf';
 import { request } from './request';
-import { jsonBody, query } from './utils';
+import { jsonBody } from './utils';
 import type { Profile } from './profile';
 import type { User } from './types';
 
@@ -52,7 +52,10 @@ export async function requestPasswordReset(login: string): Promise<void> {
 }
 
 export async function checkResetToken(token: string): Promise<string> {
-    const { email } = await json<{ email: string }>(await request(`/password/reset${query({ token })}`));
+    const response = await request('/password/reset/check', {
+        method: 'POST', cache: 'no-store', ...jsonBody({ token }),
+    });
+    const { email } = await json<{ email: string }>(response);
     return email;
 }
 

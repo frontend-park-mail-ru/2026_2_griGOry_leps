@@ -1,7 +1,8 @@
 import type { RouteOptions } from 'goget-router';
+import { GuestState } from '@/components/guest-state/guest-state';
 import { ProfilePage, loadProfileOverview } from '@/pages/profile-page/profile-page';
 import { getUser } from '@/lib/user';
-import { loadCheckout, loadOrder } from '@/app/loaders/orders';
+import { loadCheckout, loadOrder, loadOrders } from '@/app/loaders/orders';
 import { loadProfile, loadResetPassword } from '@/app/loaders/user';
 import { loadCategories, loadHome, loadListingEdit, loadListingNew, loadListingPage } from '@/app/loaders/listings';
 import type { Page } from '@/app/page';
@@ -18,12 +19,14 @@ import { ForgotPasswordPage } from '@/pages/forgot-password-page/forgot-password
 import { ResetPasswordPage } from '@/pages/reset-password-page/reset-password-page';
 import { VerifyEmailPage, loadVerifyEmail } from '@/pages/verify-email-page/verify-email-page';
 import { TermsPage } from '@/pages/terms-page/terms-page';
+import { HelpPage, topics } from '@/pages/help-page/help-page';
 import { NotFoundPage } from '@/pages/not-found-page/not-found-page';
 import { ListingLoading, ListingPage } from '@/pages/listing-page/listing-page';
 import { ListingFormPage } from '@/pages/listing-form-page/listing-form-page';
 import { CartPage } from '@/pages/cart-page/cart-page';
 import { checkoutView } from '@/pages/checkout-page/checkout-page';
 import { OrderPage } from '@/pages/order-page/order-page';
+import { OrdersPage } from '@/pages/orders-page/orders-page';
 import { MyListingsPage, type MyListingsTab } from '@/pages/my-listings-page/my-listings-page';
 import { ProfileEditPage } from '@/pages/profile-edit-page/profile-edit-page';
 import { ChatPage } from '@/pages/chat-page/chat-page';
@@ -79,9 +82,16 @@ export function registerRoutes(route: RouteRegistrar): void {
         name: 'listing-new',
         layout: 'mobile-content',
         tone: 'gray',
-        load: loadListingNew,
-        view: ({ categories }) => <ListingFormPage categories={categories} />,
-    }, { requireAuth: true });
+        load: async () => getUser() ? await loadListingNew() : null,
+        view: (data) => getUser() && data ? (
+            <ListingFormPage categories={data.categories} />
+        ) : (
+            <section class="guest-page">
+                <h1 class="guest-page__heading">Разместить объявление</h1>
+                <GuestState section="create" />
+            </section>
+        ),
+    });
     route('/listing/:id/edit', {
         name: 'listing-edit',
         layout: 'mobile-content',
@@ -107,7 +117,17 @@ export function registerRoutes(route: RouteRegistrar): void {
         tone: 'gray',
         view: () => <FavoritesPage />,
     });
-    route('/cart', { name: 'cart', layout: 'mobile-content', tone: 'gray', view: () => <CartPage /> }, { requireAuth: true });
+    route('/cart', {
+        name: 'cart',
+        layout: 'mobile-content',
+        tone: 'gray',
+        view: () => getUser() ? <CartPage /> : (
+            <section class="guest-page">
+                <h1 class="guest-page__heading">Корзина</h1>
+                <GuestState section="cart" />
+            </section>
+        ),
+    });
     route('/checkout', { name: 'checkout', layout: 'mobile-content', tone: 'gray', load: loadCheckout, view: checkoutView }, { requireAuth: true });
     route('/orders/:id', {
         name: 'order',
@@ -136,9 +156,17 @@ export function registerRoutes(route: RouteRegistrar): void {
         view: (data) => <VerifyEmailPage {...data} />,
     });
     route('/terms', { name: 'terms', view: () => <TermsPage /> });
+    route('/help', { name: 'help', view: () => <HelpPage /> });
+    for (const topic of topics) {
+        route(topic.path, { name: topic.path.slice(1).replace('/', '-'), view: () => <HelpPage topic={topic} /> });
+    }
     route('/profile', { name: 'profile', layout: 'mobile-content', load: loadProfileOverview, view: data => <ProfilePage {...data} /> });
+    route('/profile/orders', {
+        name: 'orders', layout: 'mobile-content', tone: 'gray', load: loadOrders,
+        view: data => <OrdersPage {...data} onLogout={handleLogout} />,
+    }, { requireAuth: true });
     route('/profile/messages', {
-        name: 'messages', tone: 'gray', load: loadProfile,
+        name: 'messages', layout: 'mobile-content', tone: 'gray', load: loadProfile,
         view: profile => <ChatPage profile={profile} onLogout={handleLogout} />,
     }, { requireAuth: true });
     route('/profile/messages/:id', {
@@ -160,6 +188,7 @@ export function registerRoutes(route: RouteRegistrar): void {
     }, { requireAuth: true });
     route('/profile/edit', {
         name: 'profile-edit',
+        layout: 'mobile-content',
         load: loadProfile,
         view: (profile) => <ProfileEditPage profile={profile} onLogout={handleLogout} />,
     }, { requireAuth: true });

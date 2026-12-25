@@ -298,14 +298,17 @@ describe('восстановление пароля', () => {
     });
 
     it('проверка ссылки отдаёт email аккаунта', async () => {
-        replies.push(ok({ email: 'anna@goget.pw' }));
+        replies.push(csrf('t1'), ok({ email: 'anna@goget.pw' }));
 
         await expect(checkResetToken('abc&x')).resolves.toBe('anna@goget.pw');
-        expect(calls[0].url).toBe('/password/reset?token=abc%26x');
+        expect(calls.map(c => c.url)).toEqual(['/csrf', '/password/reset/check']);
+        expect(calls[1].method).toBe('POST');
+        expect(calls[1].headers.get('X-CSRF-Token')).toBe('t1');
+        expect(JSON.parse(calls[1].body as string)).toEqual({ token: 'abc&x' });
     });
 
     it('устаревшая ссылка — ApiError с полем token', async () => {
-        replies.push(() => ({ status: 400, body: { error: 'invalid or expired token', field: 'token' } }));
+        replies.push(csrf('t1'), () => ({ status: 400, body: { error: 'invalid or expired token', field: 'token' } }));
 
         const err = await checkResetToken('old').catch((e: unknown) => e);
 

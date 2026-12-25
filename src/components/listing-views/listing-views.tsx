@@ -82,7 +82,7 @@ export class ListingViewsCard extends Component<ListingViewsProps, { period: num
                     <dt>Написали продавцу</dt><dd class="listing-views__value">{formatCount(activity?.contacts ?? 0)}</dd>
                     <dt>Добавили в корзину</dt><dd class="listing-views__value">{formatCount(activity?.carts ?? 0)}</dd>
                 </dl>
-                <p class="listing-views__lifetime">Всего за всё время — {formatViews(total)}</p>
+                <p class="listing-views__lifetime">Всего за всё время: {formatViews(total)}</p>
             </ListingCard>
         );
     }

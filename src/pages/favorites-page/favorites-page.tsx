@@ -1,10 +1,10 @@
 import { Component } from 'goget-vdom';
-import { loginUrl } from 'goget-router';
 import { getListings, type AdCard } from '@/lib/api';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { ProductCard } from '@/components/product-card/product-card';
 import { favorites, refreshFavorites } from '@/lib/favorites';
 import './favorites-page.scss';
+import { AccountState, GuestState } from '@/components/guest-state/guest-state';
 
 class SuggestedFavorite extends Component<object, { card?: AdCard }> {
     state: { card?: AdCard } = {};
@@ -40,14 +40,12 @@ export class FavoritesPage extends Component {
         return (
             <section class="favorites-page">
                 <div class="favorites-page__head">
-                    {userId !== null && <a class="favorites-page__back" href="/" data-link aria-label="На главную">←</a>}
                     <h1 class="favorites-page__title">Избранное</h1>
                 </div>
 
                 {userId === null ? (
                     <div class="favorites-page__guest">
-                        <EmptyState title="Войдите в аккаунт" text="Избранное сохранится в аккаунте и будет доступно на любом устройстве"
-                            action={{ label: 'Войти', href: loginUrl() }} />
+                        <GuestState section="favorites" />
                     </div>
                 ) : status === 'error' ? (
                     <div role="alert">
@@ -74,12 +72,19 @@ export class FavoritesPage extends Component {
                     </div>
                 ) : (
                     <>
-                        <EmptyState
-                            emoji="♡"
-                            title="В избранном пока пусто"
-                            text="Нажмите на сердечко у объявления, чтобы сохранить его здесь."
-                            action={{ label: 'Смотреть объявления', href: '/' }}
-                        />
+                        <div class="favorites-page__empty-desktop">
+                            <EmptyState
+                                emoji="♡"
+                                title="В избранном пока пусто"
+                                text="Нажмите на сердечко у объявления, чтобы сохранить его здесь."
+                                action={{ label: 'Смотреть объявления', href: '/' }}
+                            />
+                        </div>
+                        <div class="favorites-page__empty-mobile">
+                            <AccountState section="favorites" title="В избранном пока пусто"
+                                text="Нажмите на сердечко у объявления, чтобы сохранить его здесь."
+                                action={{ label: 'Смотреть объявления', href: '/' }} />
+                        </div>
                         <SuggestedFavorite />
                     </>
                 )}
