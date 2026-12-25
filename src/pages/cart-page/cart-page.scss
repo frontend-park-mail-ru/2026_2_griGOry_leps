@@ -17,7 +17,7 @@
         gap: 12px;
         overflow-wrap: anywhere;
         min-height: 80dvh;
-        padding: 8px 16px calc(100px + env(safe-area-inset-bottom));
+        padding: 8px 16px calc(180px + env(safe-area-inset-bottom, 0px));
         background: $surface-0;
     }
 

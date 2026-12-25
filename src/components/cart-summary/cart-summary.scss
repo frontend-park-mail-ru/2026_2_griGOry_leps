@@ -21,6 +21,7 @@
 
         @include mobile {
             @include mobile-order-summary;
+            bottom: calc(88px + env(safe-area-inset-bottom, 0px));
         }
     }
 
