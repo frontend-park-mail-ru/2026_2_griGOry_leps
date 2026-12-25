@@ -173,12 +173,6 @@ export class Header extends Component<HeaderProps, HeaderState> {
                         Все категории
                     </a>
 
-                    <button type="button" class="header__city" disabled>
-                        <img src="/img/pin.svg" alt="" class="header__icon" aria-hidden="true" />
-                        <span>Москва</span>
-                        <img src="/img/chevron-down.svg" alt="" class="header__chevron" aria-hidden="true" />
-                    </button>
-
                     <form
                         class="header__search search"
                         role="search"
