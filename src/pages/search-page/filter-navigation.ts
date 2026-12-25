@@ -1,4 +1,14 @@
+import type { SearchFilters } from '@/lib/api';
 import { navigate, redirect } from 'goget-router';
+
+export function filteredSearchUrl(filters: SearchFilters, query = '') {
+    const params = new URLSearchParams();
+    if (query) params.set('q', query);
+    for (const [name, value] of Object.entries(filters)) {
+        if (value !== undefined && value !== '') params.set(name, String(value));
+    }
+    return params.size ? `/search?${params}` : '/search';
+}
 
 export function filtersAreOpen() {
     return location.pathname === '/search'

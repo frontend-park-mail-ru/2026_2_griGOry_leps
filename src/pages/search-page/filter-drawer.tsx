@@ -1,7 +1,7 @@
 import { Component } from 'goget-vdom';
 import { Button } from '@/components/button/button';
 import { CheckboxField } from '@/components/checkbox-field/checkbox-field';
-import { type CategoryNode, type SearchFilters } from '@/lib/api';
+import { getCategoryTree, type CategoryNode, type SearchFilters } from '@/lib/api';
 import { categoryPath } from '@/lib/listings';
 import { validatePrices } from './search-price';
 
@@ -16,20 +16,21 @@ function collectCategoryIds(nodes: CategoryNode[]): number[] {
 
 interface DrawerProps {
     filters: SearchFilters;
-    categories: CategoryNode[];
-    status: 'loading' | 'ready' | 'error';
-    onRetry: () => void;
     onClose: () => void;
     onApply: (filters: SearchFilters) => void;
 }
 
 interface DrawerState {
+    categories: CategoryNode[];
+    status: 'loading' | 'ready' | 'error';
     draft: SearchFilters;
     expandedCategory?: number;
 }
 
 export class FilterDrawer extends Component<DrawerProps, DrawerState> {
     state: DrawerState = {
+        categories: [],
+        status: 'loading',
         draft: { ...this.props.filters },
         expandedCategory: this.props.filters.category_id,
     };
@@ -44,12 +45,22 @@ export class FilterDrawer extends Component<DrawerProps, DrawerState> {
     componentDidMount() {
         this.dialog?.showModal();
         document.body.classList.add('body--modal-open');
+        void this.loadCategories();
     }
 
     componentWillUnmount() {
         this.dialog?.close();
         document.body.classList.remove('body--modal-open');
     }
+
+    private loadCategories = async () => {
+        this.setState({ status: 'loading' });
+        try {
+            this.setState({ categories: await getCategoryTree(), status: 'ready' });
+        } catch {
+            this.setState({ status: 'error' });
+        }
+    };
 
     update = (patch: Partial<SearchFilters>) => {
         this.setState(({ draft }) => ({ draft: { ...draft, ...patch } }));
@@ -62,8 +73,8 @@ export class FilterDrawer extends Component<DrawerProps, DrawerState> {
     };
 
     render() {
-        const { categories, status, onClose, onApply, onRetry } = this.props;
-        const { draft } = this.state;
+        const { onClose, onApply } = this.props;
+        const { draft, categories, status } = this.state;
         const allCategoryIds = collectCategoryIds(categories);
         const selectedIds = new Set(
             draft.category_ids ?? (draft.category_id ? [draft.category_id] : []),
@@ -184,7 +195,7 @@ export class FilterDrawer extends Component<DrawerProps, DrawerState> {
                                     <button
                                         type="button"
                                         class="search-filters__reset"
-                                        onClick={onRetry}
+                                        onClick={this.loadCategories}
                                     >Повторить</button>
                                 </div>
                             )}

@@ -18,6 +18,7 @@ import { ForgotPasswordPage } from '@/pages/forgot-password-page/forgot-password
 import { ResetPasswordPage } from '@/pages/reset-password-page/reset-password-page';
 import { VerifyEmailPage, loadVerifyEmail } from '@/pages/verify-email-page/verify-email-page';
 import { TermsPage } from '@/pages/terms-page/terms-page';
+import { HelpPage, topics } from '@/pages/help-page/help-page';
 import { NotFoundPage } from '@/pages/not-found-page/not-found-page';
 import { ListingLoading, ListingPage } from '@/pages/listing-page/listing-page';
 import { ListingFormPage } from '@/pages/listing-form-page/listing-form-page';
@@ -136,6 +137,10 @@ export function registerRoutes(route: RouteRegistrar): void {
         view: (data) => <VerifyEmailPage {...data} />,
     });
     route('/terms', { name: 'terms', view: () => <TermsPage /> });
+    route('/help', { name: 'help', view: () => <HelpPage /> });
+    for (const topic of topics) {
+        route(topic.path, { name: topic.path.slice(1).replace('/', '-'), view: () => <HelpPage topic={topic} /> });
+    }
     route('/profile', { name: 'profile', layout: 'mobile-content', load: loadProfileOverview, view: data => <ProfilePage {...data} /> });
     route('/profile/messages', {
         name: 'messages', tone: 'gray', load: loadProfile,
