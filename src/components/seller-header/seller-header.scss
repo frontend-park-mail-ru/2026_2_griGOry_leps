@@ -253,6 +253,12 @@
             color: $color-status-error;
         }
     }
+    &__report-item,
+    &__menu-divider {
+        @include mobile {
+            display: none;
+        }
+    }
 
     &__menu-divider {
         height: 1px;

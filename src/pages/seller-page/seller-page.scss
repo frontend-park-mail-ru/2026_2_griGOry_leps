@@ -114,6 +114,20 @@
         }
     }
 
+    &__report {
+        display: none;
+
+        @include mobile {
+            @include button-gray;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 44px;
+            color: $color-status-error;
+        }
+    }
+
     &__filters {
         display: flex;
         flex-wrap: wrap;

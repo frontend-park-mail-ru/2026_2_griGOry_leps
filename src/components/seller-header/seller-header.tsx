@@ -110,14 +110,13 @@ export class SellerHeader extends Component<SellerHeaderProps, SellerHeaderState
                 </li>
                 {onReport && <li class="seller-header__menu-divider" role="separator" />}
                 {onReport && (
-                    <li role="none">
+                    <li class="seller-header__report-item" role="none">
                         <button
                             type="button"
                             class="seller-header__menu-item seller-header__menu-item--danger"
                             role="menuitem"
-                            onClick={() => this.pick(onReport)}
-                        >
-                            Пожаловаться на продавца
+                            onClick={() => this.pick(onReport)}>
+                        Пожаловаться на продавца
                         </button>
                     </li>
                 )}

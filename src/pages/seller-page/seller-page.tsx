@@ -654,6 +654,9 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
         }
 
         const own = getUser()?.id === seller.id;
+        const onReport = this.props.authorized && !own
+            ? this.openReport
+            : undefined;
 
         return (
             <>
@@ -665,10 +668,15 @@ export class SellerPage extends Component<SellerPageProps, SellerPageState> {
                     messagePending={this.state.messagePending}
                     onShare={this.share}
                     onCopyLink={this.copyLink}
-                    onReport={this.props.authorized && !own ? this.openReport : undefined}
+                    onReport={onReport}
                     onShowQr={this.openQr}
                 />
                 {this.renderTabs()}
+                {onReport && (
+                    <button type="button" class="seller-page__report" onClick={onReport}>
+                        Пожаловаться на продавца
+                    </button>
+                )}
                 {tab === 'listings' && this.renderListings()}
                 {tab === 'reviews' && this.renderReviews()}
             </>
