@@ -1,5 +1,5 @@
 import { Component } from 'goget-vdom';
-import { redirect } from 'goget-router';
+import { redirect, canGoBack } from 'goget-router';
 import { Button } from '@/components/button/button';
 import { ProfileLayout } from '@/components/profile-layout/profile-layout';
 import { Skeleton } from '@/components/skeleton/skeleton';
@@ -428,7 +428,18 @@ export class ChatPage extends Component<Props, State> {
             ? `/listing/${fromListing}`
             : chatListPath;
 
-        const mobileBack = <a class="chat-page__back" href={backPath} data-link aria-label={fromListing ? 'К объявлению' : 'К списку сообщений'}>
+        const mobileBack = <a
+            class="chat-page__back"
+            href={backPath}
+            data-link
+            aria-label={fromListing ? 'К объявлению' : 'К списку сообщений'}
+            onClick={(event: MouseEvent) => {
+                if (fromListing && canGoBack()) {
+                    event.preventDefault();
+                    history.back();
+                }
+            }}
+        >
             <img class="chat-page__back-icon" src="/img/chevron.svg" alt="" width="24" height="24" />
         </a>;
         if (!chat) {
