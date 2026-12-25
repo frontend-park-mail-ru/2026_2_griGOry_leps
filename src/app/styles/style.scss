@@ -35,7 +35,7 @@ main {
             flex-shrink: 0;
         }
 
-        &:not([data-layout='mobile-content']):not([data-layout='auth']) {
+        &:not([data-layout='mobile-content'], [data-layout='auth']) {
             padding-bottom: 0;
 
             > .footer {
