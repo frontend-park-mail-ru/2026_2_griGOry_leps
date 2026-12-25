@@ -66,9 +66,9 @@ export class ProfileSidebar extends Component<ProfileSidebarProps, ProfileSideba
         return (
             <div class="profile-sidebar__rating">
                 <span class="profile-sidebar__stars">★ {formatRating(profile.rating)}</span>
-                <span class="profile-sidebar__reviews">
+                <a class="profile-sidebar__reviews" href={`/seller/${profile.id}/reviews`} data-link>
                     {profile.reviews_count} {plural(profile.reviews_count, ['отзыв', 'отзыва', 'отзывов'])}
-                </span>
+                </a>
             </div>
         );
     }
