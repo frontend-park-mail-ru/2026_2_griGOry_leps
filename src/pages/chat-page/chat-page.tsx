@@ -348,7 +348,11 @@ export class ChatPage extends Component<Props, State> {
             this.draft = { ...(drafts.get(this.draftKey) ?? { text: '' }) };
             const onSamePage = location.pathname === this.pathname;
             if (onSamePage && (!chat.id || 'listingID' in target)) {
-                redirect(chatPath(result.chat_id));
+                const fromListing = 'listingID' in target
+                    ? `?fromListing=${target.listingID}`
+                    : '';
+
+                redirect(`${chatPath(result.chat_id)}${fromListing}`);
                 return;
             }
 
@@ -416,7 +420,15 @@ export class ChatPage extends Component<Props, State> {
     private renderThread() {
         const { chat, messages, draft, sending, sendError, threadError, loadingOlder, moreHistory, historyError } = this.state;
         const { target } = this.props;
-        const mobileBack = <a class="chat-page__back" href={chatListPath} data-link aria-label="К списку сообщений">
+        const fromListing = target && 'listingID' in target
+            ? target.listingID
+            : Number(new URLSearchParams(location.search).get('fromListing'));
+
+        const backPath = fromListing
+            ? `/listing/${fromListing}`
+            : chatListPath;
+
+        const mobileBack = <a class="chat-page__back" href={backPath} data-link aria-label={fromListing ? 'К объявлению' : 'К списку сообщений'}>
             <img class="chat-page__back-icon" src="/img/chevron.svg" alt="" width="24" height="24" />
         </a>;
         if (!chat) {
