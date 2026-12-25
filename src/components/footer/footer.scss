@@ -113,4 +113,12 @@
             gap: 12px 24px;
         }
     }
+
+    @media (max-width: 640px) {
+        &__bottom,
+        &__legal {
+            flex-direction: column;
+            gap: 12px;
+        }
+    }
 }

@@ -29,10 +29,10 @@ main {
 
 #app[data-mobile-nav='true'] {
     @include mobile {
-        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
 
         > .footer {
-            display: none;
+            padding-bottom: 32px;
         }
     }
 }
