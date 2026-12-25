@@ -39,6 +39,16 @@
         cursor: pointer;
     }
 
+    &__head-actions {
+        display: flex;
+        align-items: center;
+    }
+
+    &__share {
+        @include mobile-header-control;
+        cursor: pointer;
+    }
+
     &__more::-webkit-details-marker { display: none; }
     &__menu { position: relative; }
 

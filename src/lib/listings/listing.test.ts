@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ApiError, type Listing } from '@/lib/api';
-import { hasUnpaidOrder, pickupLocation, priceText, statusNotice } from './listing';
+import { hasUnpaidOrder, isPublicListing, pickupLocation, priceText, statusNotice } from './listing';
 import { formatDay, formatPrice, formatSince, plural } from '@/lib/core';
 
 const listing = (patch: Partial<Listing>) => ({
@@ -22,6 +22,21 @@ describe('statusNotice', () => {
     it('черновик и проверка — только для автора', () => {
         expect(statusNotice(listing({ is_owner: true, status: 'draft' }))).toContain('Черновик');
         expect(statusNotice(listing({ is_owner: true, status: 'moderation' }))).toContain('на проверке');
+    });
+});
+
+describe('isPublicListing', () => {
+    it('доступны по ссылке активное, проданное и снятое после публикации', () => {
+        expect(isPublicListing(listing({ status: 'active' }))).toBe(true);
+        expect(isPublicListing(listing({ status: 'sold' }))).toBe(true);
+        expect(isPublicListing(listing({ status: 'closed', published_at: '2026-12-01T10:00:00Z' }))).toBe(true);
+    });
+
+    it('черновик, проверка, отклонённое и снятое до публикации — нет', () => {
+        expect(isPublicListing(listing({ status: 'draft', published_at: null }))).toBe(false);
+        expect(isPublicListing(listing({ status: 'moderation', published_at: null }))).toBe(false);
+        expect(isPublicListing(listing({ status: 'rejected', published_at: '2026-12-01T10:00:00Z' }))).toBe(false);
+        expect(isPublicListing(listing({ status: 'closed', published_at: null }))).toBe(false);
     });
 });
 

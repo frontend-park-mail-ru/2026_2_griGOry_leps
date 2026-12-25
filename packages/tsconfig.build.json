@@ -8,6 +8,7 @@
 		{ "path": "./toast/tsconfig.build.json" },
 		{ "path": "./forms/tsconfig.build.json" },
 		{ "path": "./router/tsconfig.build.json" },
-		{ "path": "./vdom/tsconfig.build.json" }
+		{ "path": "./vdom/tsconfig.build.json" },
+		{ "path": "./qr/tsconfig.build.json" }
 	]
 }
