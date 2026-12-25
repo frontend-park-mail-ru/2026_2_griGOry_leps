@@ -56,7 +56,12 @@ function renderApp() {
     const catalog = path === '/categories' || categoryFeed;
     const activeTab = catalog || sellerPage ? '/' : path;
 
-    const showMobileNav = (catalog || sellerPage ||['/', '/search', '/cart', '/favorites', '/profile'].includes(path)) && currentPage?.layout !== 'auth';
+    const showMobileNav = (
+        catalog ||
+        sellerPage ||
+        ['/', '/search', '/cart', '/favorites', '/profile'].includes(path) ||
+        (path === '/listing/new' && !user)
+    ) && currentPage?.layout !== 'auth';
     render(app, [
         <Header
             home={path === '/' || categoryFeed}

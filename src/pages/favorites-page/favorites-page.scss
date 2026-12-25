@@ -119,13 +119,10 @@
         }
 
         &__guest {
-            display: grid;
+            display: flex;
             align-items: center;
-            min-height: calc(100dvh - 180px);
-
-            .empty-state {
-                padding: 0;
-            }
+            justify-content: center;
+            min-height: 65dvh;
         }
     }
 }

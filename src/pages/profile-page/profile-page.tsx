@@ -1,8 +1,7 @@
-import { loginUrl } from 'goget-router';
 import { getMe, getMyListingsCount, getSeller } from '@/lib/api';
 import { formatRating, formatSinceYear, plural, showToast } from '@/lib/core';
 import { handleLogout } from '@/app/auth';
-import { EmptyState } from '@/components/empty-state/empty-state';
+import { GuestState } from '@/components/guest-state/guest-state';
 import './profile-page.scss';
 
 export async function loadProfileOverview() {
@@ -37,7 +36,8 @@ export function ProfilePage({ profile, count, sales }: Awaited<ReturnType<typeof
                 {profile.is_moderator && <a class="profile-page__link" href="/profile/moderation" data-link>Модерация</a>}
                 <button class="profile-page__logout" onClick={() => void handleLogout().catch(() => showToast('Не удалось выйти', 'error'))}>Выйти</button>
             </nav>
-        </> : <div class="profile-page__guest"><EmptyState title="Войдите в аккаунт"
-            text="Чтобы продавать, покупать и видеть свои заказы" action={{ label: 'Войти', href: loginUrl() }} /></div>}
+        </> : <div class="profile-page__guest">
+            <GuestState section="profile" />
+        </div>}
     </section>;
 }

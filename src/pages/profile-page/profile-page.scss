@@ -41,14 +41,9 @@
     &__logout { color: $color-status-error; }
 
     &__guest {
-        display: grid;
+        display: flex;
         align-items: center;
+        justify-content: center;
         min-height: 65dvh;
-
-        .empty-state__action {
-            @include button-blue;
-            width: 100%;
-            justify-content: center;
-        }
     }
 }

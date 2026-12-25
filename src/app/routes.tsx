@@ -1,4 +1,5 @@
 import type { RouteOptions } from 'goget-router';
+import { GuestState } from '@/components/guest-state/guest-state';
 import { ProfilePage, loadProfileOverview } from '@/pages/profile-page/profile-page';
 import { getUser } from '@/lib/user';
 import { loadCheckout, loadOrder, loadOrders } from '@/app/loaders/orders';
@@ -81,9 +82,16 @@ export function registerRoutes(route: RouteRegistrar): void {
         name: 'listing-new',
         layout: 'mobile-content',
         tone: 'gray',
-        load: loadListingNew,
-        view: ({ categories }) => <ListingFormPage categories={categories} />,
-    }, { requireAuth: true });
+        load: async () => getUser() ? await loadListingNew() : null,
+        view: (data) => getUser() && data ? (
+            <ListingFormPage categories={data.categories} />
+        ) : (
+            <section class="guest-page">
+                <h1 class="guest-page__heading">Разместить объявление</h1>
+                <GuestState section="create" />
+            </section>
+        ),
+    });
     route('/listing/:id/edit', {
         name: 'listing-edit',
         layout: 'mobile-content',
@@ -109,7 +117,17 @@ export function registerRoutes(route: RouteRegistrar): void {
         tone: 'gray',
         view: () => <FavoritesPage />,
     });
-    route('/cart', { name: 'cart', layout: 'mobile-content', tone: 'gray', view: () => <CartPage /> }, { requireAuth: true });
+    route('/cart', {
+        name: 'cart',
+        layout: 'mobile-content',
+        tone: 'gray',
+        view: () => getUser() ? <CartPage /> : (
+            <section class="guest-page">
+                <h1 class="guest-page__heading">Корзина</h1>
+                <GuestState section="cart" />
+            </section>
+        ),
+    });
     route('/checkout', { name: 'checkout', layout: 'mobile-content', tone: 'gray', load: loadCheckout, view: checkoutView }, { requireAuth: true });
     route('/orders/:id', {
         name: 'order',

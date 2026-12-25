@@ -1,10 +1,10 @@
 import { Component } from 'goget-vdom';
-import { loginUrl } from 'goget-router';
 import { getListings, type AdCard } from '@/lib/api';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { ProductCard } from '@/components/product-card/product-card';
 import { favorites, refreshFavorites } from '@/lib/favorites';
 import './favorites-page.scss';
+import { GuestState } from '@/components/guest-state/guest-state';
 
 class SuggestedFavorite extends Component<object, { card?: AdCard }> {
     state: { card?: AdCard } = {};
@@ -46,8 +46,7 @@ export class FavoritesPage extends Component {
 
                 {userId === null ? (
                     <div class="favorites-page__guest">
-                        <EmptyState title="Войдите в аккаунт" text="Избранное сохранится в аккаунте и будет доступно на любом устройстве"
-                            action={{ label: 'Войти', href: loginUrl() }} />
+                        <GuestState section="favorites" />
                     </div>
                 ) : status === 'error' ? (
                     <div role="alert">
