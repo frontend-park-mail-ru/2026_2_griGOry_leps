@@ -1,7 +1,6 @@
 import { Component } from 'goget-vdom';
 import { assetUrl, type AdCard } from '@/lib/api';
 import { formatPrice } from '@/lib/core';
-import { createMap, loadLeaflet, markerIcon, validPoint } from '@/lib/map';
 import { searchResultsUrl } from './filter-navigation';
 import './search-map.scss';
 
@@ -31,7 +30,8 @@ export function groupPoints(items: AdCard[]) {
     const groups = new Map<string, Group>();
     for (const item of items) {
         const point = item.map_point;
-        if (!point || !validPoint(point)) continue;
+        if (!point || !Number.isFinite(point.lat) || !Number.isFinite(point.lon)
+            || Math.abs(point.lat) > 90 || Math.abs(point.lon) > 180) continue;
         const key = `${point.lat},${point.lon}`;
         const group = groups.get(key);
         if (group) group.items.push(item);
@@ -92,13 +92,30 @@ export class SearchMap extends Component<Results, MapState> {
 
     private async mountMap() {
         try {
-            const L = await loadLeaflet();
+            const [L] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
             if (!this.container) return;
-            const map = this.map = createMap(L, this.container, tilesMissing => this.setState({ tilesMissing }));
+            const map = this.map = L.map(this.container, { zoomControl: false, maxZoom: 19, minZoom: 1 });
+            L.control.zoom({ position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить' }).addTo(map);
+            const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            });
+            let hasTiles = false;
+            tiles.on('tileload', () => {
+                hasTiles = true;
+                if (this.state.tilesMissing) this.setState({ tilesMissing: false });
+            });
+            tiles.on('load', () => {
+                if (!hasTiles) this.setState({ tilesMissing: true });
+            });
+            tiles.addTo(map);
             for (const { items, position } of this.groups) {
                 const count = items.length;
                 const title = count > 1 ? `Объявлений в точке: ${count}` : items[0].title;
-                const icon = markerIcon(L, 'search-map__marker', count);
+                const icon = L.divIcon({
+                    className: 'search-map__marker',
+                    html: `<span class="search-map__pin">${count > 1 ? count : ''}</span>`,
+                    iconSize: [44, 44], iconAnchor: [22, 38],
+                });
                 const marker = L.marker(position, { icon, title })
                     .on('click', () => this.select(items[0])).addTo(map);
                 this.markers.set(items, marker);
@@ -153,7 +170,7 @@ export class SearchMap extends Component<Results, MapState> {
         const count = this.groups.reduce((sum, group) => sum + group.items.length, 0);
         return (
             <div class="search-map">
-                <div class="search-map__canvas geo-map" ref={el => { this.container = el; }} aria-label="Карта объявлений" />
+                <div class="search-map__canvas" ref={el => { this.container = el; }} aria-label="Карта объявлений" />
                 <div class="search-map__count" role="status">
                     {this.state.tilesMissing ? 'Не удалось загрузить фон карты' : `На карте ${count} из ${this.props.total}`}
                 </div>

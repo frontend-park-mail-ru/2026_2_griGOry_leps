@@ -37,7 +37,6 @@ export interface Listing {
     condition: Condition | null;
     city: string;
     address: string | null;
-    location?: { lat: number; lon: number } | null;
     has_delivery: boolean;
     attributes: { key: string; name: string; value: string }[];
     status: ListingStatus;
