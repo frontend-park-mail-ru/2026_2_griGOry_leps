@@ -17,7 +17,7 @@
     }
 
     @include mobile {
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         gap: 10px;
         padding: 0;
         border: 0;
@@ -27,13 +27,12 @@
             font-size: 0.8125rem;
             line-height: 1.125rem;
         }
-        .seller-header__actions {
+        .seller-header__row {
             position: absolute;
             top: 8px;
             right: 16px;
-            width: auto;
         }
-        .seller-header__badges, .seller-header__message, .seller-header__follow { display: none; }
+        .seller-header__badges, .seller-header__follow { display: none; }
         .seller-header__more-button { background: transparent; }
     }
 

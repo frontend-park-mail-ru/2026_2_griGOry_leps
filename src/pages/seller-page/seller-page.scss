@@ -20,7 +20,7 @@
         padding: 8px 16px 92px;
         background: $surface-0;
 
-        > .breadcrumbs, .rating-summary, .seller-page__empty-action, .seller-page__review-controls { display: none; }
+        > .breadcrumbs, .rating-summary, .seller-page__review-controls { display: none; }
 
         .modal {
             align-items: flex-end;
@@ -285,10 +285,6 @@
         font-size: 16px;
         line-height: 22px;
         color: $color-text-secondary;
-    }
-
-    &__empty-action {
-        @include button-blue;
     }
 
     &__reviews {
