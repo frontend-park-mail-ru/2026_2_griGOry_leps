@@ -1,13 +1,12 @@
 import type { SearchFilters } from '@/lib/api';
 import { navigate, redirect } from 'goget-router';
 
-export function filteredSearchUrl(filters: SearchFilters, query = '', mapView = false) {
+export function filteredSearchUrl(filters: SearchFilters, query = '') {
     const params = new URLSearchParams();
     if (query) params.set('q', query);
     for (const [name, value] of Object.entries(filters)) {
         if (value !== undefined && value !== '') params.set(name, String(value));
     }
-    if (mapView) params.set('view', 'map');
     return params.size ? `/search?${params}` : '/search';
 }
 
@@ -30,6 +29,7 @@ export function openFilters() {
 export function searchResultsUrl() {
     const params = new URLSearchParams(location.search);
     params.delete('filters');
+    params.delete('view');
     return params.size ? `${location.pathname}?${params}` : location.pathname;
 }
 
@@ -40,8 +40,4 @@ export function closeFilters() {
     }
 
     redirect(searchResultsUrl());
-}
-
-export function isMapView() {
-    return new URLSearchParams(location.search).get('view') === 'map';
 }

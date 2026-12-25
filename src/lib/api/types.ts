@@ -28,7 +28,6 @@ export interface PageQuery {
 
 /** Карточка объявления в ленте, на странице продавца и в «Моих объявлениях» */
 export interface AdCard {
-    map_point?: { lat: number; lon: number; source: 'listing' | 'city' };
     promoted?: boolean;
     id: number;
     title: string;

@@ -1,6 +1,6 @@
 import { Component } from 'goget-vdom';
 import { navigate, redirect } from 'goget-router';
-import { closeFilters, filteredSearchUrl, filtersAreOpen, isMapView, openFilters } from './filter-navigation';
+import { closeFilters, filteredSearchUrl, filtersAreOpen, openFilters } from './filter-navigation';
 import '@/components/chip-group/chip-group.scss';
 import type { SearchFilters } from '@/lib/api';
 import { formatPrice } from '@/lib/core';
@@ -41,7 +41,7 @@ export class SearchFilterForm extends Component<FilterFormProps, ToolbarState> {
     state = { expanded: false };
 
     apply = (filters: SearchFilters) => {
-        const url = filteredSearchUrl(filters, this.props.query, isMapView());
+        const url = filteredSearchUrl(filters, this.props.query);
 
         if (filtersAreOpen()) {
             if (url === history.state?.filterOrigin) {
