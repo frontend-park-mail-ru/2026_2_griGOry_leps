@@ -300,7 +300,10 @@
             flex-direction: column;
 
             .chat-page__title { display: none; }
-            .chat-page__grid, .chat-page__inbox { display: flex; flex: 1; }
+            .chat-page__grid, .chat-page__inbox {
+                display: flex;
+                flex: 1;
+            }
 
             .chat-page__inbox--empty {
                 min-height: 0;
@@ -421,7 +424,10 @@
         padding: 16px;
         background: $surface-0;
 
-        .profile-layout__inner { flex: 1; gap: 8px; }
+        .profile-layout__inner {
+            flex: 1;
+            gap: 8px;
+        }
 
         .profile-layout__back {
             display: grid;
