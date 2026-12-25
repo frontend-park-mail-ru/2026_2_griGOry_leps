@@ -47,3 +47,9 @@
         min-height: 65dvh;
     }
 }
+
+@media (max-width: 768px) {
+    .profile-page h1 {
+        display: none;
+    }
+}

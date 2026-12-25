@@ -266,3 +266,10 @@
         }
     }
 }
+
+@media (max-width: 768px) {
+    .cart-page__heading,
+    .cart-page__title {
+        display: none;
+    }
+}

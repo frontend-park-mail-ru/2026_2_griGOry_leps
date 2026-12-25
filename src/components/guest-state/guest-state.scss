@@ -74,3 +74,9 @@
         color: $color-text-strong;
     }
 }
+
+@media (max-width: 768px) {
+    .guest-page__heading {
+        display: none;
+    }
+}
