@@ -16,7 +16,7 @@ export async function loadProfileOverview() {
 
 export function ProfilePage({ profile, count, sales }: Awaited<ReturnType<typeof loadProfileOverview>>) {
     return <section class="profile-page">
-        <h1>Профиль</h1>
+        <h1 class="profile-page__title">Профиль</h1>
         {profile ? <>
             <h2>{profile.first_name || profile.email}</h2>
             <p>{[`На GoGet с ${formatSinceYear(profile.created_at)}`, profile.city?.name].filter(Boolean).join(' · ')}</p>
